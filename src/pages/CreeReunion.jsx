@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 
 const CreateMeetingForm = () => {
   const [formData, setFormData] = useState({
@@ -11,12 +11,36 @@ const CreateMeetingForm = () => {
     sendEmail: true
   });
 
-  const professors = [
-    'Pr. Youssef SAADI',
-    'Pr. Najlae EL IDRISSI',
-    'Pr. Youssef EL MORBIT',
-    'Pr. Abd ellatih HAIR'
-  ];
+  const [professors, setProfessors] = useState([]);
+  const [showDropdown, setShowDropdown] = useState(false);
+  const dropdownRef = useRef(null);
+
+  // Charger les enseignants depuis le backend
+  useEffect(() => {
+    fetch('http://localhost:8080/reunions/enseignants')
+      .then((res) => res.json())
+      .then((data) => {
+        const formatted = data.map((enseignant) => ({
+          id: enseignant.idEnseignent,
+          name: `Pr. ${enseignant.nom} ${enseignant.prenom}`
+        }));
+        setProfessors(formatted);
+      })
+      .catch((err) => {
+        console.error('Erreur lors du chargement des enseignants:', err);
+      });
+  }, []);
+
+  // Fermer le dropdown si clic en dehors
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -26,28 +50,56 @@ const CreateMeetingForm = () => {
     }));
   };
 
-  const handleProfessorsChange = (e) => {
-    const selected = Array.from(e.target.selectedOptions, (option) => option.value);
-    setFormData((prev) => ({
-      ...prev,
-      invitedProfessors: selected
-    }));
+  const toggleProfessor = (professor) => {
+    setFormData((prev) => {
+      const exists = prev.invitedProfessors.find((p) => p.id === professor.id);
+      const updated = exists
+        ? prev.invitedProfessors.filter((p) => p.id !== professor.id)
+        : [...prev.invitedProfessors, professor];
+      return { ...prev, invitedProfessors: updated };
+    });
+  };
+
+  // Fonction pour réinitialiser le formulaire
+  const resetForm = () => {
+    setFormData({
+      subject: '',
+      date: '',
+      time: '',
+      location: '',
+      description: '',
+      invitedProfessors: [],
+      sendEmail: true
+    });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    const payload = {
+      sujet: formData.subject,
+      date: formData.date,
+      heure: formData.time,
+      lieu: formData.location,
+      description: formData.description,
+      envoyerEmail: formData.sendEmail,
+      enseignants: formData.invitedProfessors.map((prof) => ({
+        idEnseignent: prof.id
+      }))
+    };
+
     try {
-      const res = await fetch('http://localhost:8080/api/meetings', {
+      const res = await fetch('http://localhost:8080/reunions', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(payload)
       });
 
       if (res.ok) {
         alert('Réunion créée avec succès !');
+        resetForm(); // Réinitialiser le formulaire
       } else {
         alert('Erreur lors de la création');
       }
@@ -56,15 +108,18 @@ const CreateMeetingForm = () => {
     }
   };
 
+  const handleCancel = () => {
+    if (window.confirm('Voulez-vous vraiment annuler ? Toutes les données seront perdues.')) {
+      resetForm();
+    }
+  };
+
   return (
     <div className="max-w-6xl mx-auto p-10">
       <h2 className="text-3xl font-bold mb-8">Créer une réunion</h2>
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6">
-        
-        {/* Bloc Sujet, Date, Heure, Lieu avec espacement uniforme */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          {/* Sujet */}
           <div>
             <label className="block mb-1 font-medium">Sujet de la réunion</label>
             <input
@@ -73,14 +128,11 @@ const CreateMeetingForm = () => {
               value={formData.subject}
               onChange={handleChange}
               placeholder="Entrer le Sujet de la réunion"
-              className="w-full p-2 rounded bg-blue-50 border border-blue-200 text-gray-700"
+              className="w-full p-2 rounded bg-gray-100 border border-gray-300 text-gray-700"
               required
             />
           </div>
 
-
-
-          {/* Date */}
           <div>
             <label className="block mb-1 font-medium">Date</label>
             <input
@@ -88,12 +140,11 @@ const CreateMeetingForm = () => {
               name="date"
               value={formData.date}
               onChange={handleChange}
-              className="w-full p-2 rounded bg-blue-50 border border-blue-200 text-gray-700"
+              className="w-full p-2 rounded bg-gray-100 border border-gray-300 text-gray-700"
               required
             />
           </div>
 
-          {/* Heure */}
           <div>
             <label className="block mb-1 font-medium">Heure</label>
             <input
@@ -101,12 +152,11 @@ const CreateMeetingForm = () => {
               name="time"
               value={formData.time}
               onChange={handleChange}
-              className="w-full p-2 rounded bg-blue-50 border border-blue-200 text-gray-700"
+              className="w-full p-2 rounded bg-gray-100 border border-gray-300 text-gray-700"
               required
             />
           </div>
 
-          {/* Lieu */}
           <div>
             <label className="block mb-1 font-medium">Lieu</label>
             <input
@@ -115,13 +165,12 @@ const CreateMeetingForm = () => {
               value={formData.location}
               onChange={handleChange}
               placeholder="Saisir le lieu ou le lien de la réunion"
-              className="w-full p-2 rounded bg-blue-50 border border-blue-200 text-gray-700"
+              className="w-full p-2 rounded bg-gray-100 border border-gray-300 text-gray-700"
               required
             />
           </div>
         </div>
 
-        {/* Description */}
         <div>
           <label className="block mb-1 font-medium">Description</label>
           <textarea
@@ -129,49 +178,64 @@ const CreateMeetingForm = () => {
             value={formData.description}
             onChange={handleChange}
             placeholder="Description"
-            className="w-full p-2 rounded bg-blue-50 border border-blue-200 text-gray-700"
+            className="w-full p-2 rounded bg-gray-100 border border-gray-300 text-gray-700"
             rows="3"
           ></textarea>
         </div>
 
-        {/* Professeurs */}
-        <div>
+        {/* Dropdown custom pour sélection des professeurs */}
+        <div className="relative" ref={dropdownRef}>
           <label className="block mb-1 font-medium">Inviter des Professeurs</label>
-          <select
-            multiple
-            name="invitedProfessors"
-            value={formData.invitedProfessors}
-            onChange={handleProfessorsChange}
-            className="w-full p-2 rounded bg-blue-50 border border-blue-200 text-gray-700"
+          <div
+            onClick={() => setShowDropdown(!showDropdown)}
+            className="cursor-pointer bg-gray-100 border border-gray-300 p-2 rounded text-gray-700"
           >
-            {professors.map((prof, i) => (
-              <option key={i} value={prof}>
-                {prof}
-              </option>
-            ))}
-          </select>
-          <div className="text-sm text-gray-600 mt-1">
-            {formData.invitedProfessors.length} professeur(s) sélectionné(s)
+            {formData.invitedProfessors.length > 0
+              ? `${formData.invitedProfessors.length} professeur(s) sélectionné(s)`
+              : 'Choisir des professeurs'}
           </div>
+
+          {showDropdown && (
+            <div className="absolute z-10 mt-2 bg-white border border-gray-300 rounded shadow w-full max-h-48 overflow-y-auto">
+              {professors.map((prof) => (
+                <label key={prof.id} className="flex items-center p-2 hover:bg-gray-100 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.invitedProfessors.some((p) => p.id === prof.id)}
+                    onChange={() => toggleProfessor(prof)}
+                    className="mr-2 accent-blue-600"
+                  />
+                  {prof.name}
+                </label>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Checkbox */}
         <div className="flex items-center">
           <input
             type="checkbox"
             name="sendEmail"
             checked={formData.sendEmail}
             onChange={handleChange}
-            className="mr-2"
+            className="mr-2 accent-blue-600"
           />
           <label className="text-sm font-medium">Envoyer les invitations par Email</label>
         </div>
 
-        {/* Bouton */}
-        <div className="mt-4">
+        {/* Boutons Annuler et Soumettre */}
+        <div className="mt-4 flex justify-end space-x-4">
+          <button
+            type="button"
+            onClick={handleCancel}
+            className="bg-gray-300 text-gray-800 font-semibold px-6 py-2 rounded hover:bg-gray-400"
+          >
+            Annuler
+          </button>
+
           <button
             type="submit"
-            className="bg-blue-600 text-white font-semibold px-6 py-2 rounded hover:bg-blue-700 float-right"
+            className="bg-blue-600 text-white font-semibold px-6 py-2 rounded hover:bg-blue-700"
           >
             Créer la Réunion
           </button>

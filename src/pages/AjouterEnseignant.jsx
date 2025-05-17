@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from '../components/ui/button';
 
@@ -11,39 +10,29 @@ const AjouterEnseignant = () => {
     dateNaissance: '',
     adresse: '',
     sexe: 'Homme',
-    status: '', // modifié: string au lieu d'un tableau
+    status: '',
   });
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
     if (name === 'status') {
-      // pour radio status
       setFormData((prev) => ({ ...prev, status: value }));
-    } else if (type === 'checkbox') {
-      // non utilisé ici, mais garde au cas où
-      setFormData((prev) => {
-        const newStatus = checked
-          ? [...prev.status, value]
-          : prev.status.filter((s) => s !== value);
-        return { ...prev, status: newStatus };
-      });
     } else {
       setFormData((prev) => ({ ...prev, [name]: value }));
     }
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault(); // empêche le rechargement de la page
+    e.preventDefault();
 
     try {
-      // Envoie des données du formulaire au backend via fetch
       const response = await fetch('http://localhost:8080/enseignent', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json', // On spécifie que les données envoyées sont en JSON
+          'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData), // On convertit les données en JSON
+        body: JSON.stringify(formData),
       });
 
       if (!response.ok) {
@@ -55,21 +44,25 @@ const AjouterEnseignant = () => {
       alert('Enseignant ajouté avec succès');
       console.log(result);
 
-      // Réinitialiser le formulaire (optionnel)
-      setFormData({
-        nom: '',
-        prenom: '',
-        telephone: '',
-        email: '',
-        dateNaissance: '',
-        adresse: '',
-        sexe: 'Homme',
-        status: '',
-      });
+      // Réinitialiser le formulaire
+      handleReset();
     } catch (error) {
       console.error('Erreur lors de l’envoi :', error);
       alert('Erreur : ' + error.message);
     }
+  };
+
+  const handleReset = () => {
+    setFormData({
+      nom: '',
+      prenom: '',
+      telephone: '',
+      email: '',
+      dateNaissance: '',
+      adresse: '',
+      sexe: 'Homme',
+      status: '',
+    });
   };
 
   return (
@@ -111,12 +104,10 @@ const AjouterEnseignant = () => {
           <label className="block font-semibold mb-1">Sexe</label>
           <div className="space-x-4">
             <label>
-              <input type="radio" name="sexe" value="Homme" checked={formData.sexe === 'Homme'} onChange={handleChange} />
-              {' '}Homme
+              <input type="radio" name="sexe" value="Homme" checked={formData.sexe === 'Homme'} onChange={handleChange} /> Homme
             </label>
             <label>
-              <input type="radio" name="sexe" value="Femme" checked={formData.sexe === 'Femme'} onChange={handleChange} />
-              {' '}Femme
+              <input type="radio" name="sexe" value="Femme" checked={formData.sexe === 'Femme'} onChange={handleChange} /> Femme
             </label>
           </div>
         </div>
@@ -125,38 +116,31 @@ const AjouterEnseignant = () => {
           <label className="block font-semibold mb-1">Statut</label>
           <div className="space-y-1">
             <label>
-              <input
-                type="radio"
-                name="status"
-                value="Permanent"
-                checked={formData.status === 'Permanent'}
-                onChange={handleChange}
-              /> Permanent
+              <input type="radio" name="status" value="Permanant" checked={formData.status === 'Permanant'} onChange={handleChange} /> Permanent
             </label><br />
             <label>
-              <input
-                type="radio"
-                name="status"
-                value="Vacataire"
-                checked={formData.status === 'Vacataire'}
-                onChange={handleChange}
-              /> Vacataire
+              <input type="radio" name="status" value="Vacataire" checked={formData.status === 'Vacataire'} onChange={handleChange} /> Vacataire
             </label><br />
             <label>
-              <input
-                type="radio"
-                name="status"
-                value="Doctorant Moniteur"
-                checked={formData.status === 'Doctorant Moniteur'}
-                onChange={handleChange}
-              /> Doctorant Moniteur
+              <input type="radio" name="status" value="DoctorantMoniteur" checked={formData.status === 'DoctorantMoniteur'} onChange={handleChange} /> Doctorant Moniteur
             </label>
           </div>
         </div>
 
         <div className="col-span-2 flex justify-end space-x-4 mt-4">
-          <Button variant="outline" type="button">Annuler</Button>
-          <Button type="submit">Ajouter enseignant</Button>
+        <button
+  type="button"
+  onClick={handleReset}
+  className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition duration-200"
+>
+  Annuler
+</button>
+
+
+
+          <Button type="submit">
+            Ajouter enseignant
+          </Button>
         </div>
       </form>
     </div>
@@ -164,4 +148,3 @@ const AjouterEnseignant = () => {
 };
 
 export default AjouterEnseignant;
-
