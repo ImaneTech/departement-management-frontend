@@ -1,13 +1,18 @@
 import React from 'react';
-import { Card, CardContent } from "../components/ui/card";
+import Sidebar from '../layouts/Sidebar';
+// import { Card, CardContent } from "../components/ui/card";
+import { Card} from "../components/ui/card";
 import { Button } from "../components/ui/button";
 import { Calendar, ShoppingCart, UserPlus, CheckCircle, BookOpen } from 'lucide-react';
 
 const Dashboard = () => {
   return (
     <div className="min-h-screen flex">
+      {/* Sidebar */}
+      <Sidebar />
+
       {/* Main content */}
-      <main className="flex-1 p-6">
+      <main className="flex-1 p-6 bg-gray-50">
         <header className="flex justify-between items-center mb-6">
           <div>
             <h1 className="text-2xl font-bold">Bonjour, Professeur X</h1>
