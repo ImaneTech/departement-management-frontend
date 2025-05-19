@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-
+import Sidebar from '../layouts/Sidebar';
 const CreateMeetingForm = () => {
   const [formData, setFormData] = useState({
     subject: '',
@@ -17,7 +17,7 @@ const CreateMeetingForm = () => {
 
   // Charger les enseignants depuis le backend
   useEffect(() => {
-    fetch('http://localhost:8080/reunions/enseignants')
+    fetch('http://localhost:8080/api/reunions/enseignants')
       .then((res) => res.json())
       .then((data) => {
         const formatted = data.map((enseignant) => ({
@@ -89,7 +89,7 @@ const CreateMeetingForm = () => {
     };
 
     try {
-      const res = await fetch('http://localhost:8080/reunions', {
+      const res = await fetch('http://localhost:8080/api/reunions', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -115,6 +115,10 @@ const CreateMeetingForm = () => {
   };
 
   return (
+    <div className="min-h-screen flex">
+    <Sidebar />
+ 
+      
     <div className="max-w-6xl mx-auto p-10">
       <h2 className="text-3xl font-bold mb-8">Créer une réunion</h2>
 
@@ -241,6 +245,8 @@ const CreateMeetingForm = () => {
           </button>
         </div>
       </form>
+    </div>
+    
     </div>
   );
 };
