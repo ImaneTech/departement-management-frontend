@@ -1,7 +1,7 @@
 import React from 'react';
 import Sidebar from '../layouts/Sidebar';
-// import { Card, CardContent } from "../components/ui/card";
-import { Card} from "../components/ui/card";
+import { Card, CardContent } from "../components/ui/card";
+//import { Card} from "../components/ui/card";
 import { Button } from "../components/ui/button";
 import { Calendar, ShoppingCart, UserPlus, CheckCircle, BookOpen } from 'lucide-react';
 

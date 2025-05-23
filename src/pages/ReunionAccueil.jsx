@@ -1,101 +1,138 @@
-import { useNavigate } from 'react-router-dom';
-import React, { useState, useEffect } from 'react';
-import Sidebar from '../layouts/Sidebar';
+import React, { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import Sidebar from "../layouts/Sidebar";
 
 const ReunionsPage = () => {
-  const [activeTab, setActiveTab] = useState('avenir');
+  const [activeTab, setActiveTab] = useState(() => {
+    return localStorage.getItem("activeTab") || "avenir";
+  });
+
   const [meetings, setMeetings] = useState([]);
+  const [searchDate, setSearchDate] = useState(""); // 🔍 Barre de recherche par date
   const navigate = useNavigate();
 
-  const fetchMeetings = async () => {
+  // Mémorise l'onglet sélectionné
+  useEffect(() => {
+    localStorage.setItem("activeTab", activeTab);
+  }, [activeTab]);
+
+  // Récupère les réunions depuis l'API
+  const fetchMeetings = useCallback(async () => {
     try {
-      const url = activeTab === 'toutes'
-        ? 'http://localhost:8080/reunions'
-        : `http://localhost:8080/reunions/etat/${activeTab}`;
-      const response = await fetch(url);
-      if (!response.ok) throw new Error('Erreur réseau');
+      const response = await fetch("http://localhost:8080/api/reunions");
+      if (!response.ok) throw new Error("Erreur lors du chargement des réunions");
       const data = await response.json();
-      console.log("Données récupérées:", data);
       setMeetings(data);
     } catch (error) {
-      console.error("Erreur lors du chargement des réunions:", error);
+      console.error(error.message);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchMeetings();
-  }, [activeTab]);
+  }, [fetchMeetings]);
 
+  // Mise à jour de l'état de la réunion
   const handleStatusChange = async (id, newStatus) => {
     try {
-      const response = await fetch(`http://localhost:8080/reunions/${id}/etat`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newStatus)
+      const response = await fetch(`http://localhost:8080/api/reunions/${id}/etat`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newStatus),
       });
-      if (response.ok) {
-        fetchMeetings();
-      } else {
-        alert("Erreur lors de la mise à jour de l'état");
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`Erreur: ${response.status} - ${errorText}`);
       }
+
+      fetchMeetings();
     } catch (error) {
-      console.error("Erreur changement statut:", error);
+      console.error(error.message);
+      alert("Erreur lors de la mise à jour du statut de la réunion.");
     }
   };
 
-  const navigateToCreateMeeting = () => {
-    navigate('/Reunion');
-  };
+  // Navigation
+  const handleViewDetail = (id) => navigate(`/DetailReunion/${id}`);
+  const handleCreateMeeting = () => navigate("/Reunion");
+  const handleAddMeeting = () => navigate("/AddReunion");
+  const handleGeneratePV = (id) => navigate(`/PV/${id}`);
 
-  const handleViewDetail = (id) => {
-    navigate(`/DetailReunion/${id}`);
-  };
-
-  const handleAddClick = () => {
-    alert("Bouton Add cliqué !");
-  };
+  // Filtrage des réunions selon onglet et date
+  const filteredMeetings = meetings
+    .filter((m) =>
+      activeTab === "toutes"
+        ? true
+        : (m.etat ?? "").toLowerCase() === activeTab
+    )
+    .filter((m) => (searchDate ? m.date === searchDate : true));
 
   return (
     <div className="min-h-screen flex bg-gray-50">
       <Sidebar />
+
       <div className="flex-1 flex flex-col">
         <header className="bg-gray-200 text-gray-800 p-4 shadow text-center">
-          <h1 className="text-xl font-bold">Faculté des Sciences et Techniques – Béni Mellal</h1>
+          <h1 className="text-xl font-bold">
+            Faculté des Sciences et Techniques – Béni Mellal
+          </h1>
         </header>
+
         <div className="bg-gray-100 shadow">
-          <div className="max-w-6xl mx-auto flex justify-between items-center p-4">
+          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:justify-between sm:items-center p-4 space-y-2 sm:space-y-0 sm:space-x-4">
+            {/* Onglets */}
             <div className="flex space-x-2">
-              {['toutes', 'terminee', 'avenir'].map(tab => (
+              {["toutes", "terminee", "avenir"].map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`px-4 py-2 rounded ${activeTab === tab ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-700'}`}
+                  className={`px-4 py-2 rounded ${
+                    activeTab === tab
+                      ? "bg-blue-500 text-white"
+                      : "bg-gray-200 text-gray-700"
+                  }`}
                 >
-                  {tab === 'toutes' ? 'Toutes' : tab === 'terminee' ? 'Terminées' : 'À venir'}
+                  {tab === "toutes"
+                    ? "Toutes"
+                    : tab === "terminee"
+                    ? "Terminées"
+                    : "À venir"}
                 </button>
               ))}
             </div>
-            <div className="flex space-x-2">
+
+            {/* Recherche par date + Boutons */}
+            <div className="flex flex-wrap gap-2 items-center">
+              <input
+                type="date"
+                value={searchDate}
+                onChange={(e) => setSearchDate(e.target.value)}
+                className="border rounded px-3 py-2 text-sm"
+              />
+
               <button
-                onClick={navigateToCreateMeeting}
-                className="bg-[#27ae60] hover:bg-[#2ecc71] text-white font-bold py-2 px-4 rounded"
+                onClick={handleCreateMeeting}
+                className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
               >
-                <span className="mr-1">+</span> Ajouter Réunion
+                <span className="mr-1">+</span> Ajouter une réunion
               </button>
+
               <button
-                onClick={handleAddClick}
-                className="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded"
+                onClick={handleAddMeeting}
+                className="bg-blue-800 text-white px-4 py-2 rounded"
               >
                 Add
               </button>
             </div>
           </div>
         </div>
+
         <main className="p-4 max-w-6xl mx-auto w-full">
-          {meetings.length === 0 ? (
+          {filteredMeetings.length === 0 ? (
             <p className="text-center text-gray-500">Aucune réunion trouvée.</p>
           ) : (
-            meetings.map(meeting => (
+            filteredMeetings.map((meeting) => (
               <div key={meeting.id} className="bg-white p-4 rounded shadow mb-4">
                 <div className="flex justify-between items-start">
                   <div>
@@ -103,7 +140,12 @@ const ReunionsPage = () => {
                     <p className="text-gray-600">{meeting.date} à {meeting.heure}</p>
                     <p className="text-gray-600">{meeting.lieu}</p>
                     <div className="mt-2">
-                      <label htmlFor={`status-${meeting.id}`} className="text-sm font-medium text-gray-700 mr-2">Statut :</label>
+                      <label
+                        htmlFor={`status-${meeting.id}`}
+                        className="text-sm font-medium text-gray-700 mr-2"
+                      >
+                        Statut :
+                      </label>
                       <select
                         id={`status-${meeting.id}`}
                         value={meeting.etat}
@@ -115,16 +157,18 @@ const ReunionsPage = () => {
                       </select>
                     </div>
                   </div>
+
                   <div className="flex space-x-2">
                     <button
                       onClick={() => handleViewDetail(meeting.id)}
                       className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm"
                     >
-                      Voir détail
+                      Voir détails
                     </button>
-                    {meeting.etat === 'terminee' && (
+
+                    {meeting.etat === "terminee" && (
                       <button
-                        onClick={() => navigate(`/PV/${meeting.id}`)}
+                        onClick={() => handleGeneratePV(meeting.id)}
                         className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm"
                       >
                         Générer PV
@@ -142,4 +186,3 @@ const ReunionsPage = () => {
 };
 
 export default ReunionsPage;
-

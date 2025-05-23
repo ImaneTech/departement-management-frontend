@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useParams } from "react-router-dom";
 import Sidebar from '../layouts/Sidebar';
+
 const CreePV = () => {
   const { id } = useParams();
 
@@ -23,7 +24,7 @@ const CreePV = () => {
   const [enseignants, setEnseignants] = useState([]);
   const [showPresentDropdown, setShowPresentDropdown] = useState(false);
   const [showAbsentDropdown, setShowAbsentDropdown] = useState(false);
-  const [pvId, setPvId] = useState(null); // ID du PV après enregistrement
+  const [pvId, setPvId] = useState(null);
 
   const presentRef = useRef(null);
   const absentRef = useRef(null);
@@ -124,8 +125,13 @@ const CreePV = () => {
       lieu: reunion.lieu,
       ordreDuJour: form.ordreDuJour,
       decisions: form.decisions,
-      remarques: form.remarques
+      remarques: form.remarques,
+      dateProchaine: form.dateProchaine,
+      personnesPresentes: form.personnesPresentes.map((p) => p.id),
+      personnesAbsentes: form.personnesAbsentes.map((p) => p.id)
     };
+
+    console.log("Payload envoyé :", payload); // Pour débogage
 
     fetch("http://localhost:8080/api/pv", {
       method: "POST",
@@ -134,9 +140,13 @@ const CreePV = () => {
       },
       body: JSON.stringify(payload)
     })
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error("Échec de la requête");
+        return res.json();
+      })
       .then((data) => {
-        setPvId(data.id);
+        console.log("Réponse serveur:", data);
+        setPvId(data.idPV);
         alert("PV enregistré avec succès !");
       })
       .catch((err) => {
@@ -146,85 +156,90 @@ const CreePV = () => {
   };
 
   return (
-    <div className="p-6 bg-white rounded shadow-md w-full max-w-5xl mx-auto">
-      <h1 className="text-2xl font-bold mb-4 text-center text-blue-800">Procès-verbal</h1>
+    <div className="min-h-screen flex bg-gray-50">
+      <Sidebar />
+      <div className="flex flex-1 items-center justify-center p-6">
+        <div className="bg-white rounded shadow-md w-full max-w-5xl p-6">
+          <h1 className="text-2xl font-bold mb-4 text-center text-blue-800">Procès-verbal</h1>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block font-medium">Sujet</label>
-          <input type="text" value={reunion.sujet} disabled className="w-full p-2 border rounded bg-gray-100" />
-        </div>
-        <div>
-          <label className="block font-medium">Date</label>
-          <input type="text" value={reunion.date} disabled className="w-full p-2 border rounded bg-gray-100" />
-        </div>
-        <div>
-          <label className="block font-medium">Heure</label>
-          <input type="text" value={reunion.heure} disabled className="w-full p-2 border rounded bg-gray-100" />
-        </div>
-        <div>
-          <label className="block font-medium">Lieu</label>
-          <input type="text" value={reunion.lieu} disabled className="w-full p-2 border rounded bg-gray-100" />
-        </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block font-medium">Sujet</label>
+              <input type="text" value={reunion.sujet} disabled className="w-full p-2 border rounded bg-gray-100" />
+            </div>
+            <div>
+              <label className="block font-medium">Date</label>
+              <input type="text" value={reunion.date} disabled className="w-full p-2 border rounded bg-gray-100" />
+            </div>
+            <div>
+              <label className="block font-medium">Heure</label>
+              <input type="text" value={reunion.heure} disabled className="w-full p-2 border rounded bg-gray-100" />
+            </div>
+            <div>
+              <label className="block font-medium">Lieu</label>
+              <input type="text" value={reunion.lieu} disabled className="w-full p-2 border rounded bg-gray-100" />
+            </div>
 
-        <div className="col-span-2">
-          <label className="block font-medium">Ordre du jour</label>
-          <textarea name="ordreDuJour" onChange={handleChange} className="w-full p-2 border rounded" rows="3" />
+            <div className="col-span-2">
+              <label className="block font-medium">Ordre du jour</label>
+              <textarea name="ordreDuJour" onChange={handleChange} className="w-full p-2 border rounded" rows="3" />
+            </div>
+
+            <div className="col-span-2">
+              <label className="block font-medium">Date prochaine réunion</label>
+              <input
+                type="date"
+                name="dateProchaine"
+                onChange={handleChange}
+                className="w-full p-2 border rounded"
+              />
+            </div>
+
+            <div className="col-span-2 grid grid-cols-2 gap-4">
+              {renderDropdown("personnesPresentes", showPresentDropdown, setShowPresentDropdown, presentRef)}
+              {renderDropdown("personnesAbsentes", showAbsentDropdown, setShowAbsentDropdown, absentRef)}
+            </div>
+
+            <div className="col-span-2">
+              <label className="block font-medium">Décisions prises</label>
+              <textarea name="decisions" onChange={handleChange} className="w-full p-2 border rounded" rows="3" />
+            </div>
+
+            <div className="col-span-2">
+              <label className="block font-medium">Remarques</label>
+              <textarea name="remarques" onChange={handleChange} className="w-full p-2 border rounded" rows="3" />
+            </div>
+          </div>
+
+          <div className="flex justify-end space-x-4 mt-6">
+            <button
+              className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded"
+              onClick={handleSave}
+            >
+              Enregistrer
+            </button>
+
+            <button
+              className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded"
+              disabled={!pvId}
+              onClick={() =>
+                window.open(`http://localhost:8080/api/pv/pdf/${pvId}`, "_blank")
+              }
+            >
+              Télécharger en PDF
+            </button>
+
+            <button
+              className="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded"
+              disabled={!pvId}
+              onClick={() =>
+                window.open(`http://localhost:8080/api/pv/word/${pvId}`, "_blank")
+              }
+            >
+              Télécharger Word
+            </button>
+          </div>
         </div>
-
-        <div className="col-span-2">
-          <label className="block font-medium">Date prochaine réunion</label>
-          <input
-            type="date"
-            name="dateProchaine"
-            onChange={handleChange}
-            className="w-full p-2 border rounded"
-          />
-        </div>
-
-        <div className="col-span-2 grid grid-cols-2 gap-4">
-          {renderDropdown("personnesPresentes", showPresentDropdown, setShowPresentDropdown, presentRef)}
-          {renderDropdown("personnesAbsentes", showAbsentDropdown, setShowAbsentDropdown, absentRef)}
-        </div>
-
-        <div className="col-span-2">
-          <label className="block font-medium">Décisions prises</label>
-          <textarea name="decisions" onChange={handleChange} className="w-full p-2 border rounded" rows="3" />
-        </div>
-
-        <div className="col-span-2">
-          <label className="block font-medium">Remarques</label>
-          <textarea name="remarques" onChange={handleChange} className="w-full p-2 border rounded" rows="3" />
-        </div>
-      </div>
-
-      <div className="flex justify-end space-x-4 mt-6">
-        <button
-          className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded"
-          onClick={handleSave}
-        >
-          Enregistrer
-        </button>
-
-        <button
-          className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded"
-          disabled={!pvId}
-          onClick={() =>
-            window.open(`http://localhost:8080/api/pv/pdf/${pvId}`, "_blank")
-          }
-        >
-          Télécharger en PDF
-        </button>
-
-        <button
-          className="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded"
-          disabled={!pvId}
-          onClick={() =>
-            window.open(`http://localhost:8080/api/pv/word/${pvId}`, "_blank")
-          }
-        >
-          Télécharger Word
-        </button>
       </div>
     </div>
   );

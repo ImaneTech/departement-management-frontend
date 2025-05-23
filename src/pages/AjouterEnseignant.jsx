@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Button } from '../components/ui/button';
+import Sidebar from '../layouts/Sidebar';
+import axios from 'axios';
 
 const AjouterEnseignant = () => {
   const [formData, setFormData] = useState({
@@ -27,30 +29,17 @@ const AjouterEnseignant = () => {
     e.preventDefault();
 
     try {
-      const response = await fetch('http://localhost:8080/enseignent', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
-      });
-
-      if (!response.ok) {
-        const message = await response.text();
-        throw new Error(message);
-      }
-
-      const result = await response.json();
+      const response = await axios.post('http://localhost:8080/api/enseignent', formData);
       alert('Enseignant ajouté avec succès');
-      console.log(result);
-
-      // Réinitialiser le formulaire
+      console.log(response.data);
       handleReset();
     } catch (error) {
       console.error('Erreur lors de l’envoi :', error);
-      alert('Erreur : ' + error.message);
+      const message = error.response?.data?.message || 'Erreur inconnue';
+      alert('Erreur : ' + message);
     }
   };
+
 
   const handleReset = () => {
     setFormData({
@@ -66,6 +55,8 @@ const AjouterEnseignant = () => {
   };
 
   return (
+    <div className="min-h-screen flex">
+    <Sidebar />
     <div className="flex-1 p-10">
       <h2 className="text-2xl font-bold mb-6">Ajouter Enseignant</h2>
       <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -143,7 +134,7 @@ const AjouterEnseignant = () => {
           </Button>
         </div>
       </form>
-    </div>
+    </div>  </div>
   );
 };
 

@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Sidebar from '../layouts/Sidebar';
+
 const CreateMeetingForm = () => {
   const [formData, setFormData] = useState({
     subject: '',
@@ -60,7 +61,6 @@ const CreateMeetingForm = () => {
     });
   };
 
-  // Fonction pour réinitialiser le formulaire
   const resetForm = () => {
     setFormData({
       subject: '',
@@ -99,7 +99,7 @@ const CreateMeetingForm = () => {
 
       if (res.ok) {
         alert('Réunion créée avec succès !');
-        resetForm(); // Réinitialiser le formulaire
+        resetForm();
       } else {
         alert('Erreur lors de la création');
       }
@@ -116,137 +116,135 @@ const CreateMeetingForm = () => {
 
   return (
     <div className="min-h-screen flex">
-    <Sidebar />
- 
-      
-    <div className="max-w-6xl mx-auto p-10">
-      <h2 className="text-3xl font-bold mb-8">Créer une réunion</h2>
+      <Sidebar />
+      <div className="max-w-6xl mx-auto p-10">
+        <h2 className="text-3xl font-bold mb-8">Créer une réunion</h2>
 
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <div>
-            <label className="block mb-1 font-medium">Sujet de la réunion</label>
-            <input
-              type="text"
-              name="subject"
-              value={formData.subject}
-              onChange={handleChange}
-              placeholder="Entrer le Sujet de la réunion"
-              className="w-full p-2 rounded bg-gray-100 border border-gray-300 text-gray-700"
-              required
-            />
-          </div>
-
-          <div>
-            <label className="block mb-1 font-medium">Date</label>
-            <input
-              type="date"
-              name="date"
-              value={formData.date}
-              onChange={handleChange}
-              className="w-full p-2 rounded bg-gray-100 border border-gray-300 text-gray-700"
-              required
-            />
-          </div>
-
-          <div>
-            <label className="block mb-1 font-medium">Heure</label>
-            <input
-              type="time"
-              name="time"
-              value={formData.time}
-              onChange={handleChange}
-              className="w-full p-2 rounded bg-gray-100 border border-gray-300 text-gray-700"
-              required
-            />
-          </div>
-
-          <div>
-            <label className="block mb-1 font-medium">Lieu</label>
-            <input
-              type="text"
-              name="location"
-              value={formData.location}
-              onChange={handleChange}
-              placeholder="Saisir le lieu ou le lien de la réunion"
-              className="w-full p-2 rounded bg-gray-100 border border-gray-300 text-gray-700"
-              required
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="block mb-1 font-medium">Description</label>
-          <textarea
-            name="description"
-            value={formData.description}
-            onChange={handleChange}
-            placeholder="Description"
-            className="w-full p-2 rounded bg-gray-100 border border-gray-300 text-gray-700"
-            rows="3"
-          ></textarea>
-        </div>
-
-        {/* Dropdown custom pour sélection des professeurs */}
-        <div className="relative" ref={dropdownRef}>
-          <label className="block mb-1 font-medium">Inviter des Professeurs</label>
-          <div
-            onClick={() => setShowDropdown(!showDropdown)}
-            className="cursor-pointer bg-gray-100 border border-gray-300 p-2 rounded text-gray-700"
-          >
-            {formData.invitedProfessors.length > 0
-              ? `${formData.invitedProfessors.length} professeur(s) sélectionné(s)`
-              : 'Choisir des professeurs'}
-          </div>
-
-          {showDropdown && (
-            <div className="absolute z-10 mt-2 bg-white border border-gray-300 rounded shadow w-full max-h-48 overflow-y-auto">
-              {professors.map((prof) => (
-                <label key={prof.id} className="flex items-center p-2 hover:bg-gray-100 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={formData.invitedProfessors.some((p) => p.id === prof.id)}
-                    onChange={() => toggleProfessor(prof)}
-                    className="mr-2 accent-blue-600"
-                  />
-                  {prof.name}
-                </label>
-              ))}
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div>
+              <label className="block mb-1 font-medium">Sujet de la réunion</label>
+              <input
+                type="text"
+                name="subject"
+                value={formData.subject}
+                onChange={handleChange}
+                placeholder="Entrer le Sujet de la réunion"
+                className="w-full p-2 rounded bg-gray-100 border border-gray-300 text-gray-700"
+                required
+              />
             </div>
-          )}
-        </div>
 
-        <div className="flex items-center">
-          <input
-            type="checkbox"
-            name="sendEmail"
-            checked={formData.sendEmail}
-            onChange={handleChange}
-            className="mr-2 accent-blue-600"
-          />
-          <label className="text-sm font-medium">Envoyer les invitations par Email</label>
-        </div>
+            <div>
+              <label className="block mb-1 font-medium">Date</label>
+              <input
+                type="date"
+                name="date"
+                value={formData.date}
+                onChange={handleChange}
+                className="w-full p-2 rounded bg-gray-100 border border-gray-300 text-gray-700"
+                required
+              />
+            </div>
 
-        {/* Boutons Annuler et Soumettre */}
-        <div className="mt-4 flex justify-end space-x-4">
-          <button
-            type="button"
-            onClick={handleCancel}
-            className="bg-gray-300 text-gray-800 font-semibold px-6 py-2 rounded hover:bg-gray-400"
-          >
-            Annuler
-          </button>
+            <div>
+              <label className="block mb-1 font-medium">Heure</label>
+              <input
+                type="time"
+                name="time"
+                value={formData.time}
+                onChange={handleChange}
+                className="w-full p-2 rounded bg-gray-100 border border-gray-300 text-gray-700"
+                required
+              />
+            </div>
 
-          <button
-            type="submit"
-            className="bg-blue-600 text-white font-semibold px-6 py-2 rounded hover:bg-blue-700"
-          >
-            Créer la Réunion
-          </button>
-        </div>
-      </form>
-    </div>
-    
+            <div>
+              <label className="block mb-1 font-medium">Lieu</label>
+              <input
+                type="text"
+                name="location"
+                value={formData.location}
+                onChange={handleChange}
+                placeholder="Saisir le lieu "
+                className="w-full p-2 rounded bg-gray-100 border border-gray-300 text-gray-700"
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block mb-1 font-medium">Description</label>
+            <textarea
+              name="description"
+              value={formData.description}
+              onChange={handleChange}
+              placeholder="Description"
+              className="w-full p-2 rounded bg-gray-100 border border-gray-300 text-gray-700"
+              rows="3"
+            ></textarea>
+          </div>
+
+          <div className="relative" ref={dropdownRef}>
+            <label className="block mb-1 font-medium">Inviter des Professeurs</label>
+            <div
+              onClick={() => setShowDropdown(!showDropdown)}
+              className="cursor-pointer bg-gray-100 border border-gray-300 p-2 rounded text-gray-700"
+            >
+              {formData.invitedProfessors.length > 0
+                ? `${formData.invitedProfessors.length} professeur(s) sélectionné(s)`
+                : 'Choisir des professeurs'}
+            </div>
+
+            {showDropdown && (
+              <div className="absolute z-10 mt-2 bg-white border border-gray-300 rounded shadow w-full max-h-48 overflow-y-auto">
+                {professors.map((prof) => (
+                  <label
+                    key={prof.id}
+                    className="flex items-center p-2 hover:bg-gray-100 cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={formData.invitedProfessors.some((p) => p.id === prof.id)}
+                      onChange={() => toggleProfessor(prof)}
+                      className="mr-2 accent-blue-600"
+                    />
+                    {prof.name}
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center">
+            <input
+              type="checkbox"
+              name="sendEmail"
+              checked={formData.sendEmail}
+              onChange={handleChange}
+              className="mr-2 accent-blue-600"
+            />
+            <label className="text-sm font-medium">Envoyer les invitations par Email</label>
+          </div>
+
+          <div className="mt-4 flex justify-end space-x-4">
+            <button
+              type="button"
+              onClick={handleCancel}
+              className="bg-gray-300 text-gray-800 font-semibold px-6 py-2 rounded hover:bg-gray-400"
+            >
+              Annuler
+            </button>
+
+            <button
+              type="submit"
+              className="bg-blue-600 text-white font-semibold px-6 py-2 rounded hover:bg-blue-700"
+            >
+              Créer la Réunion
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 };

@@ -1,0 +1,163 @@
+import React, { useState } from "react";
+import Sidebar from "../layouts/Sidebar";
+
+const FormulaireReunion = () => {
+  const [date, setDate] = useState("");
+  const [intitule, setIntitule] = useState("");
+  const [lieu, setLieu] = useState("");
+  const [type, setType] = useState("");
+  const [heure, setHeure] = useState(""); // Valeur par défaut pour l'heure
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const reunionData = {
+      sujet: intitule,
+      date: date,
+      lieu: lieu,
+      heure: heure, // Ajouter l'heure
+      type: type,
+    };
+
+    try {
+      const response = await fetch("http://localhost:8080/api/reunions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(reunionData),
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        console.log("Réunion enregistrée :", result);
+        alert("Réunion enregistrée avec succès !");
+        // Réinitialiser le formulaire
+        setDate("");
+        setIntitule("");
+        setLieu("");
+        setType("");
+        setHeure(""); // Réinitialiser l'heure à sa valeur par défaut
+      } else {
+        console.error("Erreur lors de l'enregistrement");
+        alert("Une erreur s'est produite lors de l'enregistrement.");
+      }
+    } catch (error) {
+      console.error("Erreur réseau :", error);
+      alert("Erreur de connexion au serveur.");
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen bg-gray-50">
+      <Sidebar />
+
+      <div className="flex-1 flex items-center justify-center">
+        <form
+          onSubmit={handleSubmit}
+          className="w-full max-w-2xl bg-gray-100 p-10 rounded-xl shadow-lg"
+        >
+          <h2 className="text-3xl font-bold mb-8 text-center text-blue-800">
+            Ajouter une réunion reçue par email
+          </h2>
+
+          {/* Intitulé de la réunion */}
+          <div className="mb-6">
+            <label className="block text-gray-700 text-lg mb-2">
+              Intitulé de la réunion :
+            </label>
+            <input
+              type="text"
+              value={intitule}
+              onChange={(e) => setIntitule(e.target.value)}
+              className="w-full p-3 border rounded-lg text-lg"
+              required
+            />
+          </div>
+
+          {/* Date de la réunion */}
+          <div className="mb-6">
+            <label className="block text-gray-700 text-lg mb-2">Date :</label>
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              className="w-full p-3 border rounded-lg text-lg"
+              required
+            />
+          </div>
+
+          {/* Heure de la réunion */}
+          <div className="mb-6">
+            <label className="block text-gray-700 text-lg mb-2">Heure :</label>
+            <input
+              type="time"
+              value={heure}
+              onChange={(e) => setHeure(e.target.value)}
+              className="w-full p-3 border rounded-lg text-lg"
+              required
+            />
+          </div>
+
+          {/* Lieu de la réunion */}
+          <div className="mb-6">
+            <label className="block text-gray-700 text-lg mb-2">
+              Lieu de la réunion :
+            </label>
+            <input
+              type="text"
+              value={lieu}
+              onChange={(e) => setLieu(e.target.value)}
+              className="w-full p-3 border rounded-lg text-lg"
+              required
+            />
+          </div>
+
+          {/* Type de réunion */}
+          <div className="mb-8">
+            <label className="block text-gray-700 text-lg mb-2">
+              Type de réunion :
+            </label>
+            <select
+              value={type}
+              onChange={(e) => setType(e.target.value)}
+              className="w-full p-3 border rounded-lg text-lg"
+              required
+            >
+              <option value="" disabled>
+                Sélectionner un type
+              </option>
+              <option value="commissionScientifique">
+                Réunion de commission scientifique
+              </option>
+              <option value="commissionPedagogique">
+                Réunion de commission pédagogique
+              </option>
+              <option value="commissionFinanciere">
+                Réunion de commission financière
+              </option>
+              <option value="commissionParascolaire">
+                Réunion de Commission parascolaire
+              </option>
+              <option value="ConseilUniversite">
+                Réunion de Conseil d'université
+              </option>
+              <option value="ConseilEtablissement">
+                Réunion de Conseil d’établissement
+              </option>
+            </select>
+          </div>
+
+          <button
+            type="submit"
+            className="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 px-6 rounded-lg text-lg"
+          >
+            Enregistrer
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default FormulaireReunion;

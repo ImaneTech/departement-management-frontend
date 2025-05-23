@@ -46,7 +46,7 @@ const Sidebar = () => {
           Commandes
         </NavLink>
         <NavLink
-          to="/reunions"
+          to="/Reunionaccueil"
           className={({ isActive }) =>
             `block py-2 px-4 rounded hover:bg-white/20 transition-all duration-200 ${
               isActive ? "bg-white/30" : ""
@@ -59,7 +59,7 @@ const Sidebar = () => {
         <Dropdown label="Configuration">
           <li>
             <NavLink
-              to="/config/filiere"
+              to="/add-filiere"
               className="block px-4 py-2 text-white hover:bg-white/30"
             >
               Filière
@@ -67,7 +67,7 @@ const Sidebar = () => {
           </li>
           <li>
             <NavLink
-              to="/config/enseignant"
+              to="/Enseignent"
               className="block px-4 py-2 text-white hover:bg-white/30"
             >
               Enseignant
@@ -75,7 +75,7 @@ const Sidebar = () => {
           </li>
           <li>
             <NavLink
-              to="/config/module"
+              to="/Module"
               className="block px-4 py-2 text-white hover:bg-white/30"
             >
               Module

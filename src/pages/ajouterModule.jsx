@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Button } from '../components/ui/button';
+import Sidebar from '../layouts/Sidebar';
 
 const AjouterModule = () => {
   const [formData, setFormData] = useState({
@@ -10,7 +11,7 @@ const AjouterModule = () => {
     heuresTP: '',
     Nbr_heur_SORTIE: '',
     semestre: '',
-    sortie: '', // utilisé uniquement pour la logique de radio (avec/sans)
+    sortie: '',
   });
 
   const handleChange = (e) => {
@@ -20,7 +21,7 @@ const AjouterModule = () => {
       setFormData((prev) => ({
         ...prev,
         sortie: value,
-        Nbr_heur_SORTIE: value === 'avec' ? prev.Nbr_heur_SORTIE : '', // reset si "sans"
+        Nbr_heur_SORTIE: value === 'avec' ? prev.Nbr_heur_SORTIE : '',
       }));
     } else {
       setFormData((prev) => ({ ...prev, [name]: value }));
@@ -30,7 +31,6 @@ const AjouterModule = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Construction du payload conforme à l'entité Java
     const payload = {
       intitule: formData.intitule,
       heuresTotales: parseInt(formData.heuresTotales) || 0,
@@ -39,11 +39,11 @@ const AjouterModule = () => {
       heuresTP: parseInt(formData.heuresTP) || 0,
       Nbr_heur_SORTIE: formData.sortie === 'avec' ? parseInt(formData.Nbr_heur_SORTIE) || 0 : 0,
       semestre: formData.semestre,
-      avecSortie: formData.sortie === 'avec', // booléen attendu côté backend
+      avecSortie: formData.sortie === 'avec',
     };
 
     try {
-      const response = await fetch('http://localhost:8080/modules', {
+      const response = await fetch('http://localhost:8080/api/modules', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -60,7 +60,6 @@ const AjouterModule = () => {
       alert('Module ajouté avec succès');
       console.log(result);
 
-      // Réinitialisation du formulaire
       setFormData({
         intitule: '',
         heuresTotales: '',
@@ -77,151 +76,153 @@ const AjouterModule = () => {
     }
   };
 
+  // Nouvelle fonction pour vider le formulaire
+  const handleReset = () => {
+    setFormData({
+      intitule: '',
+      heuresTotales: '',
+      heuresCours: '',
+      heuresTD: '',
+      heuresTP: '',
+      Nbr_heur_SORTIE: '',
+      semestre: '',
+      sortie: '',
+    });
+  };
+
   return (
-    <div className="flex-1 p-10">
-      <h2 className="text-2xl font-bold mb-6">Ajouter Module</h2>
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        {/* Champ Intitulé */}
-        <div>
-          <label className="block mb-2 font-medium">Intitulé de module</label>
-          <input
-            type="text"
-            name="intitule"
-            value={formData.intitule}
-            onChange={handleChange}
-            className="w-full p-2 border rounded"
-          />
-        </div>
+    <div className="min-h-screen flex bg-gray-50">
+      <Sidebar />
+      <div className="flex-1 p-8">
+        <div className="w-full bg-white p-10 rounded shadow-lg">
+          <h2 className="text-3xl font-bold mb-8 text-gray-800 text-center">Ajouter un Module</h2>
 
-        {/* Semestre */}
-        <div>
-          <label className="block mb-2 font-medium">Semestre</label>
-          <select
-            name="semestre"
-            value={formData.semestre}
-            onChange={handleChange}
-            className="w-full p-2 border rounded"
-          >
-            <option value="">-- Choisir --</option>
-            {['S1', 'S2', 'S3', 'S4', 'S5', 'S6'].map((s) => (
-              <option key={s} value={s}>{s}</option>
-            ))}
-          </select>
-        </div>
-
-        {/* Heures totales */}
-        <div>
-          <label className="block mb-2 font-medium">Heures totales</label>
-          <input
-            type="number"
-            name="heuresTotales"
-            value={formData.heuresTotales}
-            onChange={handleChange}
-            className="w-full p-2 border rounded"
-          />
-        </div>
-
-        {/* Heures de cours */}
-        <div>
-          <label className="block mb-2 font-medium">Heures de cours</label>
-          <input
-            type="number"
-            name="heuresCours"
-            value={formData.heuresCours}
-            onChange={handleChange}
-            className="w-full p-2 border rounded"
-          />
-        </div>
-
-        {/* Heures de TP */}
-        <div>
-          <label className="block mb-2 font-medium">Heures de TP</label>
-          <input
-            type="number"
-            name="heuresTP"
-            value={formData.heuresTP}
-            onChange={handleChange}
-            className="w-full p-2 border rounded"
-          />
-        </div>
-
-        {/* Heures de TD */}
-        <div>
-          <label className="block mb-2 font-medium">Heures de TD</label>
-          <input
-            type="number"
-            name="heuresTD"
-            value={formData.heuresTD}
-            onChange={handleChange}
-            className="w-full p-2 border rounded"
-          />
-        </div>
-
-        {/* Sortie : avec / sans */}
-        <div>
-          <label className="block mb-2 font-medium">Sortie</label>
-          <div className="flex items-center space-x-4">
-            <label className="flex items-center">
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block mb-2 font-medium">Intitulé du module</label>
               <input
-                type="radio"
-                name="sortie"
-                value="avec"
-                checked={formData.sortie === 'avec'}
+                type="text"
+                name="intitule"
+                value={formData.intitule}
                 onChange={handleChange}
-                className="mr-2"
+                className="w-full p-2 border rounded"
               />
-              Avec sortie
-            </label>
-            <label className="flex items-center">
+            </div>
+
+            <div>
+              <label className="block mb-2 font-medium">Semestre</label>
+              <select
+                name="semestre"
+                value={formData.semestre}
+                onChange={handleChange}
+                className="w-full p-2 border rounded"
+              >
+                <option value="">-- Choisir --</option>
+                {['S1', 'S2', 'S3', 'S4', 'S5', 'S6'].map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block mb-2 font-medium">Heures totales</label>
               <input
-                type="radio"
-                name="sortie"
-                value="sans"
-                checked={formData.sortie === 'sans'}
+                type="number"
+                name="heuresTotales"
+                value={formData.heuresTotales}
                 onChange={handleChange}
-                className="mr-2"
+                className="w-full p-2 border rounded"
               />
-              Sans sortie
-            </label>
-          </div>
-        </div>
+            </div>
 
-        {/* Heures de sortie */}
-        <div>
-          <label className="block mb-2 font-medium">Heures de sortie</label>
-          <input
-            type="number"
-            name="Nbr_heur_SORTIE"
-            value={formData.Nbr_heur_SORTIE}
-            onChange={handleChange}
-            disabled={formData.sortie !== 'avec'}
-            className="w-full p-2 border rounded bg-gray-100 disabled:cursor-not-allowed"
-          />
-        </div>
+            <div>
+              <label className="block mb-2 font-medium">Heures de cours</label>
+              <input
+                type="number"
+                name="heuresCours"
+                value={formData.heuresCours}
+                onChange={handleChange}
+                className="w-full p-2 border rounded"
+              />
+            </div>
 
-        {/* Boutons */}
-        <div className="col-span-2 flex justify-end space-x-4 mt-4">
-          <Button
-            variant="outline"
-            type="button"
-            onClick={() =>
-              setFormData({
-                intitule: '',
-                heuresTotales: '',
-                heuresCours: '',
-                heuresTD: '',
-                heuresTP: '',
-                Nbr_heur_SORTIE: '',
-                semestre: '',
-                sortie: '',
-              })
-            }
-          >
-            Annuler
-          </Button>
-          <Button type="submit">Ajouter module</Button>
+            <div>
+              <label className="block mb-2 font-medium">Heures de TP</label>
+              <input
+                type="number"
+                name="heuresTP"
+                value={formData.heuresTP}
+                onChange={handleChange}
+                className="w-full p-2 border rounded"
+              />
+            </div>
+
+            <div>
+              <label className="block mb-2 font-medium">Heures de TD</label>
+              <input
+                type="number"
+                name="heuresTD"
+                value={formData.heuresTD}
+                onChange={handleChange}
+                className="w-full p-2 border rounded"
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <label className="block mb-2 font-medium">Sortie</label>
+              <div className="flex items-center space-x-6">
+                <label className="flex items-center">
+                  <input
+                    type="radio"
+                    name="sortie"
+                    value="avec"
+                    checked={formData.sortie === 'avec'}
+                    onChange={handleChange}
+                    className="mr-2"
+                  />
+                  Avec sortie
+                </label>
+                <label className="flex items-center">
+                  <input
+                    type="radio"
+                    name="sortie"
+                    value="sans"
+                    checked={formData.sortie === 'sans'}
+                    onChange={handleChange}
+                    className="mr-2"
+                  />
+                  Sans sortie
+                </label>
+              </div>
+            </div>
+
+            <div className="md:col-span-2">
+              <label className="block mb-2 font-medium">Heures de sortie</label>
+              <input
+                type="number"
+                name="Nbr_heur_SORTIE"
+                value={formData.Nbr_heur_SORTIE}
+                onChange={handleChange}
+                disabled={formData.sortie !== 'avec'}
+                className="w-full p-2 border rounded bg-gray-100 disabled:cursor-not-allowed"
+              />
+            </div>
+
+            <div className="col-span-2 flex justify-end space-x-4 mt-4">
+                  <button
+  type="button"
+  onClick={handleReset}
+  className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition duration-200"
+>
+  Annuler
+</button>
+              <Button type="submit">
+                Ajouter module
+              </Button>
+            </div>
+          </form>
         </div>
-      </form>
+      </div>
     </div>
   );
 };
