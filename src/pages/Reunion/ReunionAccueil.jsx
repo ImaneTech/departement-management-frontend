@@ -8,6 +8,7 @@ const ReunionsPage = () => {
     return localStorage.getItem("activeTab") || "avenir";
   });
 
+  
   const [meetings, setMeetings] = useState([]);
   const [searchDate, setSearchDate] = useState("");
   const navigate = useNavigate();
@@ -40,14 +41,13 @@ const ReunionsPage = () => {
 
   const handleStatusChange = async (id, newStatus) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/reunions/${id}/etat`, {
+      const response = await fetch(`http://localhost:8080/api/reunions/${id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${token}`,
         },
-        body: JSON.stringify(newStatus),
-      });
+body: JSON.stringify({ etat: newStatus })      });
 
       if (!response.ok) {
         const errorText = await response.text();
