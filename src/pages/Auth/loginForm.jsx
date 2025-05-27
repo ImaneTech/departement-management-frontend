@@ -1,15 +1,29 @@
-import { useState } from 'react';
+
 import { Mail, Lock, LogIn } from 'lucide-react';
 import logoFst from '../../assets/logo_fst.png';
 import { useNavigate } from 'react-router-dom';
 import  authService  from '../../services/authservice';
+import { Eye, EyeOff } from 'lucide-react';
+import { useState, useEffect } from 'react';
 
 export default function LoginPage() {
+    const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     email: '',
     password: '',
     rememberMe: false
   });
+
+  useEffect(() => {
+  const rememberedEmail = localStorage.getItem('rememberedEmail');
+  if (rememberedEmail) {
+    setFormData(prev => ({
+      ...prev,
+      email: rememberedEmail,
+      rememberMe: true
+    }));
+  }
+}, []);
 
   const navigate = useNavigate();
 
@@ -28,9 +42,19 @@ const handleSubmit = async (e) => {
     console.log('Login response:', response);
 
     if (response.access_token) {
-      localStorage.setItem('token', response.access_token);
-      // Optional: save refresh_token if needed
-      // localStorage.setItem('refresh_token', response.refresh_token);
+      // Store token in localStorage or sessionStorage based on rememberMe
+      if (formData.rememberMe) {
+        localStorage.setItem('token', response.access_token);
+      } else {
+        sessionStorage.setItem('token', response.access_token);
+      }
+
+      // Store email if rememberMe is checked
+      if (formData.rememberMe) {
+        localStorage.setItem('rememberedEmail', formData.email);
+      } else {
+        localStorage.removeItem('rememberedEmail');
+      }
 
       navigate('/dashboard');
     } else {
@@ -74,20 +98,31 @@ const handleSubmit = async (e) => {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Mot de passe</label>
-            <div className="relative">
-              <div className="absolute left-3 top-1/2 -translate-y-1/2">
-                <Lock size={16} className="text-gray-400" />
-              </div>
-              <input
-                type="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                placeholder="Entrez votre mot de passe"
-                className="w-full pl-9 py-2 border border-gray-300 rounded-md bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                required
-              />
-            </div>
+       <div className="relative">
+      <div className="absolute left-3 top-1/2 -translate-y-1/2">
+        <Lock size={16} className="text-gray-400" />
+      </div>
+      <input
+        type={showPassword ? "text" : "password"}
+        name="password"
+        value={formData.password}
+        onChange={handleChange}
+        placeholder="Entrez votre mot de passe"
+        className="w-full pl-9 pr-10 py-2 border border-gray-300 rounded-md bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+        required
+      />
+      <button
+        type="button"
+        onClick={() => setShowPassword(!showPassword)}
+        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+      >
+        {showPassword ? (
+          <EyeOff size={16} />
+        ) : (
+          <Eye size={16} />
+        )}
+      </button>
+    </div>
             <div className="flex justify-between items-center mt-2">
               <label className="flex items-center text-sm text-gray-600">
                 <input

@@ -38,13 +38,13 @@ export default function OrderList({ onSelectOrder, onEditOrder, onCreateNew }) {
 
   const getStatusStyle = (status) => {
     const base = "px-4 py-1 text-sm font-medium rounded-full text-center";
-    return status === "Livrée"
-      ? `${base} bg-green-500 text-white`
-      : status === "En cours"
-      ? `${base} bg-yellow-300 text-gray-800`
-      : status === "Annulée"
-      ? `${base} bg-orange-500 text-white`
-      : `${base} bg-gray-400 text-white`; 
+   return status === "Livrée"
+    ? `${base} bg-green-600/50 text-gray`
+    : status === "En cours"
+    ? `${base} bg-yellow-400/50 text-gray-900`
+    : status === "Annulée"
+    ? `${base} bg-red-600/50 text-gray`
+    : `${base} bg-gray-500/70 text-white`;
   };
 
   return (

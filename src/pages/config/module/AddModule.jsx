@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Button } from '../components/ui/button';
-import Sidebar from '../layouts/Sidebar';
+import { Button } from '../../../components/ui/button';
+import Sidebar from '../../../layouts/Sidebar';
+import Header from '../../../layouts/Header';
 
 const AjouterModule = () => {
   const [formData, setFormData] = useState({
@@ -13,6 +14,8 @@ const AjouterModule = () => {
     semestre: '',
     sortie: '',
   });
+
+  const token = localStorage.getItem('token'); 
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -31,6 +34,11 @@ const AjouterModule = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (!token) { 
+      alert("Vous devez être connecté pour ajouter un module.");
+      return;
+    }
+
     const payload = {
       intitule: formData.intitule,
       heuresTotales: parseInt(formData.heuresTotales) || 0,
@@ -47,6 +55,7 @@ const AjouterModule = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,  
         },
         body: JSON.stringify(payload),
       });
@@ -76,6 +85,7 @@ const AjouterModule = () => {
     }
   };
 
+
   // Nouvelle fonction pour vider le formulaire
   const handleReset = () => {
     setFormData({
@@ -91,31 +101,36 @@ const AjouterModule = () => {
   };
 
   return (
-    <div className="min-h-screen flex bg-gray-50">
-      <Sidebar />
-      <div className="flex-1 p-8">
-        <div className="w-full bg-white p-10 rounded shadow-lg">
-          <h2 className="text-3xl font-bold mb-8 text-gray-800 text-center">Ajouter un Module</h2>
+  <div className="min-h-screen flex">
+    <Sidebar />
+    <div className="flex-1 flex flex-col">
+      <Header />
+      <div className="flex-1 p-10">
+  
+        <h2 className="text-2xl font-bold mb-6 text-gray-700">Ajouter un Module</h2>
 
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block mb-2 font-medium">Intitulé du module</label>
+          <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-6">
+            {/* First row */}
+            <div className="flex flex-col">
+              <label className="mb-1 text-gray-600">Intitulé du module *</label>
               <input
                 type="text"
                 name="intitule"
                 value={formData.intitule}
                 onChange={handleChange}
-                className="w-full p-2 border rounded"
+                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
+                required
               />
             </div>
 
-            <div>
-              <label className="block mb-2 font-medium">Semestre</label>
+            <div className="flex flex-col">
+              <label className="mb-1 text-gray-600">Semestre *</label>
               <select
                 name="semestre"
                 value={formData.semestre}
                 onChange={handleChange}
-                className="w-full p-2 border rounded"
+                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
+                required
               >
                 <option value="">-- Choisir --</option>
                 {['S1', 'S2', 'S3', 'S4', 'S5', 'S6'].map((s) => (
@@ -124,53 +139,60 @@ const AjouterModule = () => {
               </select>
             </div>
 
-            <div>
-              <label className="block mb-2 font-medium">Heures totales</label>
+            {/* Second row */}
+            <div className="flex flex-col">
+              <label className="mb-1 text-gray-600">Heures totales *</label>
               <input
                 type="number"
                 name="heuresTotales"
                 value={formData.heuresTotales}
                 onChange={handleChange}
-                className="w-full p-2 border rounded"
+                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
+                required
               />
             </div>
 
-            <div>
-              <label className="block mb-2 font-medium">Heures de cours</label>
+            <div className="flex flex-col">
+              <label className="mb-1 text-gray-600">Heures de cours *</label>
               <input
                 type="number"
                 name="heuresCours"
                 value={formData.heuresCours}
                 onChange={handleChange}
-                className="w-full p-2 border rounded"
+                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
+                required
               />
             </div>
 
-            <div>
-              <label className="block mb-2 font-medium">Heures de TP</label>
+            {/* Third row */}
+            <div className="flex flex-col">
+              <label className="mb-1 text-gray-600">Heures de TP *</label>
               <input
                 type="number"
                 name="heuresTP"
                 value={formData.heuresTP}
                 onChange={handleChange}
-                className="w-full p-2 border rounded"
+                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
+                required
               />
             </div>
 
-            <div>
-              <label className="block mb-2 font-medium">Heures de TD</label>
+            <div className="flex flex-col">
+              <label className="mb-1 text-gray-600">Heures de TD *</label>
               <input
                 type="number"
                 name="heuresTD"
                 value={formData.heuresTD}
                 onChange={handleChange}
-                className="w-full p-2 border rounded"
+                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
+                required
               />
             </div>
 
-            <div className="md:col-span-2">
-              <label className="block mb-2 font-medium">Sortie</label>
-              <div className="flex items-center space-x-6">
+            {/* Fourth row - Sortie and Heures de sortie */}
+            <div className="flex flex-col">
+              <label className="mb-1 text-gray-600">Sortie *</label>
+              <div className="flex items-center space-x-4 h-[42px]">
                 <label className="flex items-center">
                   <input
                     type="radio"
@@ -196,34 +218,39 @@ const AjouterModule = () => {
               </div>
             </div>
 
-            <div className="md:col-span-2">
-              <label className="block mb-2 font-medium">Heures de sortie</label>
+            <div className="flex flex-col">
+              <label className="mb-1 text-gray-600">Heures de sortie</label>
               <input
                 type="number"
                 name="Nbr_heur_SORTIE"
                 value={formData.Nbr_heur_SORTIE}
                 onChange={handleChange}
                 disabled={formData.sortie !== 'avec'}
-                className="w-full p-2 border rounded bg-gray-100 disabled:cursor-not-allowed"
+                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed"
               />
             </div>
 
-            <div className="col-span-2 flex justify-end space-x-4 mt-4">
-                  <button
-  type="button"
-  onClick={handleReset}
-  className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition duration-200"
->
-  Annuler
-</button>
-              <Button type="submit">
+            {/* Buttons */}
+            <div className="col-span-2 flex justify-end space-x-4 pt-4">
+              <button
+                type="button"
+                onClick={handleReset}
+                className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              >
+                Annuler
+              </button>
+              <button
+                type="submit"
+                className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors font-medium"
+              >
                 Ajouter module
-              </Button>
+              </button>
             </div>
           </form>
         </div>
       </div>
     </div>
+
   );
 };
 

@@ -1,12 +1,13 @@
 import React, { useState } from "react";
-import Sidebar from "../layouts/Sidebar";
+import Sidebar from "../../layouts/Sidebar";
+import Header from "../../layouts/Header";
 
 const FormulaireReunion = () => {
   const [date, setDate] = useState("");
   const [intitule, setIntitule] = useState("");
   const [lieu, setLieu] = useState("");
   const [type, setType] = useState("");
-  const [heure, setHeure] = useState(""); // Valeur par défaut pour l'heure
+  const [heure, setHeure] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -15,15 +16,18 @@ const FormulaireReunion = () => {
       sujet: intitule,
       date: date,
       lieu: lieu,
-      heure: heure, // Ajouter l'heure
+      heure: heure,
       type: type,
     };
+
+    const token = localStorage.getItem("token");
 
     try {
       const response = await fetch("http://localhost:8080/api/reunions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`, // Added token here
         },
         body: JSON.stringify(reunionData),
       });
@@ -32,12 +36,11 @@ const FormulaireReunion = () => {
         const result = await response.json();
         console.log("Réunion enregistrée :", result);
         alert("Réunion enregistrée avec succès !");
-        // Réinitialiser le formulaire
         setDate("");
         setIntitule("");
         setLieu("");
         setType("");
-        setHeure(""); // Réinitialiser l'heure à sa valeur par défaut
+        setHeure("");
       } else {
         console.error("Erreur lors de l'enregistrement");
         alert("Une erreur s'est produite lors de l'enregistrement.");
@@ -49,9 +52,10 @@ const FormulaireReunion = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+     <div className="min-h-screen flex">
       <Sidebar />
-
+      <div className="flex-1 flex flex-col">
+        <Header />
       <div className="flex-1 flex items-center justify-center">
         <form
           onSubmit={handleSubmit}
@@ -157,6 +161,7 @@ const FormulaireReunion = () => {
         </form>
       </div>
     </div>
+      </div>
   );
 };
 

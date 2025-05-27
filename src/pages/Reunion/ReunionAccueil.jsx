@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import Sidebar from "../layouts/Sidebar";
+import Sidebar from "../../layouts/Sidebar";
+import Header from "../../layouts/Header";
 
 const ReunionsPage = () => {
   const [activeTab, setActiveTab] = useState(() => {
@@ -8,36 +9,43 @@ const ReunionsPage = () => {
   });
 
   const [meetings, setMeetings] = useState([]);
-  const [searchDate, setSearchDate] = useState(""); // 🔍 Barre de recherche par date
+  const [searchDate, setSearchDate] = useState("");
   const navigate = useNavigate();
 
-  // Mémorise l'onglet sélectionné
+  // Get token from localStorage (or other source)
+  const token = localStorage.getItem("token");
+
   useEffect(() => {
     localStorage.setItem("activeTab", activeTab);
   }, [activeTab]);
 
-  // Récupère les réunions depuis l'API
   const fetchMeetings = useCallback(async () => {
     try {
-      const response = await fetch("http://localhost:8080/api/reunions");
+      const response = await fetch("http://localhost:8080/api/reunions", {
+        headers: {
+          "Authorization": `Bearer ${token}`,
+        },
+      });
       if (!response.ok) throw new Error("Erreur lors du chargement des réunions");
       const data = await response.json();
       setMeetings(data);
     } catch (error) {
       console.error(error.message);
     }
-  }, []);
+  }, [token]);
 
   useEffect(() => {
     fetchMeetings();
   }, [fetchMeetings]);
 
-  // Mise à jour de l'état de la réunion
   const handleStatusChange = async (id, newStatus) => {
     try {
       const response = await fetch(`http://localhost:8080/api/reunions/${id}/etat`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`,
+        },
         body: JSON.stringify(newStatus),
       });
 
@@ -53,13 +61,11 @@ const ReunionsPage = () => {
     }
   };
 
-  // Navigation
   const handleViewDetail = (id) => navigate(`/DetailReunion/${id}`);
   const handleCreateMeeting = () => navigate("/Reunion");
   const handleAddMeeting = () => navigate("/AddReunion");
   const handleGeneratePV = (id) => navigate(`/PV/${id}`);
 
-  // Filtrage des réunions selon onglet et date
   const filteredMeetings = meetings
     .filter((m) =>
       activeTab === "toutes"
@@ -73,15 +79,10 @@ const ReunionsPage = () => {
       <Sidebar />
 
       <div className="flex-1 flex flex-col">
-        <header className="bg-gray-200 text-gray-800 p-4 shadow text-center">
-          <h1 className="text-xl font-bold">
-            Faculté des Sciences et Techniques – Béni Mellal
-          </h1>
-        </header>
+        <Header />
 
         <div className="bg-gray-100 shadow">
           <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:justify-between sm:items-center p-4 space-y-2 sm:space-y-0 sm:space-x-4">
-            {/* Onglets */}
             <div className="flex space-x-2">
               {["toutes", "terminee", "avenir"].map((tab) => (
                 <button
@@ -102,7 +103,6 @@ const ReunionsPage = () => {
               ))}
             </div>
 
-            {/* Recherche par date + Boutons */}
             <div className="flex flex-wrap gap-2 items-center">
               <input
                 type="date"
@@ -136,8 +136,12 @@ const ReunionsPage = () => {
               <div key={meeting.id} className="bg-white p-4 rounded shadow mb-4">
                 <div className="flex justify-between items-start">
                   <div>
-                    <h3 className="text-lg font-bold text-gray-800">{meeting.sujet}</h3>
-                    <p className="text-gray-600">{meeting.date} à {meeting.heure}</p>
+                    <h3 className="text-lg font-bold text-gray-800">
+                      {meeting.sujet}
+                    </h3>
+                    <p className="text-gray-600">
+                      {meeting.date} à {meeting.heure}
+                    </p>
                     <p className="text-gray-600">{meeting.lieu}</p>
                     <div className="mt-2">
                       <label
@@ -149,7 +153,9 @@ const ReunionsPage = () => {
                       <select
                         id={`status-${meeting.id}`}
                         value={meeting.etat}
-                        onChange={(e) => handleStatusChange(meeting.id, e.target.value)}
+                        onChange={(e) =>
+                          handleStatusChange(meeting.id, e.target.value)
+                        }
                         className="border rounded px-2 py-1 text-sm"
                       >
                         <option value="avenir">À venir</option>

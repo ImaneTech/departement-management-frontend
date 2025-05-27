@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useParams } from "react-router-dom";
-import Sidebar from '../layouts/Sidebar';
+import Sidebar from '../../layouts/Sidebar';
+import Header from '../../layouts/Header';
 
 const CreePV = () => {
   const { id } = useParams();
@@ -131,8 +132,6 @@ const CreePV = () => {
       personnesAbsentes: form.personnesAbsentes.map((p) => p.id)
     };
 
-    console.log("Payload envoyé :", payload); // Pour débogage
-
     fetch("http://localhost:8080/api/pv", {
       method: "POST",
       headers: {
@@ -145,7 +144,6 @@ const CreePV = () => {
         return res.json();
       })
       .then((data) => {
-        console.log("Réponse serveur:", data);
         setPvId(data.idPV);
         alert("PV enregistré avec succès !");
       })
@@ -156,8 +154,10 @@ const CreePV = () => {
   };
 
   return (
-    <div className="min-h-screen flex bg-gray-50">
+     <div className="min-h-screen flex">
       <Sidebar />
+      <div className="flex-1 flex flex-col">
+        <Header />
       <div className="flex flex-1 items-center justify-center p-6">
         <div className="bg-white rounded shadow-md w-full max-w-5xl p-6">
           <h1 className="text-2xl font-bold mb-4 text-center text-blue-800">Procès-verbal</h1>
@@ -242,6 +242,7 @@ const CreePV = () => {
         </div>
       </div>
     </div>
+  </div>
   );
 };
 

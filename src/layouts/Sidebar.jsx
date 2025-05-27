@@ -18,10 +18,10 @@ import {
 const Sidebar = () => {
   return (
 <aside className="w-56 bg-[#2E3A59] text-white flex flex-col min-h-screen shadow-lg">
-  <div className="p-5 text-left border-b border-white/20 flex flex-col items-start">
-    <img src={logo} alt="Logo" className="mx-auto mb-3 w-14 h-14" />
-    <p className="text-sm font-bold leading-tight">
-      Faculté des Sciences et Techniques – Béni Mellal
+  <div className="p-5 text-left border-b border-white/20 flex flex-col items-center">
+    <img src={logo} alt="Logo" className="w-20 h-20 mb-4" />
+    <p className="text-sm font-bold text-center">
+      Faculté des Sciences et Techniques Béni Mellal
     </p>
   </div>
 
@@ -97,7 +97,7 @@ const Sidebar = () => {
         </NavLink>
 
         <NavLink
-          to="/add-enseignant" 
+          to="/enseignant" 
           className={({ isActive }) => `
             flex items-center px-4 py-2 text-white/90 hover:bg-blue-600/30 transition-all
             ${isActive ? "bg-blue-600/20 text-white" : ""}
@@ -108,7 +108,7 @@ const Sidebar = () => {
         </NavLink>
 
         <NavLink
-          to="/add-module"
+          to="/module"
           className={({ isActive }) => `
             flex items-center px-4 py-2 text-white/90 hover:bg-blue-600/30 transition-all
             ${isActive ? "bg-blue-600/20 text-white" : ""}

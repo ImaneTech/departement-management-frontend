@@ -13,7 +13,7 @@ const api = axios.create({
 // Add token to requests if it exists
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
-  if (token && !config.url.includes('/register') && !config.url.includes('/login')  && !config.url.includes('/verify-code')) {
+  if (token && !config.url.includes('/register') && !config.url.includes('/login')  && !config.url.includes('/verify-code') && !config.url.includes('/forgot-password') && !config.url.includes('/reset-password')) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
@@ -154,6 +154,30 @@ async verifyCode(email, code) {
   logout() {
     localStorage.removeItem('token');
   }
-};
+,
+  // Forgot Password
 
+  forgotPassword: async (email) => {
+    try {
+      const response = await fetch(`${API_URL}/forgot-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      });
+
+      if (!response.ok) {
+        const error = await response.text();
+        throw new Error(error || 'Failed to send reset instructions');
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Forgot password error:', error);
+      throw error;
+    }
+  }
+};
 export default authService;
+
