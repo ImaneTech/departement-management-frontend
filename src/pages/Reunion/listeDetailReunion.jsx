@@ -10,7 +10,7 @@ const DetaileReunion = () => {
   const [error, setError] = useState(null);
 
   // Retrieve token from localStorage
-  const token = localStorage.getItem("token");
+   const token = localStorage.getItem("access_token");
 
   useEffect(() => {
     fetch(`http://localhost:8080/api/reunions/${id}`, {

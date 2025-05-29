@@ -16,6 +16,8 @@ const ReunionsPage = () => {
   // Get token from localStorage (use access_token)
   const token = localStorage.getItem("access_token");
 
+console.log("Token used for request:", token);
+
   useEffect(() => {
     localStorage.setItem("activeTab", activeTab);
   }, [activeTab]);

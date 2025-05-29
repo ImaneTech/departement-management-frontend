@@ -17,11 +17,11 @@ const CreateMeetingForm = () => {
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef(null);
 
-  const token = localStorage.getItem('token'); // get token
+  const token = localStorage.getItem('access_token'); // get token
 
   // Load professors with Authorization header
   useEffect(() => {
-    fetch('http://localhost:8080/api/reunions/enseignant', {
+    fetch('http://localhost:8080/api/reunions/enseignants', {
       headers: {
         'Authorization': `Bearer ${token}`
       }
@@ -99,7 +99,7 @@ const CreateMeetingForm = () => {
     };
 
     try {
-      const res = await fetch('http://localhost:8080/api/reunion', {
+      const res = await fetch('http://localhost:8080/api/reunions', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
