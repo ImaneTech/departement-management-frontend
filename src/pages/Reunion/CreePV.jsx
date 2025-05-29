@@ -1,16 +1,17 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useParams } from "react-router-dom";
-import Sidebar from '../../layouts/Sidebar';
-import Header from '../../layouts/Header';
+import Sidebar from "../../layouts/Sidebar";
+import Header from "../../layouts/Header";
 
 const CreePV = () => {
   const { id } = useParams();
+  const token = localStorage.getItem("access_token");
 
   const [reunion, setReunion] = useState({
     sujet: "",
     date: "",
     heure: "",
-    lieu: ""
+    lieu: "",
   });
 
   const [form, setForm] = useState({
@@ -19,7 +20,7 @@ const CreePV = () => {
     personnesPresentes: [],
     personnesAbsentes: [],
     decisions: "",
-    remarques: ""
+    remarques: "",
   });
 
   const [enseignants, setEnseignants] = useState([]);
@@ -31,22 +32,33 @@ const CreePV = () => {
   const absentRef = useRef(null);
 
   useEffect(() => {
-    fetch(`http://localhost:8080/api/reunions/${id}`)
+    const headers = {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    };
+
+    fetch(`http://localhost:8080/api/reunions/${id}`, {
+      method: "GET",
+      headers,
+    })
       .then((res) => res.json())
       .then((data) => setReunion(data))
       .catch((err) => console.error("Erreur réunion:", err));
 
-    fetch("http://localhost:8080/api/enseignent")
+    fetch(`http://localhost:8080/api/reunions/enseignants`, {
+      method: "GET",
+      headers,
+    })
       .then((res) => res.json())
       .then((data) => {
         const formatted = data.map((ens) => ({
           id: ens.idEnseignent,
-          name: `Pr. ${ens.nom} ${ens.prenom}`
+          name: `Pr. ${ens.nom} ${ens.prenom}`,
         }));
         setEnseignants(formatted);
       })
       .catch((err) => console.error("Erreur enseignants:", err));
-  }, [id]);
+  }, [id, token]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -68,20 +80,21 @@ const CreePV = () => {
 
   const toggleProf = (prof, type) => {
     const otherType =
-      type === "personnesPresentes" ? "personnesAbsentes" : "personnesPresentes";
+      type === "personnesPresentes"
+        ? "personnesAbsentes"
+        : "personnesPresentes";
 
     setForm((prev) => {
       const alreadySelected = prev[type].some((p) => p.id === prof.id);
       const updatedCurrent = alreadySelected
         ? prev[type].filter((p) => p.id !== prof.id)
         : [...prev[type], prof];
-
       const updatedOther = prev[otherType].filter((p) => p.id !== prof.id);
 
       return {
         ...prev,
         [type]: updatedCurrent,
-        [otherType]: updatedOther
+        [otherType]: updatedOther,
       };
     });
   };
@@ -103,7 +116,10 @@ const CreePV = () => {
       {state && (
         <div className="absolute z-10 mt-2 bg-white border border-gray-300 rounded shadow w-full max-h-48 overflow-y-auto">
           {enseignants.map((prof) => (
-            <label key={prof.id} className="flex items-center p-2 hover:bg-gray-100 cursor-pointer">
+            <label
+              key={prof.id}
+              className="flex items-center p-2 hover:bg-gray-100 cursor-pointer"
+            >
               <input
                 type="checkbox"
                 checked={form[type].some((p) => p.id === prof.id)}
@@ -118,7 +134,7 @@ const CreePV = () => {
     </div>
   );
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const payload = {
       sujet: reunion.sujet,
       date: reunion.date,
@@ -129,32 +145,59 @@ const CreePV = () => {
       remarques: form.remarques,
       dateProchaine: form.dateProchaine,
       personnesPresentes: form.personnesPresentes.map((p) => p.id),
-      personnesAbsentes: form.personnesAbsentes.map((p) => p.id)
+      personnesAbsentes: form.personnesAbsentes.map((p) => p.id),
     };
 
-    fetch("http://localhost:8080/api/pv", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(payload)
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("Échec de la requête");
-        return res.json();
-      })
-      .then((data) => {
-        setPvId(data.idPV);
-        alert("PV enregistré avec succès !");
-      })
-      .catch((err) => {
-        console.error("Erreur lors de l'enregistrement :", err);
-        alert("Erreur lors de l'enregistrement du PV.");
+    try {
+      const res = await fetch(`http://localhost:8080/api/pv`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
       });
+
+      if (!res.ok) throw new Error("Échec de la requête");
+      const data = await res.json();
+      setPvId(data.idPV);
+      alert("PV enregistré avec succès !");
+    } catch (err) {
+      console.error("Erreur lors de l'enregistrement :", err);
+      alert("Erreur lors de l'enregistrement du PV.");
+    }
   };
 
+  const downloadFile = async (url, filename) => {
+  try {
+    const res = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    console.log("Status de la réponse :", res.status); 
+
+    if (!res.ok) throw new Error("Erreur lors du téléchargement");
+
+    const blob = await res.blob();
+    const downloadUrl = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = downloadUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(downloadUrl);
+  } catch (error) {
+    console.error("Téléchargement échoué :", error);
+    alert(error.message);
+  }
+};
+
+
   return (
-     <div className="min-h-screen flex">
+    <div className="min-h-screen flex">
       <Sidebar />
       <div className="flex-1 flex flex-col">
         <Header />
@@ -180,70 +223,117 @@ const CreePV = () => {
               <input type="text" value={reunion.lieu} disabled className="w-full p-2 border rounded bg-gray-100" />
             </div>
 
-            <div className="col-span-2">
-              <label className="block font-medium">Ordre du jour</label>
-              <textarea name="ordreDuJour" onChange={handleChange} className="w-full p-2 border rounded" rows="3" />
+
+
+              <div className="col-span-2">
+                <label className="block font-medium">Ordre du jour</label>
+                <textarea
+                  name="ordreDuJour"
+                  onChange={handleChange}
+                  className="w-full p-2 border rounded"
+                  rows="3"
+                />
+              </div>
+
+              <div className="col-span-2">
+                <label className="block font-medium">
+                  Date prochaine réunion
+                </label>
+                <input
+                  type="date"
+                  name="dateProchaine"
+                  onChange={handleChange}
+                  className="w-full p-2 border rounded"
+                />
+              </div>
+
+              <div className="col-span-2 grid grid-cols-2 gap-4">
+                {renderDropdown(
+                  "personnesPresentes",
+                  showPresentDropdown,
+                  setShowPresentDropdown,
+                  presentRef
+                )}
+                {renderDropdown(
+                  "personnesAbsentes",
+                  showAbsentDropdown,
+                  setShowAbsentDropdown,
+                  absentRef
+                )}
+              </div>
+
+              <div className="col-span-2">
+                <label className="block font-medium">Décisions prises</label>
+                <textarea
+                  name="decisions"
+                  onChange={handleChange}
+                  className="w-full p-2 border rounded"
+                  rows="3"
+                />
+              </div>
+
+              <div className="col-span-2">
+                <label className="block font-medium">Remarques</label>
+                <textarea
+                  name="remarques"
+                  onChange={handleChange}
+                  className="w-full p-2 border rounded"
+                  rows="3"
+                />
+              </div>
             </div>
 
-            <div className="col-span-2">
-              <label className="block font-medium">Date prochaine réunion</label>
-              <input
-                type="date"
-                name="dateProchaine"
-                onChange={handleChange}
-                className="w-full p-2 border rounded"
-              />
+            <div className="flex justify-end space-x-4 mt-6">
+              <button
+                className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded"
+                onClick={handleSave}
+              >
+                Enregistrer
+              </button>
+
+              <button
+                className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded"
+                disabled={!pvId}
+                onClick={() =>
+                  downloadFile(
+                    `http://localhost:8080/api/pv/pdf/${pvId}`,
+                    `pv_${pvId}.pdf`
+                  )
+                }
+              >
+                Télécharger en PDF
+              </button>
+
+              <button
+                className="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded"
+                disabled={!pvId}
+                onClick={() =>
+                  downloadFile(
+                    `http://localhost:8080/api/pv/word/${pvId}`,
+                    `pv_${pvId}.docx`
+                  )
+                }
+              >
+                Télécharger Word
+              </button>
             </div>
-
-            <div className="col-span-2 grid grid-cols-2 gap-4">
-              {renderDropdown("personnesPresentes", showPresentDropdown, setShowPresentDropdown, presentRef)}
-              {renderDropdown("personnesAbsentes", showAbsentDropdown, setShowAbsentDropdown, absentRef)}
-            </div>
-
-            <div className="col-span-2">
-              <label className="block font-medium">Décisions prises</label>
-              <textarea name="decisions" onChange={handleChange} className="w-full p-2 border rounded" rows="3" />
-            </div>
-
-            <div className="col-span-2">
-              <label className="block font-medium">Remarques</label>
-              <textarea name="remarques" onChange={handleChange} className="w-full p-2 border rounded" rows="3" />
-            </div>
-          </div>
-
-          <div className="flex justify-end space-x-4 mt-6">
-            <button
-              className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded"
-              onClick={handleSave}
-            >
-              Enregistrer
-            </button>
-
-            <button
-              className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded"
-              disabled={!pvId}
-              onClick={() =>
-                window.open(`http://localhost:8080/api/pv/pdf/${pvId}`, "_blank")
-              }
-            >
-              Télécharger en PDF
-            </button>
-
-            <button
-              className="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded"
-              disabled={!pvId}
-              onClick={() =>
-                window.open(`http://localhost:8080/api/pv/word/${pvId}`, "_blank")
-              }
-            >
-              Télécharger Word
-            </button>
           </div>
         </div>
       </div>
     </div>
-  </div>
   );
 };
+
+const inputField = ({ label, value }) => (
+  <div>
+    <label className="block font-medium">{label}</label>
+    <input
+      type="text"
+      value={value}
+      disabled
+      className="w-full p-2 border rounded bg-gray-100"
+    />
+  </div>
+);
 
 export default CreePV;

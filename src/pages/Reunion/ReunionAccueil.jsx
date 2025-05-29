@@ -12,8 +12,8 @@ const ReunionsPage = () => {
   const [searchDate, setSearchDate] = useState("");
   const navigate = useNavigate();
 
-  // Get token from localStorage (or other source)
-  const token = localStorage.getItem("token");
+  // Get token from localStorage (use access_token)
+  const token = localStorage.getItem("access_token");
 
   useEffect(() => {
     localStorage.setItem("activeTab", activeTab);
@@ -23,10 +23,14 @@ const ReunionsPage = () => {
     try {
       const response = await fetch("http://localhost:8080/api/reunions", {
         headers: {
-          "Authorization": `Bearer ${token}`,
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
         },
+        credentials: "include", 
       });
+
       if (!response.ok) throw new Error("Erreur lors du chargement des réunions");
+
       const data = await response.json();
       setMeetings(data);
     } catch (error) {
@@ -40,13 +44,14 @@ const ReunionsPage = () => {
 
   const handleStatusChange = async (id, newStatus) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/reunions/${id}/etat`, {
+      const response = await fetch(`http://localhost:8080/api/reunions/${id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`,
+          Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(newStatus),
+        credentials: "include", 
+        body: JSON.stringify({ etat: newStatus }),
       });
 
       if (!response.ok) {
@@ -67,11 +72,7 @@ const ReunionsPage = () => {
   const handleGeneratePV = (id) => navigate(`/PV/${id}`);
 
   const filteredMeetings = meetings
-    .filter((m) =>
-      activeTab === "toutes"
-        ? true
-        : (m.etat ?? "").toLowerCase() === activeTab
-    )
+    .filter((m) => (activeTab === "toutes" ? true : (m.etat ?? "").toLowerCase() === activeTab))
     .filter((m) => (searchDate ? m.date === searchDate : true));
 
   return (
@@ -89,16 +90,10 @@ const ReunionsPage = () => {
                   key={tab}
                   onClick={() => setActiveTab(tab)}
                   className={`px-4 py-2 rounded ${
-                    activeTab === tab
-                      ? "bg-blue-500 text-white"
-                      : "bg-gray-200 text-gray-700"
+                    activeTab === tab ? "bg-blue-500 text-white" : "bg-gray-200 text-gray-700"
                   }`}
                 >
-                  {tab === "toutes"
-                    ? "Toutes"
-                    : tab === "terminee"
-                    ? "Terminées"
-                    : "À venir"}
+                  {tab === "toutes" ? "Toutes" : tab === "terminee" ? "Terminées" : "À venir"}
                 </button>
               ))}
             </div>
@@ -118,10 +113,7 @@ const ReunionsPage = () => {
                 <span className="mr-1">+</span> Ajouter une réunion
               </button>
 
-              <button
-                onClick={handleAddMeeting}
-                className="bg-blue-800 text-white px-4 py-2 rounded"
-              >
+              <button onClick={handleAddMeeting} className="bg-blue-800 text-white px-4 py-2 rounded">
                 Add
               </button>
             </div>
@@ -136,9 +128,7 @@ const ReunionsPage = () => {
               <div key={meeting.id} className="bg-white p-4 rounded shadow mb-4">
                 <div className="flex justify-between items-start">
                   <div>
-                    <h3 className="text-lg font-bold text-gray-800">
-                      {meeting.sujet}
-                    </h3>
+                    <h3 className="text-lg font-bold text-gray-800">{meeting.sujet}</h3>
                     <p className="text-gray-600">
                       {meeting.date} à {meeting.heure}
                     </p>
@@ -153,9 +143,7 @@ const ReunionsPage = () => {
                       <select
                         id={`status-${meeting.id}`}
                         value={meeting.etat}
-                        onChange={(e) =>
-                          handleStatusChange(meeting.id, e.target.value)
-                        }
+                        onChange={(e) => handleStatusChange(meeting.id, e.target.value)}
                         className="border rounded px-2 py-1 text-sm"
                       >
                         <option value="avenir">À venir</option>

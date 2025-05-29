@@ -21,7 +21,7 @@ const CreateMeetingForm = () => {
 
   // Load professors with Authorization header
   useEffect(() => {
-    fetch('http://localhost:8080/api/reunions/enseignants', {
+    fetch('http://localhost:8080/api/reunions/enseignant', {
       headers: {
         'Authorization': `Bearer ${token}`
       }
@@ -99,7 +99,7 @@ const CreateMeetingForm = () => {
     };
 
     try {
-      const res = await fetch('http://localhost:8080/api/reunions', {
+      const res = await fetch('http://localhost:8080/api/reunion', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
