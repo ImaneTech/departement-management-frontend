@@ -8,6 +8,7 @@ const ReunionsPage = () => {
     return localStorage.getItem("activeTab") || "avenir";
   });
 
+  
   const [meetings, setMeetings] = useState([]);
   const [searchDate, setSearchDate] = useState("");
   const navigate = useNavigate();
@@ -53,6 +54,7 @@ const ReunionsPage = () => {
         credentials: "include", 
         body: JSON.stringify({ etat: newStatus }),
       });
+
 
       if (!response.ok) {
         const errorText = await response.text();

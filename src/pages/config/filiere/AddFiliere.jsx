@@ -1,8 +1,12 @@
 import React, { useState } from "react";
 import Sidebar from "../../../layouts/Sidebar";
 import Header from "../../../layouts/Header";
+import { createFiliere } from "../../../services/filiereService"; 
+import { useNavigate } from "react-router-dom";
 
 function AddFiliereForm() {
+  const navigate = useNavigate();
+
   const [filiere, setFiliere] = useState({
     nom: "",
     cycle: "Licence",
@@ -15,43 +19,31 @@ function AddFiliereForm() {
     departement: "",
     description: "",
   });
-  const token = localStorage.getItem("token");
 
 
+  const token = localStorage.getItem('access_token');
 
   const handleChange = (e) => {
     setFiliere({ ...filiere, [e.target.name]: e.target.value });
   };
   const handleSubmit = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    if (!token) {
-      alert("Vous devez être connecté pour ajouter une filière.");
-      return;
-    }
+  if (!token) {
+    alert("Vous devez être connecté pour ajouter une filière.");
+    return;
+  }
 
-    try {
-      const response = await fetch("http://localhost:8080/api/filieres", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(filiere),
-      });
+  try {
+    await createFiliere(filiere);
+    alert("Filière ajoutée avec succès");
+    handleReset(); 
+  } catch (error) {
+    console.error(error);
+    alert(`Erreur lors de l'ajout : ${error.message}`);
+  }
+};
 
-      if (response.ok) {
-        alert("Filière ajoutée avec succès");
-     
-      } else {
-        const errorText = await response.text();
-        throw new Error(`Erreur HTTP: ${response.status} - ${errorText}`);
-      }
-    } catch (error) {
-      console.error(error);
-      alert(`Erreur lors de l'ajout : ${error.message}`);
-    }
-  };
   const handleReset = () => {
     setFiliere({
       nom: "",
@@ -65,6 +57,7 @@ function AddFiliereForm() {
       departement: "",
       description: "",
     });
+    navigate('/filiere');
   };
 
   return (
@@ -201,7 +194,7 @@ function AddFiliereForm() {
               <button
                 type="button"
                 onClick={handleReset}
-                className=" bg-gray px-6 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                className="bg-gray px-6 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
               >
                 Annuler
               </button>

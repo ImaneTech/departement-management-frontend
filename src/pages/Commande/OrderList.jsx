@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   fetchOrders,
   deleteOrder
 } from "../../services/Orderservice";
-import OrderTable from "../../components/OrderTable";
+import OrderTable from "../../components/tables/OrderTable";
 
 export default function OrderList({ onSelectOrder, onEditOrder, onCreateNew }) {
   const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const navigate = useNavigate();
 
   const loadOrders = async () => {
     setLoading(true);
@@ -18,13 +20,16 @@ export default function OrderList({ onSelectOrder, onEditOrder, onCreateNew }) {
       setOrders(data);
     } catch (err) {
       setError(err.message || "Erreur lors du chargement");
+      if (err.message.includes('authentication') || err.message.includes('Session expired')) {
+        navigate('/login');
+      }
     }
     setLoading(false);
   };
 
   useEffect(() => {
     loadOrders();
-  }, []);
+  }, [navigate]);
 
   const handleDelete = async (id) => {
     if (!window.confirm("Voulez-vous vraiment supprimer cette commande ?")) return;

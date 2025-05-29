@@ -20,14 +20,22 @@ import Dashboard from './pages/Dashboard';
 
         // Filière
               import AddFiliere from './pages/config/filiere/AddFiliere';
-              import Filiere from './pages/config/filiere/Filiere';
+              import FiliereList from './pages/config/filiere/Filiere';
+              import EditFiliere from './pages/config/filiere/EditFiliere';
+              import ViewFiliere from './pages/config/filiere/ViewFiliere';
+              import ImportFilieres from './pages/config/filiere/ImportFilieres';
 
         // Enseignant
               import AddEnseignant from './pages/config/enseignant/AddEnseignant';
-              import Enseignant from './pages/config/enseignant/Enseignant';
+              import EnseignantList from './pages/config/enseignant/Enseignant';
+              import EditEnseignant from './pages/config/enseignant/EditEnseignant';
+              import ViewEnseignant from './pages/config/enseignant/ViewEnseignant';
+              import ImportEnseignants from './pages/config/enseignant/ImportEnseignants';
         // Module
               import AddModule from './pages/config/module/AddModule';
-              import Module from './pages/config/module/Module';
+              import ModuleList from './pages/config/module/Module';
+              import EditModule from './pages/config/module/EditModule';
+              import ViewModule from './pages/config/module/ViewModule';
 
               import MultiUpload from './pages/config/MultiUpload';
 
@@ -80,19 +88,25 @@ function App() {
 
           <Route path="/upload" element={<MultiUpload />} />
           
-              {/* Filiere */}
-              <Route path="/filiere" element={<Filiere />} />
-              <Route path="/add-filiere" element={<AddFiliere />} />
-          
-              {/* Enseignant */}
-              <Route path="/enseignant" element={<Enseignant />} />
-              <Route path="/add-enseignant" element={<AddEnseignant />} />
-          
-              {/* Module */}  
-              <Route path="/module" element={<Module />} />
-              <Route path="/add-module" element={<AddModule />} />
+          {/* Filiere Pages */}
+          <Route path="/filiere" element={<FiliereList />} />
+          <Route path="/filiere/:id" element={<ViewFiliere />} />
+          <Route path="/edit-filiere/:id" element={<EditFiliere />} />
+          <Route path="/add-filiere" element={<AddFiliere />} />
+          <Route path="/import-filieres" element={<ImportFilieres />} />
 
+          {/* Module Routes */}
+          <Route path="/module" element={<ModuleList />} />
+          <Route path="/module/:id" element={<ViewModule />} />
+          <Route path="/edit-module/:id" element={<EditModule />} />
+          <Route path="/add-module" element={<AddModule />} />
 
+          {/* Enseignant Routes */}
+          <Route path="/enseignant" element={<EnseignantList />} />
+          <Route path="/enseignant/:id" element={<ViewEnseignant />} />
+          <Route path="/edit-enseignant/:id" element={<EditEnseignant />} />
+          <Route path="/add-enseignant" element={<AddEnseignant />} />
+          <Route path="/import-enseignants" element={<ImportEnseignants />} />
           
       
 
@@ -115,6 +129,7 @@ function App() {
              <Route path="/PV/:id" element={<CreePV />} />
               <Route path="/AddReunion" element={<ReunionADD />} />
           
+        
         </Routes>
       </div>
     </Router>
