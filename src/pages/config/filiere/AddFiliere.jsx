@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import Sidebar from "../../../layouts/Sidebar";
-import Header from "../../../layouts/Header";
+
 import { createFiliere } from "../../../services/filiereService"; 
 import { useNavigate } from "react-router-dom";
 
@@ -62,9 +61,7 @@ function AddFiliereForm() {
 
   return (
     <div className="min-h-screen flex">
-      <Sidebar />
-      <div className="flex-1 flex flex-col">
-        <Header />
+ 
         <div className="flex-1 p-10">
           <h2 className="text-2xl font-bold mb-6 text-gray-700">
             Ajouter une Nouvelle Filière
@@ -208,7 +205,7 @@ function AddFiliereForm() {
           </form>
         </div>
       </div>
-    </div>
+
   );
 }
 

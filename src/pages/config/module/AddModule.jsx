@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 const AjouterModule = () => {
   const token = localStorage.getItem('access_token'); 
   const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     intitule: '',
     heuresTotales: '',
@@ -19,7 +20,7 @@ const AjouterModule = () => {
     sortie: '',
   });
 
-
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -56,14 +57,12 @@ const AjouterModule = () => {
 
     try {
       await createModule(payload);
-      alert('Module ajouté avec succès');
-      handleReset();
+      setShowSuccessModal(true);
     } catch (error) {
       console.error('Erreur lors de l’ajout du module :', error);
       alert('Erreur : ' + error.message);
     }
   };
-
 
   const handleReset = () => {
     setFormData({
@@ -80,13 +79,10 @@ const AjouterModule = () => {
   };
 
   return (
-  <div className="min-h-screen flex">
-    <Sidebar />
-    <div className="flex-1 flex flex-col">
-      <Header />
-      <div className="flex-1 p-10">
-  
-        <h2 className="text-2xl font-bold mb-6 text-gray-700">Ajouter un Module</h2>
+    <div className="min-h-screen flex relative">
+
+        <div className="flex-1 p-10">
+          <h2 className="text-2xl font-bold mb-6 text-gray-700">Ajouter un Module</h2>
 
           <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-6">
             {/* First row */}
@@ -227,9 +223,27 @@ const AjouterModule = () => {
             </div>
           </form>
         </div>
-      </div>
-    </div>
+  
 
+      {/* Success Modal */}
+      {showSuccessModal && (
+        <div className="fixed inset-0 flex items-end justify-center bg-black bg-opacity-30 z-50">
+          <div className="bg-white p-6 rounded-t-xl shadow-lg text-center w-full max-w-sm mx-auto">
+            <h3 className="text-lg font-semibold mb-3 text-green-600">Succès !</h3>
+            <p className="mb-4">Le module a été ajouté avec succès.</p>
+            <button
+              onClick={() => {
+                setShowSuccessModal(false);
+                handleReset(); 
+              }}
+              className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 };
 

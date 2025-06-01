@@ -52,9 +52,7 @@ const FormulaireReunion = () => {
 
   return (
      <div className="min-h-screen flex">
-      <Sidebar />
-      <div className="flex-1 flex flex-col">
-        <Header />
+
       <div className="flex-1 flex items-center justify-center">
         <form
           onSubmit={handleSubmit}
@@ -160,7 +158,7 @@ const FormulaireReunion = () => {
         </form>
       </div>
     </div>
-      </div>
+
   );
 };
 

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Header from "../../../layouts/Header";
-import Sidebar from "../../../layouts/Sidebar";
+
 import { FaFileExcel, FaUpload } from 'react-icons/fa';
 import * as XLSX from 'xlsx';
 
@@ -109,9 +108,7 @@ const ImportEnseignants = () => {
 
   return (
     <div className="min-h-screen flex">
-      <Sidebar />
-      <div className="flex-1 flex flex-col">
-        <Header />
+ 
         <main className="flex-1 p-10 bg-gray-50">
           <div className="max-w-2xl mx-auto">
             <div className="flex justify-between items-center mb-6">
@@ -177,7 +174,7 @@ const ImportEnseignants = () => {
           </div>
         </main>
       </div>
-    </div>
+
   );
 };
 

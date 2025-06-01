@@ -92,9 +92,7 @@ const EditModule = () => {
 
   return (
     <div className="min-h-screen flex">
-      <Sidebar />
-      <div className="flex-1 flex flex-col">
-        <Header />
+
         <div className="flex-1 p-10">
           <h2 className="text-2xl font-bold mb-6 text-gray-700">Modifier Module</h2>
           {error && <div className="mb-4 p-3 bg-red-200 text-red-800 rounded">{error}</div>}
@@ -216,7 +214,7 @@ const EditModule = () => {
             </div>
           </form>
         </div>
-      </div>
+
     </div>
   );
 };

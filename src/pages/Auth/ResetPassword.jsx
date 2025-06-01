@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import logoFst from "../../assets/logo_fst.png";
 
 function ResetPassword() {
   const query = new URLSearchParams(useLocation().search);
-  const token = query.get("token");
+  const token = query.get("access_token");
     const navigate = useNavigate(); 
 
   const [password, setPassword] = useState("");
@@ -43,8 +44,16 @@ function ResetPassword() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
-      <div className="w-full max-w-md bg-white p-8 rounded-xl shadow-md">
+    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-blue-100 flex items-center justify-center p-4">
+    <div className="max-w-md w-full bg-white p-6 rounded-lg shadow-xl border border-blue-100 space-y-6">
+      
+      <div className="text-center">
+        <div className="flex justify-center my-4">
+          <img src={logoFst} alt="Faculté des Sciences et Techniques" className="h-16" />
+        </div>
+     
+      </div>
+
         <h2 className="text-2xl font-bold text-center mb-6">Réinitialiser votre mot de passe</h2>
 
         {message && <p className="text-green-600 text-sm mb-4">{message}</p>}
