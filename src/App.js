@@ -40,7 +40,9 @@ import MultiUpload from './pages/config/MultiUpload';
 
 // Charge Horaire
 import ChargeHoraire from './pages/ChargeHoraire/ChargeHoraire';
-import AffecterCharge from './pages/ChargeHoraire/AffecterCharge';
+
+import  GenererGroupesLocal from './pages/ChargeHoraire/GenererGroupesLocal'; 
+
 
 // Commande
 import CommandeAcceuil from './pages/Commande/CommandeAcceuil';
@@ -66,7 +68,7 @@ const AuthLayout = ({ children }) => {
 };
 
 const ProtectedRoute = () => {
-  const isAuthenticated = localStorage.getItem('access_token'); // Replace with your actual auth check
+  const isAuthenticated = localStorage.getItem('access_token'); 
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
@@ -126,7 +128,11 @@ function App() {
 
           {/* Charge Horaire */}
           <Route path="/charge-horaire" element={<ChargeHoraire />} />
-          <Route path="/affecter-charge" element={<AffecterCharge />} />
+     {/*       <Route path="/affecter-charge" element={<AffecterCharge />} />
+
+          <Route path="/GenererGroupesLocal" element={< GenererGroupesLocal />} />
+
+
 
           {/* Commande */}
           <Route path="/orders" element={<CommandeAcceuil />} />

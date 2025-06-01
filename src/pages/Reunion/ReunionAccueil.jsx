@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 
+
 const ReunionsPage = () => {
   const [activeTab, setActiveTab] = useState(() => {
     return localStorage.getItem("activeTab") || "avenir";
@@ -21,7 +22,6 @@ const ReunionsPage = () => {
       const response = await fetch("http://localhost:8080/api/reunions", {
         headers: {
           Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
         },
         credentials: "include",
       });
@@ -73,103 +73,120 @@ const ReunionsPage = () => {
     .filter((m) => (searchDate ? m.date === searchDate : true));
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4">
+  <div className="min-h-screen bg-gray-50 p-4">
       <div className="max-w-6xl mx-auto bg-gray-100 shadow rounded">
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center p-4 space-y-2 sm:space-y-0 sm:space-x-4">
-          <div className="flex space-x-2">
-            {["toutes", "terminee", "avenir"].map((tab) => (
+           <div className="flex space-x-2">
+              {["toutes", "terminee", "avenir"].map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => setActiveTab(tab)}
+                  className={`px-4 py-2 rounded ${
+                    activeTab === tab
+                      ? "bg-blue-500 text-white"
+                      : "bg-gray-200 text-gray-700"
+                  }`}
+                >
+                  {tab === "toutes"
+                    ? "Toutes"
+                    : tab === "terminee"
+                    ? "Terminées"
+                    : "À venir"}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap gap-2 items-center">
+              <input
+                type="date"
+                value={searchDate}
+                onChange={(e) => setSearchDate(e.target.value)}
+                className="border rounded px-3 py-2 text-sm"
+              />
+
               <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`px-4 py-2 rounded ${
-                  activeTab === tab ? "bg-blue-500 text-white" : "bg-gray-200 text-gray-700"
-                }`}
+                onClick={handleCreateMeeting}
+                className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
               >
-                {tab === "toutes" ? "Toutes" : tab === "terminee" ? "Terminées" : "À venir"}
+                <span className="mr-1">+</span> Ajouter une réunion
               </button>
-            ))}
-          </div>
 
-          <div className="flex flex-wrap gap-2 items-center">
-            <input
-              type="date"
-              value={searchDate}
-              onChange={(e) => setSearchDate(e.target.value)}
-              className="border rounded px-3 py-2 text-sm"
-            />
-
-            <button
-              onClick={handleCreateMeeting}
-              className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
-            >
-              <span className="mr-1">+</span> Ajouter une réunion
-            </button>
-
-            <button
-              onClick={handleAddMeeting}
-              className="bg-blue-800 text-white px-4 py-2 rounded"
-            >
-              Add
-            </button>
+              <button
+                onClick={handleAddMeeting}
+                className="bg-blue-800 text-white px-4 py-2 rounded"
+              >
+                Add
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <main className="max-w-6xl mx-auto w-full mt-6">
-        {filteredMeetings.length === 0 ? (
-          <p className="text-center text-gray-500">Aucune réunion trouvée.</p>
-        ) : (
-          filteredMeetings.map((meeting) => (
-            <div key={meeting.id} className="bg-white p-4 rounded shadow mb-4">
-              <div className="flex justify-between items-start">
-                <div>
-                  <h3 className="text-lg font-bold text-gray-800">{meeting.sujet}</h3>
-                  <p className="text-gray-600">
-                    {meeting.date} à {meeting.heure}
-                  </p>
-                  <p className="text-gray-600">{meeting.lieu}</p>
-                  <div className="mt-2">
-                    <label
-                      htmlFor={`status-${meeting.id}`}
-                      className="text-sm font-medium text-gray-700 mr-2"
+        <main className="p-4 max-w-6xl mx-auto w-full">
+          {filteredMeetings.length === 0 ? (
+            <p className="text-center text-gray-500">Aucune réunion trouvée.</p>
+          ) : (
+            filteredMeetings.map((meeting) => (
+              <div
+                key={meeting.id}
+                className={`bg-white p-4 rounded shadow mb-4 border-2 ${
+                  meeting.etat === "terminee"
+                    ? "border-green-500"
+                    : meeting.etat === "avenir"
+                    ? "border-red-500"
+                    : "border-gray-300"
+                }`}
+              >
+                <div className="flex justify-between items-start">
+                  <div>
+                    <h3 className="text-lg font-bold text-gray-800">{meeting.sujet}</h3>
+                    <p className="text-gray-600">
+                      {meeting.date} à {meeting.heure}
+                    </p>
+                    <p className="text-gray-600">{meeting.lieu}</p>
+
+                    <div className="mt-2">
+                      <label
+                        htmlFor={`status-${meeting.id}`}
+                        className="text-sm font-medium text-gray-700 mr-2"
+                      >
+                        Statut :
+                      </label>
+                      <select
+                        id={`status-${meeting.id}`}
+                        value={meeting.etat}
+                        onChange={(e) => handleStatusChange(meeting.id, e.target.value)}
+                        className="border rounded px-2 py-1 text-sm"
+                      >
+                        <option value="avenir">À venir</option>
+                        <option value="terminee">Terminée</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex space-x-2">
+                    <button
+                      onClick={() => handleViewDetail(meeting.id)}
+                      className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm"
                     >
-                      Statut :
-                    </label>
-                    <select
-                      id={`status-${meeting.id}`}
-                      value={meeting.etat}
-                      onChange={(e) => handleStatusChange(meeting.id, e.target.value)}
-                      className="border rounded px-2 py-1 text-sm"
-                    >
-                      <option value="avenir">À venir</option>
-                      <option value="terminee">Terminée</option>
-                    </select>
+                      Voir détails
+                    </button>
+
+                    {meeting.etat === "terminee" && (
+                      <button
+                        onClick={() => handleGeneratePV(meeting.id)}
+                        className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm"
+                      >
+                        Générer PV
+                      </button>
+                    )}
                   </div>
                 </div>
-
-                <div className="flex space-x-2">
-                  <button
-                    onClick={() => handleViewDetail(meeting.id)}
-                    className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm"
-                  >
-                    Voir détails
-                  </button>
-
-                  {meeting.etat === "terminee" && (
-                    <button
-                      onClick={() => handleGeneratePV(meeting.id)}
-                      className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm"
-                    >
-                      Générer PV
-                    </button>
-                  )}
-                </div>
               </div>
-            </div>
-          ))
-        )}
-      </main>
-    </div>
+            ))
+          )}
+        </main>
+      </div>
+  
   );
 };
 
