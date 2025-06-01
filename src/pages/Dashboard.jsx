@@ -1,101 +1,103 @@
-import React from 'react';
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { CalendarDays, Users, ClipboardList, BookOpen } from "lucide-react";
 import Sidebar from '../layouts/Sidebar';
-import Header from '../layouts/Header'; 
-import { Card, CardContent } from "../components/ui/card";
-import { Button } from "../components/ui/button";
-import { Calendar, ShoppingCart, UserPlus, CheckCircle, BookOpen } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import Header from '../layouts/Header';
+import { fetchCurrentUser } from '../services/authservice';
 
+// Map departments to image paths
+const departmentImages = {
+  "electrique": "../assets/couv-electronique.jpg",
+  "Mathématiques": "/images/departments/maths.jpg",
+  "Physique": "/images/departments/physics.jpg",
+  "Chimie": "/images/departments/chemistry.jpg",
+  // Add more mappings as needed
+};
 
-const Dashboard = () => {
-    const navigate = useNavigate(); 
-      const handleNavigation = (path) => {
-    try {
-      navigate(path);
-    } catch (error) {
-      console.error('Navigation error:', error);
-      alert('Erreur de navigation. Vérifiez que la page existe.');
-    }
-  };
+export default function Dashboard() {
+  const [user, setUser] = useState(null);
+  const [departmentImage, setDepartmentImage] = useState('');
+ useEffect(() => {
+    const getUser = async () => {
+      try {
+        const userData = await fetchCurrentUser();
+        setUser(userData);
+
+        const dept = userData.department;
+        const imagePath = departmentImages[dept] || '../assets/default.jpg';
+        setDepartmentImage(imagePath);
+      } catch (err) {
+        console.error("Failed to fetch user", err);
+      }
+    };
+
+    getUser();
+  }, []);
+
   return (
     <div className="min-h-screen flex">
       {/* Sidebar */}
       <Sidebar />
 
-      {/* Main content with Header */}
+      {/* Main Content */}
       <div className="flex-1 flex flex-col">
-        {/* Add our enhanced Header component */}
+        {/* Header */}
         <Header />
-        
-        {/* Main content */}
-        <main className="flex-1 p-6 bg-gray-50">
-          <div>
-            <h1 className="text-2xl font-bold">Bonjour, Professeur X</h1>
-            <p className="text-sm text-gray-600">Vendredi, 25 avril 2025</p>
+
+        {/* Page Content */}
+        <main className="flex-1 overflow-y-auto p-6 space-y-10 bg-gray-50">
+          {/* Hero Section */}
+          <div className="relative rounded-2xl overflow-hidden shadow">
+{departmentImage ? (
+  <img src={departmentImage} alt="Department" />
+) : null}
+            <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+              <div className="text-center text-white px-4">
+                <h1 className="text-4xl md:text-5xl font-bold drop-shadow-lg">
+                  Bienvenue dans le Système de Gestion du Département
+                </h1>
+                <p className="mt-4 text-xl md:text-2xl font-light drop-shadow">
+                  Suivez les charges horaires, réunions et commandes de matériel
+                </p>
+              </div>
+            </div>
           </div>
 
-          {/* Quick Actions */}
-          <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 mt-6">
-            <Card>
-              <CardContent className="flex items-center space-x-4 py-4">
-                <BookOpen className="text-gray-500" />
-                <span>Attribuer une charge</span>
-              </CardContent>
-            </Card>
-            <Card 
-      className="cursor-pointer transition-shadow hover:shadow-md"
-      onClick={() => handleNavigation('/Reunion')}
-    >
-      <CardContent className="flex items-center space-x-4 py-4">
-        <Calendar className="text-gray-500" />
-        <span>Planifier une réunion</span>
-      </CardContent>
-    </Card>
+          {/* Stat Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+            <StatCard title="Enseignants" value="42" icon={<Users className="w-6 h-6 text-blue-600" />} />
+            <StatCard title="Commandes" value="8 en attente" icon={<ClipboardList className="w-6 h-6 text-yellow-600" />} />
+            <StatCard title="Réunions" value="3 à venir" icon={<CalendarDays className="w-6 h-6 text-green-600" />} />
+            <StatCard title="Modules" value="28 planifiés" icon={<BookOpen className="w-6 h-6 text-purple-600" />} />
+          </div>
 
-    <Card 
-      className="cursor-pointer transition-shadow hover:shadow-md"
-      onClick={() => handleNavigation('/create-commande')}
-    >
-      <CardContent className="flex items-center space-x-4 py-4">
-        <ShoppingCart className="text-gray-500" />
-        <span>Créer une Commande</span>
-      </CardContent>
-    </Card>
-          </section>
-
-          {/* Latest Activities */}
-          <section>
-            <h2 className="text-xl font-semibold mb-4">Dernières activités</h2>
-            <div className="space-y-3">
-              <Card className="p-4 flex items-start space-x-4">
-                <UserPlus className="text-blue-500 mt-1" />
-                <div>
-                  <p className="font-medium">Ajout d'un nouvel enseignant</p>
-                  <p className="text-sm text-gray-600">Dr. A a été ajouté au département informatique<br />Aujourd'hui, 10:23</p>
-                </div>
-              </Card>
-              <Card className="p-4 flex items-start space-x-4">
-                <BookOpen className="text-green-500 mt-1" />
-                <div>
-                  <p className="font-medium">Affectation de module</p>
-                  <p className="text-sm text-gray-600">Module "UML" affecté à Prof Hajar<br />Aujourd'hui, 10:23</p>
-                </div>
-              </Card>
-              <Card className="p-4 flex items-start space-x-4">
-                <Calendar className="text-orange-400 mt-1" />
-                <div>
-                  <p className="font-medium">Planification de réunion</p>
-                  <p className="text-sm text-gray-600">Réunion de département programmée pour le 28 avril 2025<br />Hier, 16:42</p>
-                </div>
-              </Card>
-           
-            </div>
-            <div className="mt-4 text-blue-600 hover:underline cursor-pointer">Voir toutes les activités</div>
-          </section>
+          {/* Activités Récentes */}
+          <div>
+            <h2 className="text-xl font-semibold mb-4">Activités Récentes</h2>
+            <ul className="bg-white rounded-xl shadow p-4 space-y-2">
+              <ActivityItem text="Réunion planifiée pour le 5 juin" />
+              <ActivityItem text="Commande de matériel validée pour M. Karim" />
+              <ActivityItem text="Mise à jour des charges horaires pour L3 Info" />
+            </ul>
+          </div>
         </main>
       </div>
     </div>
   );
-};
+}
 
-export default Dashboard;
+function StatCard({ title, value, icon }) {
+  return (
+    <div className="bg-white p-5 rounded-xl shadow flex items-center space-x-4">
+      <div className="bg-gray-100 p-3 rounded-full">{icon}</div>
+      <div>
+        <p className="text-sm text-gray-500">{title}</p>
+        <p className="text-lg font-semibold">{value}</p>
+      </div>
+    </div>
+  );
+}
+
+function ActivityItem({ text }) {
+  return <li className="border-b last:border-b-0 py-2 text-gray-700">{text}</li>;
+}

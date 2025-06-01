@@ -20,8 +20,7 @@ const FormulaireReunion = () => {
       type: type,
     };
 
-    const token = localStorage.getItem("token");
-
+     const token = localStorage.getItem("access_token");
     try {
       const response = await fetch("http://localhost:8080/api/reunions", {
         method: "POST",

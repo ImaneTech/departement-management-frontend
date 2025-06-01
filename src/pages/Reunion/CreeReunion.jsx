@@ -17,7 +17,7 @@ const CreateMeetingForm = () => {
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef(null);
 
-  const token = localStorage.getItem('token'); // get token
+  const token = localStorage.getItem('access_token'); // get token
 
   // Load professors with Authorization header
   useEffect(() => {

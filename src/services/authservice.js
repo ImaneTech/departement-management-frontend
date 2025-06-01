@@ -1,170 +1,140 @@
-import axios from 'axios';
+const API_URL = 'http://localhost:8080/api';
 
-const API_URL = 'http://localhost:8080/api'; 
-
-// Create axios instance with default config
-const api = axios.create({
-  baseURL: API_URL,
-  headers: {
+// Helper function for common headers
+const getHeaders = (includeAuth = true) => {
+  const headers = {
     'Content-Type': 'application/json',
-  },
-});
+    'Accept': 'application/json',
+  };
 
-// Add token to requests if it exists
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
-  if (token && !config.url.includes('/register') && !config.url.includes('/login')  && !config.url.includes('/verify-code') && !config.url.includes('/forgot-password') && !config.url.includes('/reset-password')) {
-    config.headers.Authorization = `Bearer ${token}`;
+  if (includeAuth) {
+    const token = localStorage.getItem('access_token'); // Use 'access_token' consistently
+    if (token) {
+      headers['Authorization'] = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
+    }
   }
-  return config;
-});
 
+  return headers;
+};
+
+const getAuthHeaders = () => {
+  const token = localStorage.getItem("access_token");
+  return {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`,
+  };
+};
 
 export const authService = {
-  // // Personal Info Step
-  // async savePersonalInfo(userData) {
-  //   try {
-  //     const response = await api.post('/register', userData, {
-  //       headers: {
-  //         'Content-Type': 'application/json',
-  //          'Accept' : 'application/json'
-  //       },
-  //       withCredentials: true // Add this if you're using cookies
-  //     });
-  //     return response.data;
-  //   } catch (error) {
-  //     throw error.response?.data || error.message;
-  //   }
-  // },
-
-  // // Password Setup Step
-  // async savePasswordInfo(passwordData) {
-  //   try {
-  //     const response = await api.post('/register', passwordData, {
-  //       headers: {
-  //         'Content-Type': 'application/json',
-  //          'Accept' : 'application/json'
-  //       },
-  //       withCredentials: true // Add this if you're using cookies
-  //     });
-  //     return response.data;
-  //   } catch (error) {
-  //     throw error.response?.data || error.message;
-  //   }
-  // },
-
-  // // Department Selection Step
-  // async saveDepartmentInfo(departmentData) {
-  //   try {
-  //     const response = await api.post('/register', departmentData, {
-  //       headers : {
-  //         'Content-Type' : 'application/json',
-  //         'Accept' : 'application/json'
-  //         },
-  //       withCredentials: true // Add this if you're using cookies
-  //     });
-  //     return response.data;
-  //   } catch (error) {
-  //     throw error.response?.data || error.message;
-  //   }
-  // },
   async registerUser(fullData) {
-  try {
-    const response = await api.post('/register', fullData, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      },
-      withCredentials: true
-    });
-    return response.data;
-  } catch (error) {
-    throw error.response?.data || error.message;
-  }
-},
+    try {
+      const response = await fetch(`${API_URL}/register`, {
+        method: 'POST',
+        headers: getHeaders(false),
+        body: JSON.stringify(fullData),
+        credentials: 'include' // keep if your API needs cookies
+      });
 
-  // Email Verification
-async verifyCode(email, code) {
-  try {
-    const response = await api.post('/verify-code', null, {
-      params: { email, code },
-      headers: {
-        'Accept': 'application/json, text/plain',
-      },
-    });
+      if (!response.ok) {
+        const error = await response.text();
+        throw new Error(error || 'Registration failed');
+      }
 
-    // Axios automatically handles JSON responses
-    return {
-      success: true,
-      message: 'Email verified successfully',
-      ...response.data
-    };
-
-  } catch (error) {
-    console.error("verifyCode error:", error);
-    // Check if the error message indicates the user is already verified
-    const errorMessage = error.response?.data?.message || 
-                        (typeof error.response?.data === 'string' ? error.response.data : 'Verification failed');
-    
-    if (errorMessage.includes('already verified')) {
-      // Return success if user is already verified
-      return {
-        success: true,
-        message: errorMessage,
-        alreadyVerified: true
-      };
+      return await response.json();
+    } catch (error) {
+      console.error('Register error:', error);
+      throw error;
     }
-    
-    throw new Error(errorMessage);
+  },
+
+  async verifyCode(email, code) {
+  try {
+    const response = await fetch(`${API_URL}/verify-code?email=${email}&code=${code}`, {
+      method: "POST"
+    });
+
+    // Lire la réponse en texte brut d'abord
+    const text = await response.text();
+
+    // Si la réponse est vide, gérer le cas
+    if (!text) {
+      throw new Error("Empty response from server");
+    }
+
+    // Tenter de parser le texte en JSON
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      throw new Error("Response is not valid JSON");
+    }
+
+    // Si la réponse n'est pas OK, gérer l'erreur
+    if (!response.ok) {
+      if (data.message?.includes('already verified')) {
+        return { success: true, message: data.message, alreadyVerified: true };
+      }
+      throw new Error(data.message || 'Verification failed');
+    }
+
+    return { success: true, message: data.message || 'Email verified successfully', ...data };
+
+  } catch (error) {
+    console.error('Verify code error:', error);
+    throw error;
   }
 }
 ,
 
-
-
-  // Login
   async loginUser(credentials) {
     try {
-      const response = await api.post('/login', credentials);
-      if (response.data.token) {
-        localStorage.setItem('token', response.data.token);
+      const response = await fetch(`${API_URL}/login`, {
+        method: 'POST',
+        headers: getHeaders(false),
+        body: JSON.stringify(credentials)
+      });
+
+      if (!response.ok) {
+        const error = await response.text();
+        throw new Error(error || 'Login failed');
       }
-      return response.data;
+
+      const data = await response.json();
+
+      if (data.access_token) {
+        // Store token without 'Bearer' prefix, add it only in headers
+        localStorage.setItem('access_token', data.access_token);
+      }
+
+      return data;
     } catch (error) {
-      throw error.response?.data || error.message;
+      console.error('Login error:', error);
+      throw error;
     }
   },
 
-  // Get Registration Token
   getRegistrationToken() {
     return localStorage.getItem('registrationToken');
   },
 
-  // Set Registration Token
   setRegistrationToken(token) {
     localStorage.setItem('registrationToken', token);
   },
 
-  // Clear Registration Token
   clearRegistrationToken() {
     localStorage.removeItem('registrationToken');
   },
 
-  // Logout
   logout() {
-    localStorage.removeItem('token');
-  }
-,
-  // Forgot Password
+    localStorage.removeItem('access_token'); // Remove 'access_token' on logout
+  },
 
-  forgotPassword: async (email) => {
+  async forgotPassword(email) {
     try {
       const response = await fetch(`${API_URL}/forgot-password`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email }),
+        headers: getHeaders(false),
+        body: JSON.stringify({ email })
       });
 
       if (!response.ok) {
@@ -179,5 +149,26 @@ async verifyCode(email, code) {
     }
   }
 };
-export default authService;
 
+
+
+
+export const fetchCurrentUser = async () => {
+  const response = await fetch(`${API_URL}/users/me`, {
+    method: 'GET',
+     headers: getAuthHeaders(),
+    headers: {
+      'Accept': 'application/json'
+    },
+    credentials: 'include' 
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to fetch user');
+  }
+
+  return response.json();
+};
+
+
+export default authService;

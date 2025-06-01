@@ -2,8 +2,12 @@ import React, { useState } from 'react';
 import { Button } from '../../../components/ui/button';
 import Sidebar from '../../../layouts/Sidebar';
 import Header from '../../../layouts/Header';
+import { createModule } from '../../../services/moduleService';
+import { useNavigate } from 'react-router-dom';
 
 const AjouterModule = () => {
+  const token = localStorage.getItem('access_token'); 
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     intitule: '',
     heuresTotales: '',
@@ -15,7 +19,7 @@ const AjouterModule = () => {
     sortie: '',
   });
 
-  const token = localStorage.getItem('token'); 
+
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -34,7 +38,7 @@ const AjouterModule = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!token) { 
+    if (!token) {
       alert("Vous devez être connecté pour ajouter un module.");
       return;
     }
@@ -51,34 +55,9 @@ const AjouterModule = () => {
     };
 
     try {
-      const response = await fetch('http://localhost:8080/api/modules', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,  
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (!response.ok) {
-        const message = await response.text();
-        throw new Error(message);
-      }
-
-      const result = await response.json();
+      await createModule(payload);
       alert('Module ajouté avec succès');
-      console.log(result);
-
-      setFormData({
-        intitule: '',
-        heuresTotales: '',
-        heuresCours: '',
-        heuresTD: '',
-        heuresTP: '',
-        Nbr_heur_SORTIE: '',
-        semestre: '',
-        sortie: '',
-      });
+      handleReset();
     } catch (error) {
       console.error('Erreur lors de l’ajout du module :', error);
       alert('Erreur : ' + error.message);
@@ -86,7 +65,6 @@ const AjouterModule = () => {
   };
 
 
-  // Nouvelle fonction pour vider le formulaire
   const handleReset = () => {
     setFormData({
       intitule: '',
@@ -98,6 +76,7 @@ const AjouterModule = () => {
       semestre: '',
       sortie: '',
     });
+    navigate('/module');
   };
 
   return (

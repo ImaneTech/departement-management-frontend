@@ -1,0 +1,89 @@
+import React, { useState, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import Header from "../../../layouts/Header";
+import Sidebar from "../../../layouts/Sidebar";
+import { getEnseignantById } from "../../../services/enseignantService";
+
+const ViewEnseignant = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [enseignant, setEnseignant] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchEnseignant = async () => {
+      try {
+        const data = await getEnseignantById(id);
+        setEnseignant(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchEnseignant();
+  }, [id]);
+
+  if (loading) return <div>Chargement...</div>;
+  if (error) return <div>Erreur: {error}</div>;
+  if (!enseignant) return <div>Enseignant non trouvé</div>;
+
+  return (
+    <div className="min-h-screen flex">
+      <Sidebar />
+      <div className="flex-1 flex flex-col">
+        <Header />
+        <div className="flex-1 p-10">
+          <div className="max-w-4xl mx-auto">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-2xl font-bold text-gray-700">Détails de l'Enseignant</h2>
+        
+            </div>
+
+            <div className="bg-white shadow-md rounded-lg p-6">
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Nom</dt>
+                  <dd className="mt-1 text-lg text-gray-900">{enseignant.nom}</dd>
+                </div>
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Prénom</dt>
+                  <dd className="mt-1 text-lg text-gray-900">{enseignant.prenom}</dd>
+                </div>
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Email</dt>
+                  <dd className="mt-1 text-lg text-gray-900">{enseignant.email}</dd>
+                </div>
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Téléphone</dt>
+                  <dd className="mt-1 text-lg text-gray-900">{enseignant.telephone}</dd>
+                  </div>
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Date de Naissance</dt>
+                  <dd className="mt-1 text-lg text-gray-900">{new Date(enseignant.dateNaissance).toLocaleDateString()}</dd>
+                </div>
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Adresse</dt>
+                  <dd className="mt-1 text-lg text-gray-900">{enseignant.adresse}</dd>
+                </div>
+                   <div>
+                  <dt className="text-sm font-medium text-gray-500">Sexe</dt>
+                  <dd className="mt-1 text-lg text-gray-900">{enseignant.sexe}</dd>
+                </div>
+                 <div>
+                  <dt className="text-sm font-medium text-gray-500">statut</dt>
+                  <dd className="mt-1 text-lg text-gray-900">{enseignant.status }</dd>
+                </div>
+              </dl>
+
+             
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ViewEnseignant;
