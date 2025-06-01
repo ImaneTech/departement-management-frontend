@@ -38,6 +38,8 @@ import Dashboard from './pages/Dashboard';
 // Charge Horaire
 import ChargeHoraire from './pages/ChargeHoraire/ChargeHoraire';
 
+import  GenererGroupesLocal from './pages/ChargeHoraire/GenererGroupesLocal'; 
+
 
 // Commande
 import CommandeAcceuil from './pages/Commande/CommandeAcceuil';
@@ -95,11 +97,12 @@ function App() {
 
           
       
-
-
-
           {/* Charge Horaire */}
           <Route path="/charge-horaire" element={<ChargeHoraire />} />
+
+          <Route path="/GenererGroupesLocal" element={< GenererGroupesLocal />} />
+
+
 
           {/* Commande */}
           <Route path="/orders" element={<CommandeAcceuil />} />

@@ -8,12 +8,9 @@ const ReunionsPage = () => {
     return localStorage.getItem("activeTab") || "avenir";
   });
 
-  
   const [meetings, setMeetings] = useState([]);
   const [searchDate, setSearchDate] = useState("");
   const navigate = useNavigate();
-
-  // Get token from localStorage (or other source)
   const token = localStorage.getItem("token");
 
   useEffect(() => {
@@ -24,7 +21,7 @@ const ReunionsPage = () => {
     try {
       const response = await fetch("http://localhost:8080/api/reunions", {
         headers: {
-          "Authorization": `Bearer ${token}`,
+          Authorization: `Bearer ${token}`,
         },
       });
       if (!response.ok) throw new Error("Erreur lors du chargement des réunions");
@@ -45,9 +42,10 @@ const ReunionsPage = () => {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`,
+          Authorization: `Bearer ${token}`,
         },
-body: JSON.stringify({ etat: newStatus })      });
+        body: JSON.stringify({ etat: newStatus }),
+      });
 
       if (!response.ok) {
         const errorText = await response.text();
@@ -84,23 +82,38 @@ body: JSON.stringify({ etat: newStatus })      });
         <div className="bg-gray-100 shadow">
           <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:justify-between sm:items-center p-4 space-y-2 sm:space-y-0 sm:space-x-4">
             <div className="flex space-x-2">
-              {["toutes", "terminee", "avenir"].map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`px-4 py-2 rounded ${
-                    activeTab === tab
-                      ? "bg-blue-500 text-white"
-                      : "bg-gray-200 text-gray-700"
-                  }`}
-                >
-                  {tab === "toutes"
-                    ? "Toutes"
-                    : tab === "terminee"
-                    ? "Terminées"
-                    : "À venir"}
-                </button>
-              ))}
+              <button
+                onClick={() => setActiveTab("toutes")}
+                className={`px-4 py-2 rounded ${
+                  activeTab === "toutes"
+                    ? "bg-blue-500 text-white"
+                    : "bg-gray-200 text-gray-700"
+                }`}
+              >
+                Toutes
+              </button>
+
+              <button
+                onClick={() => setActiveTab("terminee")}
+                className={`px-4 py-2 rounded ${
+                  activeTab === "terminee"
+                    ? "bg-green-500 text-white"
+                    : "bg-gray-200 text-gray-700"
+                }`}
+              >
+                Terminées
+              </button>
+
+              <button
+                onClick={() => setActiveTab("avenir")}
+                className={`px-4 py-2 rounded ${
+                  activeTab === "avenir"
+                    ? "bg-red-500 text-white"
+                    : "bg-gray-200 text-gray-700"
+                }`}
+              >
+                À venir
+              </button>
             </div>
 
             <div className="flex flex-wrap gap-2 items-center">
@@ -133,7 +146,16 @@ body: JSON.stringify({ etat: newStatus })      });
             <p className="text-center text-gray-500">Aucune réunion trouvée.</p>
           ) : (
             filteredMeetings.map((meeting) => (
-              <div key={meeting.id} className="bg-white p-4 rounded shadow mb-4">
+              <div
+                key={meeting.id}
+                className={`bg-white p-4 rounded shadow mb-4 border-2 ${
+                  meeting.etat === "terminee"
+                    ? "border-green-500"
+                    : meeting.etat === "avenir"
+                    ? "border-red-500"
+                    : "border-gray-300"
+                }`}
+              >
                 <div className="flex justify-between items-start">
                   <div>
                     <h3 className="text-lg font-bold text-gray-800">
