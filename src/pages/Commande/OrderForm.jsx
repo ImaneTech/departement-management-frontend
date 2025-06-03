@@ -94,13 +94,9 @@ export default function OrderForm({ orderId, onCancel, onSave }) {
   };
 
   return (
-    <div className="w-full max-w-4xl bg-white rounded-lg shadow-md pt-1 px-6 pb-6">
-      <h2 className="text-2xl font-semibold mb-6 text-gray-800 text-center">
-        {orderId ? "Modifier la commande" : "Nouvelle commande"}
-      </h2>
+<div className="min-h-screen flex items-start justify-center bg-gray-50 px-4 pt-4 pb-8">
+  <div className="w-full max-w-4xl bg-white rounded-lg shadow-md p-6">
 
-      {loading && <p className="text-gray-500 text-center">Chargement...</p>}
-      {error && <p className="text-red-600 mb-4 text-center">{error}</p>}
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="flex flex-col md:flex-row md:space-x-6">
@@ -222,5 +218,7 @@ export default function OrderForm({ orderId, onCancel, onSave }) {
         </div>
       </form>
     </div>
+  </div>
+
   );
 }

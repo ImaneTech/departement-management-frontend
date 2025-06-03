@@ -1,16 +1,16 @@
 import { useState, useEffect } from 'react';
 import { Lock, ChevronRight, Eye, EyeOff, CheckCircle, Circle } from 'lucide-react';
 import logoFst from '../../assets/logo_fst.png';
+import Toast from '../../components/Toast';
 
 export default function PasswordSetup({ initialData, onNext }) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [error, setError] = useState('');
-
   const [formData, setFormData] = useState({
     password: '',
     confirmPassword: '',
   });
+  const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
 
   // Populate form with initialData when component mounts or updates
   useEffect(() => {
@@ -28,31 +28,30 @@ export default function PasswordSetup({ initialData, onNext }) {
       ...prev,
       [name]: value,
     }));
-    
-    // Clear error when user starts typing
-    if (error) setError('');
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setError('');
-
     if (formData.password !== formData.confirmPassword) {
-      setError('Les mots de passe ne correspondent pas');
+      setToast({ open: true, type: 'error', message: 'Les mots de passe ne correspondent pas' });
       return;
     }
-
     if (formData.password.length < 8) {
-      setError('Le mot de passe doit contenir au moins 8 caractères');
+      setToast({ open: true, type: 'error', message: 'Le mot de passe doit contenir au moins 8 caractères' });
       return;
     }
-
-    // Only send the password, not confirmPassword
-    onNext({ password: formData.password });
+    onNext({ password: formData.password, confirmPassword: formData.confirmPassword });
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-blue-100 flex flex-col items-center justify-center p-4">
+      {toast.open && (
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast({ ...toast, open: false })}
+        />
+      )}
       <div className="max-w-md w-full bg-white p-6 rounded-lg shadow-xl border border-blue-100">
         <div className="text-center mb-4">
           <div className="flex justify-center mb-4">
@@ -65,13 +64,6 @@ export default function PasswordSetup({ initialData, onNext }) {
           <h2 className="text-xl font-semibold text-gray-700 mb-2">Inscription</h2>
           <p className="text-gray-500 mb-4 text-sm">Créez votre compte pour accéder au système</p>
         </div>
-
-        {error && (
-          <div className="bg-red-50 text-red-600 p-3 rounded mb-4 text-sm">
-            {error}
-          </div>
-        )}
-
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Choisissez un mot de passe</label>
@@ -98,7 +90,6 @@ export default function PasswordSetup({ initialData, onNext }) {
             </div>
             <p className="text-xs text-gray-500 mt-1 ml-1">Doit comporter au moins 8 caractères</p>
           </div>
-
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Confirmer le mot de passe</label>
             <div className="relative">
@@ -123,7 +114,6 @@ export default function PasswordSetup({ initialData, onNext }) {
               </button>
             </div>
           </div>
-
           <div className="mt-4">
             <button
               type="submit"
@@ -134,7 +124,6 @@ export default function PasswordSetup({ initialData, onNext }) {
             </button>
           </div>
         </form>
-
         <div className="text-center mt-4 text-xs text-gray-600">
           Vous avez déjà un compte ?
           <a href="/login" className="ml-1 text-blue-600 hover:text-blue-800 font-medium">
@@ -142,7 +131,6 @@ export default function PasswordSetup({ initialData, onNext }) {
           </a>
         </div>
       </div>
-
       {/* Step Indicator */}
       <div className="flex justify-center mt-6 space-x-6 text-sm">
         <div className="flex items-center space-x-1 text-blue-600">

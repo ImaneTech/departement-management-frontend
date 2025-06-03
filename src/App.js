@@ -40,9 +40,9 @@ import MultiUpload from './pages/config/MultiUpload';
 
 // Charge Horaire
 import ChargeHoraire from './pages/ChargeHoraire/ChargeHoraire';
-
-import  GenererGroupesLocal from './pages/ChargeHoraire/GenererGroupesLocal'; 
-
+import RapportPage from "./pages/ChargeHoraire/RapportPage";
+import AffecterChargeForm1 from './pages/ChargeHoraire/AffecterChargeForm1';
+import AffecterChargeForm2 from './pages/ChargeHoraire/AffecterChargeForm2';
 
 // Commande
 import CommandeAcceuil from './pages/Commande/CommandeAcceuil';
@@ -56,8 +56,6 @@ import CreeReunion from './pages/Reunion/CreeReunion';
 import ListeReunions from './pages/Reunion/listeDetailReunion';
 import CreePV from './pages/Reunion/CreePV';
 import ReunionADD from './pages/Reunion/ReunionADD';
-
-
 
 // Settings
 import ProfilePage from './pages/settings/Profile';
@@ -128,10 +126,9 @@ function App() {
 
           {/* Charge Horaire */}
           <Route path="/charge-horaire" element={<ChargeHoraire />} />
-     {/*       <Route path="/affecter-charge" element={<AffecterCharge />} />
-
-          <Route path="/GenererGroupesLocal" element={< GenererGroupesLocal />} />
-
+          <Route path="/affectation" element={<AffecterChargeForm1 />} />
+       <Route path="/affectation/modules" element={<AffecterChargeForm2 />} />
+       <Route path="/rapports" element={<RapportPage />} />
 
 
           {/* Commande */}
@@ -146,7 +143,6 @@ function App() {
           <Route path="/DetailReunion/:id" element={<ListeReunions />} />
           <Route path="/PV/:id" element={<CreePV />} />
           <Route path="/AddReunion" element={<ReunionADD />} />
-
 
           {/* Settings */}
           <Route path="/profile" element={<ProfilePage />} />

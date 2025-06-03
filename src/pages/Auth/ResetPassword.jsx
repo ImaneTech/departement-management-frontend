@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import logoFst from "../../assets/logo_fst.png";
+import PopupMessage from '../../components/PopupMessage';
+import Toast from '../../components/Toast';
 
 function ResetPassword() {
   const query = new URLSearchParams(useLocation().search);
@@ -9,14 +11,14 @@ function ResetPassword() {
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  const [popup, setPopup] = useState({ open: false, type: 'success', message: '' });
+  const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (password !== confirmPassword) {
-      setError("Les mots de passe ne correspondent pas");
+      setToast({ open: true, type: 'error', message: 'Les mots de passe ne correspondent pas' });
       return;
     }
 
@@ -30,22 +32,40 @@ function ResetPassword() {
       const data = await response.json();
 
       if (response.ok) {
-        setMessage("Mot de passe réinitialisé avec succès. Redirection vers la page de connexion...");
-        setError("");
+        setPopup({ open: true, type: 'success', message: 'Mot de passe réinitialisé avec succès. Redirection vers la page de connexion...' });
         setTimeout(() => {
+          setPopup({ ...popup, open: false });
           navigate('/login');
-        }, 5000);
+        }, 2000);
       } else {
-        setError(data.message || "Échec de la réinitialisation du mot de passe");
+        setToast({ open: true, type: 'error', message: data.message || 'Échec de la réinitialisation du mot de passe' });
       }
     } catch (err) {
-      setError("Une erreur s'est produite. Veuillez réessayer.");
+      setToast({ open: true, type: 'error', message: "Une erreur s'est produite. Veuillez réessayer." });
     }
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-blue-100 flex items-center justify-center p-4">
-    <div className="max-w-md w-full bg-white p-6 rounded-lg shadow-xl border border-blue-100 space-y-6">
+      {popup.open && (
+        <PopupMessage
+          type={popup.type}
+          message={popup.message}
+          onClose={() => setPopup({ ...popup, open: false })}
+          onOk={() => {
+            setPopup({ ...popup, open: false });
+            navigate('/login');
+          }}
+        />
+      )}
+      {toast.open && (
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast({ ...toast, open: false })}
+        />
+      )}
+      <div className="max-w-md w-full bg-white p-6 rounded-lg shadow-xl border border-blue-100 space-y-6">
       
       <div className="text-center">
         <div className="flex justify-center my-4">
@@ -55,9 +75,6 @@ function ResetPassword() {
       </div>
 
         <h2 className="text-2xl font-bold text-center mb-6">Réinitialiser votre mot de passe</h2>
-
-        {message && <p className="text-green-600 text-sm mb-4">{message}</p>}
-        {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>

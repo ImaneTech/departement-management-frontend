@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { User, Mail, ChevronRight, Circle } from 'lucide-react';
 import logoFst from '../../assets/logo_fst.png';
+import Toast from '../../components/Toast';
 
 export default function PersonalInfo({ initialData, onNext }) {
   const [formData, setFormData] = useState({
@@ -8,6 +9,7 @@ export default function PersonalInfo({ initialData, onNext }) {
     firstName: '',
     email: '',
   });
+  const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
 
   // Populate form with initialData when component mounts or updates
   useEffect(() => {
@@ -30,11 +32,23 @@ export default function PersonalInfo({ initialData, onNext }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    // Example: check for empty fields
+    if (!formData.lastName || !formData.firstName || !formData.email) {
+      setToast({ open: true, type: 'error', message: 'Tous les champs sont obligatoires.' });
+      return;
+    }
     onNext(formData); 
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-blue-100 flex flex-col items-center justify-center p-4">
+      {toast.open && (
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast({ ...toast, open: false })}
+        />
+      )}
       <div className="max-w-md w-full bg-white p-6 rounded-lg shadow-xl border border-blue-100">
         <div className="text-center mb-4">
           <div className="flex justify-center mb-4">

@@ -1,39 +1,38 @@
 import { useState, useEffect } from "react";
 import { BookOpen, ChevronDown, CheckCircle, Circle } from "lucide-react";
 import logoFst from "../../assets/logo_fst.png";
+import Select from 'react-select';
+import Toast from '../../components/Toast';
 
 export default function DepartmentSelection({ initialData, onNext }) {
   const [formData, setFormData] = useState({ departement: "" });
   const [departments, setDepartments] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
   const [loadingDepartments, setLoadingDepartments] = useState(true);
+  const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
 
   useEffect(() => {
-    // Fetch departments from backend API on component mount
     async function fetchDepartments() {
       try {
         const response = await fetch("http://localhost:8080/api/departements");
         if (!response.ok) {
-          throw new Error("Failed to fetch departments");
+          throw new Error("Impossible de charger les départements");
         }
         const data = await response.json();
         setDepartments(data);
       } catch (error) {
-        console.error(error);
-        setError("Impossible de charger les départements");
+        setToast({ open: true, type: 'error', message: error.message || "Impossible de charger les départements" });
       } finally {
         setLoadingDepartments(false);
       }
     }
-
     fetchDepartments();
   }, []);
 
   useEffect(() => {
     if (initialData) {
       setFormData({
-          departement: initialData.departement?.id?.toString() || "",
+        departement: initialData.departement?.id?.toString() || "",
       });
     }
   }, [initialData]);
@@ -44,35 +43,33 @@ export default function DepartmentSelection({ initialData, onNext }) {
       ...prevData,
       [name]: value,
     }));
-
-    if (error) setError("");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
-
     if (!formData.departement) {
-      setError("Veuillez sélectionner un département");
+      setToast({ open: true, type: 'error', message: "Veuillez sélectionner un département" });
       return;
     }
-
     try {
       setIsLoading(true);
-     await onNext({ departement: Number(formData.departement) });
-
+      await onNext({ departement: Number(formData.departement) });
     } catch (error) {
-      console.error("Error during registration:", error);
-      setError("Erreur lors de l'inscription.");
+      setToast({ open: true, type: 'error', message: "Erreur lors de l'inscription." });
     } finally {
       setIsLoading(false);
     }
   };
 
-
-
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-blue-100 flex flex-col items-center justify-center p-4">
+      {toast.open && (
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast({ ...toast, open: false })}
+        />
+      )}
       <div className="max-w-md w-full bg-white p-6 rounded-lg shadow-xl border border-blue-100">
         <div className="text-center mb-4">
           <div className="flex justify-center mb-4">
@@ -85,13 +82,6 @@ export default function DepartmentSelection({ initialData, onNext }) {
           <h2 className="text-xl font-semibold text-gray-700 mb-2">Inscription</h2>
           <p className="text-gray-500 mb-4 text-sm">Choisissez votre département</p>
         </div>
-
-        {error && (
-          <div className="bg-red-50 text-red-600 p-3 rounded mb-4 text-sm">
-            {error}
-          </div>
-        )}
-
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label
@@ -104,29 +94,16 @@ export default function DepartmentSelection({ initialData, onNext }) {
               <div className="absolute left-3 top-1/2 -translate-y-1/2">
                 <BookOpen size={16} className="text-gray-400" />
               </div>
-              <select
-                id="departement"
-                name="departement"
-                value={formData.departement}
-                onChange={handleChange}
-                aria-label="Sélectionnez votre département"
-                className="w-full pl-9 pr-10 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 appearance-none"
-                required
-                disabled={isLoading}
-              >
-                <option value="">Sélectionner un département</option>
-                {departments.map((dept) => (
-                  <option key={dept.id} value={dept.id}>
-                    {dept.name}
-                  </option>
-                ))}
-              </select>
-              <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                <ChevronDown size={16} className="text-gray-400" />
-              </div>
+              <Select
+                options={departments.map(dept => ({ value: dept.id, label: dept.name }))}
+                value={departments.find(dept => dept.id === Number(formData.departement))}
+                onChange={option => setFormData(prev => ({ ...prev, departement: option.value }))}
+                placeholder="Sélectionner un département"
+                menuPlacement="bottom"
+                isDisabled={isLoading}
+              />
             </div>
           </div>
-
           <div className="mt-4">
             <button
               type="submit"
@@ -139,7 +116,6 @@ export default function DepartmentSelection({ initialData, onNext }) {
             </button>
           </div>
         </form>
-
         <div className="text-center mt-4 text-xs text-blue-600">
           Vous avez déjà un compte ?
           <a href="/login" className="ml-1 text-blue-600 hover:text-blue-800 font-medium">
@@ -147,23 +123,21 @@ export default function DepartmentSelection({ initialData, onNext }) {
           </a>
         </div>
       </div>
-
-        {/* Step Indicator */}
-        <div className="flex justify-center mt-6 space-x-6 text-sm">
-          <div className="flex items-center space-x-1 text-blue-600">
-            <CheckCircle size={18} />
-            <span>Données personnelles</span>
-          </div>
-          <div className="flex items-center space-x-1 text-blue-600">
-            <CheckCircle size={18} />
-            <span>Mot de passe</span>
-          </div>
-          <div className="flex items-center space-x-1 text-blue-600 font-semibold">
-            <Circle size={18} className="fill-blue-600 text-blue" />
-            <span>Département</span>
-          </div>
+      {/* Step Indicator */}
+      <div className="flex justify-center mt-6 space-x-6 text-sm">
+        <div className="flex items-center space-x-1 text-blue-600">
+          <CheckCircle size={18} />
+          <span>Données personnelles</span>
+        </div>
+        <div className="flex items-center space-x-1 text-blue-600">
+          <CheckCircle size={18} />
+          <span>Mot de passe</span>
+        </div>
+        <div className="flex items-center space-x-1 text-blue-600 font-semibold">
+          <Circle size={18} className="fill-blue-600 text-blue" />
+          <span>Département</span>
         </div>
       </div>
-
+    </div>
   );
 }

@@ -1,10 +1,10 @@
-
 import { Mail, Lock, LogIn } from 'lucide-react';
 import logoFst from '../../assets/logo_fst.png';
 import { useNavigate } from 'react-router-dom';
 import  authService  from '../../services/authservice';
 import { Eye, EyeOff } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import Toast from '../../components/Toast';
 
 export default function LoginPage() {
     const [showPassword, setShowPassword] = useState(false);
@@ -13,6 +13,7 @@ export default function LoginPage() {
     password: '',
     rememberMe: false
   });
+  const [toast, setToast] = useState({ open: false, type: 'success', message: '' });
 
   useEffect(() => {
   const rememberedEmail = localStorage.getItem('rememberedEmail');
@@ -39,7 +40,6 @@ const handleSubmit = async (e) => {
   e.preventDefault();
   try {
     const response = await authService.loginUser(formData);
-    console.log('Login response:', response);
 
     if (response.access_token) {
       // Store token in localStorage or sessionStorage based on rememberMe
@@ -58,16 +58,23 @@ const handleSubmit = async (e) => {
 
       navigate('/dashboard');
     } else {
-      alert('Login failed: ' + (response.message || 'Unknown error'));
+      setToast({ open: true, type: 'error', message: response.message || 'Login failed: Unknown error' });
     }
   } catch (error) {
-    alert('Login failed: ' + (error.response?.data?.message || error.message));
+    setToast({ open: true, type: 'error', message: error.response?.data?.message || error.message });
   }
 };
 
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-blue-100 flex items-center justify-center p-4">
+      {toast.open && (
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast({ ...toast, open: false })}
+        />
+      )}
       <div className="max-w-md w-full bg-white p-6 rounded-lg shadow-xl border border-blue-100">
         <div className="text-center mb-4">
           <div className="flex justify-center mb-4">

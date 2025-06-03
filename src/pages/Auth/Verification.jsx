@@ -3,21 +3,23 @@ import { Mail, ChevronRight } from "lucide-react";
 import logoFst from "../../assets/logo_fst.png";
 import { useNavigate, useLocation } from "react-router-dom";
 import authService from "../../services/authservice";
+import Toast from '../../components/Toast';
+import PopupMessage from '../../components/PopupMessage';
 
 const VerificationCodeStep = () => {
   const location = useLocation();
   const navigate = useNavigate();
-
   const email = location.state?.email;
-
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
+  const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
+  const [popup, setPopup] = useState({ open: false, type: 'success', message: '' });
 
   // Redirect if email is missing
   useEffect(() => {
     if (!email) {
-      alert("Email is missing. Redirecting to registration.");
-      navigate("/register");
+      setToast({ open: true, type: 'error', message: "Email manquant. Redirection vers l'inscription." });
+      setTimeout(() => navigate("/register"), 2000);
     }
   }, [email, navigate]);
 
@@ -28,24 +30,40 @@ const VerificationCodeStep = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-
     try {
       const result = await authService.verifyCode(email, code);
-      // Success case - either newly verified or already verified
-      alert(result.message || "Email verified successfully!");
-      navigate("/login");
+      setPopup({ open: true, type: 'success', message: result.message || "Email vérifié avec succès!" });
+      setTimeout(() => {
+        setPopup({ ...popup, open: false });
+        navigate("/login");
+      }, 2000);
     } catch (error) {
-      console.error("Verification error:", error);
-      alert("Échec de la vérification : " + error.message);
+      setToast({ open: true, type: 'error', message: "Échec de la vérification : " + (error.message || 'Code incorrect') });
     } finally {
       setLoading(false);
     }
   };
 
-  console.log("Email passed to VerificationCodeStep:", email);
-
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-blue-100 flex flex-col items-center justify-center p-4">
+      {popup.open && (
+        <PopupMessage
+          type={popup.type}
+          message={popup.message}
+          onClose={() => setPopup({ ...popup, open: false })}
+          onOk={() => {
+            setPopup({ ...popup, open: false });
+            navigate('/login');
+          }}
+        />
+      )}
+      {toast.open && (
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast({ ...toast, open: false })}
+        />
+      )}
       <div className="max-w-md w-full bg-white p-6 rounded-lg shadow-xl border border-blue-100">
         <div className="text-center mb-4">
           <div className="flex justify-center mb-4">
@@ -55,7 +73,6 @@ const VerificationCodeStep = () => {
               className="h-16"
             />
           </div>
-
           <h2 className="text-xl font-semibold text-gray-700 mb-2">
             Vérification
           </h2>
@@ -63,7 +80,6 @@ const VerificationCodeStep = () => {
             Votre code de vérification a été envoyé à votre email
           </p>
         </div>
-
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -85,7 +101,6 @@ const VerificationCodeStep = () => {
               />
             </div>
           </div>
-
           <div className="mt-4">
             <button
               type="submit"
@@ -97,7 +112,6 @@ const VerificationCodeStep = () => {
             </button>
           </div>
         </form>
-
         <div className="text-center mt-4 text-xs text-gray-600">
           Vous avez déjà un compte ?
           <a

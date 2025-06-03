@@ -32,8 +32,6 @@ const FormulaireReunion = () => {
       });
 
       if (response.ok) {
-        const result = await response.json();
-        console.log("Réunion enregistrée :", result);
         alert("Réunion enregistrée avec succès !");
         setDate("");
         setIntitule("");
@@ -144,7 +142,7 @@ const FormulaireReunion = () => {
                 Réunion de Conseil d'université
               </option>
               <option value="ConseilEtablissement">
-                Réunion de Conseil d’établissement
+                Réunion de Conseil d'établissement
               </option>
             </select>
           </div>

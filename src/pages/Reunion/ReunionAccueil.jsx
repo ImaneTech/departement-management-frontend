@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { PlusCircle} from "lucide-react";
+
 
 
 const ReunionsPage = () => {
@@ -105,18 +107,19 @@ const ReunionsPage = () => {
               />
 
               <button
-                onClick={handleCreateMeeting}
-                className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
-              >
-                <span className="mr-1">+</span> Ajouter une réunion
-              </button>
-
+  onClick={handleCreateMeeting}
+  className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded flex items-center gap-2"
+>
+  <PlusCircle size={18} />
+  Nouvelle Réunion
+</button>
+{/* 
               <button
                 onClick={handleAddMeeting}
                 className="bg-blue-800 text-white px-4 py-2 rounded"
               >
                 Add
-              </button>
+              </button> */}
             </div>
           </div>
         </div>
