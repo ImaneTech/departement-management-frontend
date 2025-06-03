@@ -10,6 +10,7 @@ export default function DepartmentSelection({ initialData, onNext }) {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingDepartments, setLoadingDepartments] = useState(true);
   const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
+  const [selectedDepartment, setSelectedDepartment] = useState(null);
 
   useEffect(() => {
     async function fetchDepartments() {
@@ -30,18 +31,20 @@ export default function DepartmentSelection({ initialData, onNext }) {
   }, []);
 
   useEffect(() => {
-    if (initialData) {
-      setFormData({
-        departement: initialData.departement?.id?.toString() || "",
-      });
+    if (initialData && initialData.departement?.id) {
+      const dept = departments.find(d => d.id === initialData.departement.id);
+      if (dept) {
+        setSelectedDepartment({ value: dept.id, label: dept.name });
+        setFormData({ departement: dept.id.toString() });
+      }
     }
-  }, [initialData]);
+  }, [initialData, departments]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prevData) => ({
-      ...prevData,
-      [name]: value,
+  const handleChange = (selectedOption) => {
+    setSelectedDepartment(selectedOption);
+    setFormData(prev => ({
+      ...prev,
+      departement: selectedOption ? selectedOption.value.toString() : ""
     }));
   };
 
@@ -96,11 +99,13 @@ export default function DepartmentSelection({ initialData, onNext }) {
               </div>
               <Select
                 options={departments.map(dept => ({ value: dept.id, label: dept.name }))}
-                value={departments.find(dept => dept.id === Number(formData.departement))}
-                onChange={option => setFormData(prev => ({ ...prev, departement: option.value }))}
+                value={selectedDepartment}
+                onChange={handleChange}
                 placeholder="Sélectionner un département"
                 menuPlacement="bottom"
                 isDisabled={isLoading}
+                className="react-select-container"
+                classNamePrefix="react-select"
               />
             </div>
           </div>
