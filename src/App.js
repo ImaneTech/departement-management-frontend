@@ -56,6 +56,7 @@ import CreeReunion from './pages/Reunion/CreeReunion';
 import ListeReunions from './pages/Reunion/listeDetailReunion';
 import CreePV from './pages/Reunion/CreePV';
 import ReunionADD from './pages/Reunion/ReunionADD';
+import ListePVPage from './pages/Reunion/ListePVPage';
 
 // Settings
 import ProfilePage from './pages/settings/Profile';
@@ -144,7 +145,11 @@ function App() {
           <Route path="/PV/:id" element={<CreePV />} />
           <Route path="/AddReunion" element={<ReunionADD />} />
 
-          {/* Settings */}
+             <Route path="/PV/:id" element={<CreePV />} />
+              <Route path="/AddReunion" element={<ReunionADD />} />
+          <Route path="/ListePV" element={<ListePVPage />} />
+
+       {/* Settings */}
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/edit-profile" element={<EditProfile />} />
         </Route>
@@ -152,6 +157,7 @@ function App() {
         {/* Catch-all route */}
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
+
     </Router>
   );
 }

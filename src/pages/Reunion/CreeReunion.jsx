@@ -16,15 +16,11 @@ const CreateMeetingForm = () => {
   const [professors, setProfessors] = useState([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef(null);
+  const token = localStorage.getItem('access_token');
 
-  const token = localStorage.getItem('access_token'); // get token
-
-  // Load professors with Authorization header
   useEffect(() => {
     fetch('http://localhost:8080/api/reunions/enseignants', {
-      headers: {
-        'Authorization': `Bearer ${token}`
-      }
+      headers: { 'Authorization': `Bearer ${token}` }
     })
       .then((res) => {
         if (!res.ok) throw new Error(`Erreur HTTP ${res.status}`);
@@ -42,7 +38,6 @@ const CreateMeetingForm = () => {
       });
   }, [token]);
 
-  // Close dropdown if click outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -95,7 +90,8 @@ const CreateMeetingForm = () => {
       envoyerEmail: formData.sendEmail,
       enseignants: formData.invitedProfessors.map((prof) => ({
         idEnseignent: prof.id
-      }))
+      })),
+      categorie: "ReunionCree" // ✅ Ajout obligatoire
     };
 
     try {
@@ -134,14 +130,14 @@ const CreateMeetingForm = () => {
           <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
               <div>
-                <label className="block mb-1 font-medium">Sujet de la réunion</label>
+                <label className="block mb-1 font-medium">Sujet</label>
                 <input
                   type="text"
                   name="subject"
                   value={formData.subject}
                   onChange={handleChange}
-                  placeholder="Entrer le Sujet de la réunion"
-                  className="w-full p-2 rounded bg-gray-100 border border-gray-300 text-gray-700"
+                  placeholder="Entrer le sujet"
+                  className="w-full p-2 rounded bg-gray-100 border border-gray-300"
                   required
                 />
               </div>
@@ -153,7 +149,7 @@ const CreateMeetingForm = () => {
                   name="date"
                   value={formData.date}
                   onChange={handleChange}
-                  className="w-full p-2 rounded bg-gray-100 border border-gray-300 text-gray-700"
+                  className="w-full p-2 rounded bg-gray-100 border border-gray-300"
                   required
                 />
               </div>
@@ -165,7 +161,7 @@ const CreateMeetingForm = () => {
                   name="time"
                   value={formData.time}
                   onChange={handleChange}
-                  className="w-full p-2 rounded bg-gray-100 border border-gray-300 text-gray-700"
+                  className="w-full p-2 rounded bg-gray-100 border border-gray-300"
                   required
                 />
               </div>
@@ -177,8 +173,8 @@ const CreateMeetingForm = () => {
                   name="location"
                   value={formData.location}
                   onChange={handleChange}
-                  placeholder="Saisir le lieu "
-                  className="w-full p-2 rounded bg-gray-100 border border-gray-300 text-gray-700"
+                  placeholder="Lieu de la réunion"
+                  className="w-full p-2 rounded bg-gray-100 border border-gray-300"
                   required
                 />
               </div>
@@ -191,16 +187,16 @@ const CreateMeetingForm = () => {
                 value={formData.description}
                 onChange={handleChange}
                 placeholder="Description"
-                className="w-full p-2 rounded bg-gray-100 border border-gray-300 text-gray-700"
                 rows="3"
-              ></textarea>
+                className="w-full p-2 rounded bg-gray-100 border border-gray-300"
+              />
             </div>
 
             <div className="relative" ref={dropdownRef}>
-              <label className="block mb-1 font-medium">Inviter des Professeurs</label>
+              <label className="block mb-1 font-medium">Professeurs invités</label>
               <div
                 onClick={() => setShowDropdown(!showDropdown)}
-                className="cursor-pointer bg-gray-100 border border-gray-300 p-2 rounded text-gray-700"
+                className="cursor-pointer bg-gray-100 border border-gray-300 p-2 rounded"
               >
                 {formData.invitedProfessors.length > 0
                   ? `${formData.invitedProfessors.length} professeur(s) sélectionné(s)`
@@ -246,10 +242,9 @@ const CreateMeetingForm = () => {
               >
                 Annuler
               </button>
-
               <button
                 type="submit"
-                className="px-6 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 transition"
+                className="px-6 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700"
               >
                 Créer la Réunion
               </button>
