@@ -1,17 +1,13 @@
 import React, { useState, useEffect } from "react";
-import {
-  createOrder,
-  fetchOrderById,
-  updateOrder
-} from "../../services/Orderservice";
+import { createOrder, fetchOrderById, updateOrder } from "../../services/Orderservice";
 import { PlusCircle, Trash2 } from "lucide-react";
 
 export default function OrderForm({ orderId, onCancel, onSave }) {
   const [orderData, setOrderData] = useState({
-   date: orderId ? "" : new Date().toISOString().split("T")[0],
+    date: orderId ? "" : new Date().toISOString().split("T")[0],
     status: "En cours",
-    materials: [{ name: "", quantity: "", description: "" , }],
-   comment: "",
+    materials: [{ name: "", quantity: "", description: "" }],
+    comment: "",
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -22,16 +18,16 @@ export default function OrderForm({ orderId, onCancel, onSave }) {
       fetchOrderById(orderId)
         .then((data) => {
           setOrderData({
-             date: data.date ? data.date.split("T")[0] : "",
+            date: data.date ? data.date.split("T")[0] : "",
             status: data.status || "En cours",
             materials: data.items?.length
               ? data.items.map((item) => ({
                   name: item.name || "",
-                  quantity: item.quantity || "",
+                  quantity: item.quantity?.toString() || "", // ensure string for input value
                   description: item.description || "",
                 }))
-              : [{ name: "", quantity: "", description: "" ,}], 
-         comment: data.comments?.length ? data.comments[0].text || "" : "",
+              : [{ name: "", quantity: "", description: "" }],
+            comment: data.comments?.length ? data.comments[0].text || "" : "",
           });
         })
         .catch(() => setError("Erreur de chargement"))
@@ -41,19 +37,17 @@ export default function OrderForm({ orderId, onCancel, onSave }) {
 
   const handleMaterialChange = (index, e) => {
     const { name, value } = e.target;
-    const newMaterials = [...orderData.materials];
-    newMaterials[index][name] = value;
-    setOrderData((prev) => ({ ...prev, materials: newMaterials }));
+    setOrderData((prev) => {
+      const newMaterials = [...prev.materials];
+      newMaterials[index][name] = value;
+      return { ...prev, materials: newMaterials };
+    });
   };
 
   const addMaterial = () => {
     setOrderData((prev) => ({
       ...prev,
-      materials: [
-        ...prev.materials,
-        { name: "", quantity: "", description: "" },
-
-      ],
+      materials: [...prev.materials, { name: "", quantity: "", description: "" }],
     }));
   };
 
@@ -69,47 +63,45 @@ export default function OrderForm({ orderId, onCancel, onSave }) {
     setOrderData((prev) => ({ ...prev, [name]: value }));
   };
 
-const handleSubmit = async (e) => {
-  e.preventDefault();
-  setLoading(true);
-  try {
-    const payload = {
-      ...orderData,
-      items: orderData.materials,
-            comments: orderData.comment ? [{ text: orderData.comment }] : [],
-    };
-    delete payload.materials;
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    try {
+      // Prepare payload with proper structure
+      const payload = {
+        date: orderData.date,
+        status: orderData.status,
+        items: orderData.materials.map(({ name, quantity, description }) => ({
+          name,
+          quantity: Number(quantity), // convert quantity to number
+          description,
+        })),
+        comments: orderData.comment ? [{ text: orderData.comment }] : [],
+      };
 
-    if (orderId) {
-       
-      await updateOrder(orderId, payload);
-    } else {
-      await createOrder(payload);
+      if (orderId) {
+        await updateOrder(orderId, payload);
+      } else {
+        await createOrder(payload);
+      }
+      onSave();
+    } catch (err) {
+      setError(err.message || "Une erreur est survenue");
+    } finally {
+      setLoading(false);
     }
-    onSave();
-  } catch (err) {
-    setError(err.message);
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
   return (
-    <div className="w-full max-w-4xl bg-white rounded-lg shadow-md pt-1 px-6 pb-6">
-      <h2 className="text-2xl font-semibold mb-6 text-gray-800 text-center">
-        {orderId ? "Modifier la commande" : "Nouvelle commande"}
-      </h2>
+<div className="min-h-screen flex items-start justify-center bg-gray-50 px-4 pt-4 pb-8">
+  <div className="w-full max-w-4xl bg-white rounded-lg shadow-md p-6">
 
-      {loading && <p className="text-gray-500 text-center">Chargement...</p>}
-      {error && <p className="text-red-600 mb-4 text-center">{error}</p>}
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="flex flex-col md:flex-row md:space-x-6">
           <div className="flex-1">
-            <label
-              htmlFor="date"
-              className="block text-gray-700 font-medium mb-1"
-            >
+            <label htmlFor="date" className="block text-gray-700 font-medium mb-1">
               Date de la commande
             </label>
             <input
@@ -124,10 +116,7 @@ const handleSubmit = async (e) => {
           </div>
 
           <div className="flex-1 mt-4 md:mt-0">
-            <label
-              htmlFor="status"
-              className="block text-gray-700 font-medium mb-1"
-            >
+            <label htmlFor="status" className="block text-gray-700 font-medium mb-1">
               Statut
             </label>
             <select
@@ -145,9 +134,7 @@ const handleSubmit = async (e) => {
         </div>
 
         <div>
-          <label className="block text-gray-700 font-medium mb-3">
-            Articles
-          </label>
+          <label className="block text-gray-700 font-medium mb-3">Articles</label>
           {orderData.materials.map((material, idx) => (
             <div key={idx} className="flex space-x-3 mb-3 items-center">
               <input
@@ -197,7 +184,7 @@ const handleSubmit = async (e) => {
             Ajouter un article
           </button>
         </div>
-               {/* Champ commentaires */}
+
         <div>
           <label htmlFor="comment" className="block text-gray-700 font-medium mb-1">
             Commentaires (optionnel)
@@ -223,12 +210,15 @@ const handleSubmit = async (e) => {
           </button>
           <button
             type="submit"
-            className="px-6 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 transition"
+            disabled={loading}
+            className="px-6 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 transition disabled:opacity-50"
           >
             {orderId ? "Mettre à jour" : "Créer"}
           </button>
         </div>
       </form>
     </div>
+  </div>
+
   );
 }

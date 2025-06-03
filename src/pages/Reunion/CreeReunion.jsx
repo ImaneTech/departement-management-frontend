@@ -123,9 +123,7 @@ const CreateMeetingForm = () => {
 
   return (
     <div className="min-h-screen flex">
-      <Sidebar />
-      <div className="flex-1 flex flex-col">
-        <Header />
+
         <div className="flex-1 p-10">
           <h2 className="text-3xl font-bold mb-8">Créer une réunion</h2>
 
@@ -254,7 +252,7 @@ const CreateMeetingForm = () => {
           </form>
         </div>
       </div>
-    </div>
+ 
   );
 };
 

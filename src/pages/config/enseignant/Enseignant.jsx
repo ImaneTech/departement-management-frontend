@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Header from "../../../layouts/Header";
-import Sidebar from "../../../layouts/Sidebar";
+
 import { FaPlus, FaFileUpload } from "react-icons/fa";
 import { getAllEnseignants, deleteEnseignant } from "../../../services/enseignantService";
 import EnseignantTable from "../../../components/tables/EnseignantTable";
@@ -60,9 +59,7 @@ export default function EnseignantList() {
 
   return (
     <div className="min-h-screen flex">
-      <Sidebar />
-      <div className="flex-1 flex flex-col">
-        <Header />
+
         <main className="flex-1 p-10 bg-gray-50">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-8 gap-4">
             <input
@@ -98,6 +95,6 @@ export default function EnseignantList() {
           </div>
         </main>
       </div>
-    </div>
+
   );
 }

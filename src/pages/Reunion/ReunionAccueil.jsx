@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import Sidebar from "../../layouts/Sidebar";
-import Header from "../../layouts/Header";
+import { PlusCircle} from "lucide-react";
+
+
 
 const ReunionsPage = () => {
   const [activeTab, setActiveTab] = useState(() => localStorage.getItem("activeTab") || "avenir");
@@ -10,6 +11,8 @@ const ReunionsPage = () => {
   const [uploadingId, setUploadingId] = useState(null);
   const [selectedFiles, setSelectedFiles] = useState({});
   const navigate = useNavigate();
+
+  // Get token from localStorage (or other source)
   const token = localStorage.getItem("token");
 
   useEffect(() => {
@@ -57,8 +60,7 @@ const ReunionsPage = () => {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ etat: newStatus }),
-      });
+body: JSON.stringify({ etat: newStatus })      });
 
       if (!response.ok) throw new Error("Erreur lors de la mise à jour du statut");
       fetchMeetings();
@@ -115,6 +117,7 @@ const ReunionsPage = () => {
   return (
     <div className="min-h-screen flex bg-gray-50">
       <Sidebar />
+
       <div className="flex-1 flex flex-col">
         <Header />
 
@@ -151,14 +154,12 @@ const ReunionsPage = () => {
                 onClick={handleCreateMeeting}
                 className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
               >
-                <span className="mr-1">+</span> Nouvelle Réunion
+                <span className="mr-1">+</span> Ajouter une réunion
               </button>
-              <button
-                onClick={handleAddMeeting}
-                className="bg-blue-800 text-white px-4 py-2 rounded"
-              >
+
+              <button onClick={handleAddMeeting} className="bg-blue-800 text-white px-4 py-2 rounded">
                 Add
-              </button>
+              </button> */}
             </div>
           </div>
         </div>
@@ -183,6 +184,7 @@ const ReunionsPage = () => {
                     <h3 className="text-lg font-bold text-gray-800">{meeting.sujet}</h3>
                     <p className="text-gray-600">{meeting.date} à {meeting.heure}</p>
                     <p className="text-gray-600">{meeting.lieu}</p>
+
                     <div className="mt-2">
                       <label htmlFor={`status-${meeting.id}`} className="text-sm font-medium text-gray-700 mr-2">
                         Statut :
@@ -262,7 +264,7 @@ const ReunionsPage = () => {
           )}
         </main>
       </div>
-    </div>
+  
   );
 };
 

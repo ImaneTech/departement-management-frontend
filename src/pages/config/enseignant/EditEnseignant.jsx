@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import Header from "../../../layouts/Header";
-import Sidebar from "../../../layouts/Sidebar";
+
 import { getEnseignantById, updateEnseignant } from "../../../services/enseignantService";
 
 const EditEnseignant = () => {
@@ -80,9 +79,7 @@ const EditEnseignant = () => {
   // Keep your existing return statement with the form, just add the buttons at the end
   return (
     <div className="min-h-screen flex">
-      <Sidebar />
-      <div className="flex-1 flex flex-col">
-        <Header />
+   
         <div className="flex-1 p-10">
           <h2 className="text-2xl font-bold mb-6 text-gray-700">Modifier Enseignant</h2>
 
@@ -188,7 +185,7 @@ const EditEnseignant = () => {
           </form>
         </div>
       </div>
-    </div>
+
   );
 };
 

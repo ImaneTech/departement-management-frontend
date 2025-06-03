@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import Header from "../../../layouts/Header";
-import Sidebar from "../../../layouts/Sidebar";
+
 import { getFiliereById, updateFiliere } from "../../../services/filiereService";
 
 const EditFiliere = () => {
@@ -75,9 +74,7 @@ const EditFiliere = () => {
 
   return (
    <div className="min-h-screen flex">
-      <Sidebar />
-      <div className="flex-1 flex flex-col">
-        <Header />
+ 
         <div className="flex-1 p-10">
           <h2 className="text-2xl font-bold mb-6 text-gray-700">
             Ajouter une Nouvelle Filière
@@ -221,7 +218,7 @@ const EditFiliere = () => {
           </form>
         </div>
       </div>
-    </div>
+
   );
 }
 

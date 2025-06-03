@@ -153,22 +153,22 @@ export const authService = {
 
 
 
-export const fetchCurrentUser = async () => {
-  const response = await fetch(`${API_URL}/users/me`, {
-    method: 'GET',
-     headers: getAuthHeaders(),
-    headers: {
-      'Accept': 'application/json'
-    },
-    credentials: 'include' 
-  });
+// export const fetchCurrentUser = async () => {
+//   const response = await fetch(`${API_URL}/me`, {
+//     method: 'GET',
+//      headers: getAuthHeaders(),
+//     credentials: 'include' 
+//   });
 
-  if (!response.ok) {
-    throw new Error('Failed to fetch user');
-  }
+//   if (!response.ok) {
+//     throw new Error('Failed to fetch user');
+//   }
 
-  return response.json();
-};
+//   return response.json();
+// };
+
+
+
 
 
 export default authService;

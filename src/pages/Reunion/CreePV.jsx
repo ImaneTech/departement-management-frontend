@@ -198,9 +198,7 @@ const CreePV = () => {
 
   return (
     <div className="min-h-screen flex">
-      <Sidebar />
-      <div className="flex-1 flex flex-col">
-        <Header />
+
       <div className="flex flex-1 items-center justify-center p-6">
         <div className="bg-white rounded shadow-md w-full max-w-5xl p-6">
           <h1 className="text-2xl font-bold mb-4 text-center text-blue-800">Procès-verbal</h1>
@@ -320,7 +318,7 @@ const CreePV = () => {
           </div>
         </div>
       </div>
-    </div>
+
   );
 };
 

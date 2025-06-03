@@ -1,111 +1,184 @@
-import React, { useState } from 'react';
-import { Bell, ChevronDown, User, LogOut, Settings, HelpCircle } from 'lucide-react';
+import React, { useState, useEffect, useRef } from "react";
+import { NavLink, Link } from "react-router-dom";
+import {
+  LayoutDashboard,
+  Clock,
+  ShoppingCart,
+  Users,
+  Settings,
+  ChevronDown,
+  GraduationCap,
+  UserPlus,
+  BookOpen,
+  User,
+  LogOut,
+  Settings2,
+} from "lucide-react";
+import LogoFst from "../assets/logo_fst.png";
 
-export default function Header() {
-  const [showNotifications, setShowNotifications] = useState(false);
-  const [showUserMenu, setShowUserMenu] = useState(false);
-  
-  const toggleNotifications = () => {
-    setShowNotifications(!showNotifications);
-    if (showUserMenu) setShowUserMenu(false);
-  };
-  
-  const toggleUserMenu = () => {
-    setShowUserMenu(!showUserMenu);
-    if (showNotifications) setShowNotifications(false);
-  };
-  
+const Header = () => {
+  const [openDropdown, setOpenDropdown] = useState(false);
+  const [openProfileDropdown, setOpenProfileDropdown] = useState(false);
+
+  // Refs for dropdown containers
+  const configRef = useRef(null);
+  const profileRef = useRef(null);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      // If click is outside configuration dropdown
+      if (configRef.current && !configRef.current.contains(event.target)) {
+        setOpenDropdown(false);
+      }
+      // If click is outside profile dropdown
+      if (profileRef.current && !profileRef.current.contains(event.target)) {
+        setOpenProfileDropdown(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  const navItemClass = (isActive) =>
+    `flex items-center py-1.5 px-2.5 rounded-md hover:bg-[#f7aa2a] transition-all duration-200 ${
+      isActive ? "bg-[#107aa0] text-white font-medium" : "text-white/90"
+    }`;
+
+  const dropdownLinkClass = (isActive) =>
+    `flex items-center px-4 py-2 text-white/90 hover:bg-[#f7aa2a] transition-all ${
+      isActive ? "bg-[#107aa0] text-white" : ""
+    }`;
+
   return (
-    <div className="w-full bg-white shadow-md">
-      {/* Top Navigation Bar */}
-      <div className="flex justify-between items-center px-6 py-3 border-b border-gray-200">
-        <div className="flex items-center">
-          <div className="text-gray-800 font-medium text-lg">
-            Faculté des Sciences et Techniques - Béni Mellal
-          </div>
-        </div>
-        
-        <div className="flex items-center gap-4">
-          {/* Notification Bell with badge */}
-          <div className="relative">
-            <button 
-              onClick={toggleNotifications}
-              className="p-2 rounded-full hover:bg-gray-100 text-gray-700 relative transition-colors"
+    <header className="fixed top-0 left-0 right-0 z-50 bg-[#102a43] shadow-md">
+      <div className="max-w-screen-xl mx-auto px-4 py-3 flex items-center">
+        {/* Logo with padding-left and margin-right */}
+        <Link to="/" className="flex items-center pl-6 mr-8">
+          <img
+            src={LogoFst}
+            alt="logo fst"
+            className="h-10 w-auto transform scale-125"
+          />
+        </Link>
+
+        {/* Single nav container with all nav items including configuration & profile dropdown */}
+        <nav className="flex gap-3 items-center text-white font-medium ml-auto">
+          <NavLink
+            to="/dashboard"
+            className={({ isActive }) => navItemClass(isActive)}
+          >
+            <LayoutDashboard size={16} className="mr-2" />
+            Tableau de bord
+          </NavLink>
+          <NavLink
+            to="/charge-horaire"
+            className={({ isActive }) => navItemClass(isActive)}
+          >
+            <Clock size={16} className="mr-2" />
+            Charge d'Horaire
+          </NavLink>
+          <NavLink
+            to="/orders"
+            className={({ isActive }) => navItemClass(isActive)}
+          >
+            <ShoppingCart size={16} className="mr-2" />
+            Commandes
+          </NavLink>
+          <NavLink
+            to="/reunions"
+            className={({ isActive }) => navItemClass(isActive)}
+          >
+            <Users size={16} className="mr-2" />
+            Réunions
+          </NavLink>
+
+          {/* Configuration Dropdown */}
+          <div className="relative" ref={configRef}>
+            <button
+              onClick={() => {
+                setOpenDropdown(!openDropdown);
+                setOpenProfileDropdown(false);
+              }}
+              className="flex items-center py-1.5 px-2.5 rounded-md hover:bg-[#f7aa2a] text-white/90 transition-all duration-200"
             >
-              <Bell size={22} />
-              <span className="absolute top-1 right-1 bg-red-500 text-white text-xs w-4 h-4 flex items-center justify-center rounded-full">3</span>
+              <Settings size={16} className="mr-2" />
+              Configuration
+              <ChevronDown size={14} className="ml-1 text-white/70" />
             </button>
-            
-            {/* Notification dropdown */}
-            {showNotifications && (
-              <div className="absolute right-0 mt-2 w-80 bg-white rounded-md shadow-lg py-1 z-10 border border-gray-200">
-                <div className="px-4 py-2 border-b border-gray-100">
-                  <h3 className="font-medium text-gray-800">Notifications</h3>
-                </div>
-                <div className="max-h-64 overflow-y-auto">
-                  <div className="px-4 py-3 hover:bg-gray-50 border-b border-gray-100 cursor-pointer">
-                    <p className="text-sm text-gray-800 font-medium">Nouvelle affectation disponible</p>
-                    <p className="text-xs text-gray-500 mt-1">Il y a 2 heures</p>
-                  </div>
-                  <div className="px-4 py-3 hover:bg-gray-50 border-b border-gray-100 cursor-pointer">
-                    <p className="text-sm text-gray-800 font-medium">Rappel: Réunion du département</p>
-                    <p className="text-xs text-gray-500 mt-1">Il y a 1 jour</p>
-                  </div>
-                  <div className="px-4 py-3 hover:bg-gray-50 cursor-pointer">
-                    <p className="text-sm text-gray-800 font-medium">Nouveau message de l'administration</p>
-                    <p className="text-xs text-gray-500 mt-1">Il y a 3 jours</p>
-                  </div>
-                </div>
-                <div className="px-4 py-2 border-t border-gray-100">
-                  <a href="#" className="text-blue-500 text-sm hover:text-blue-600">Voir toutes les notifications</a>
-                </div>
+
+            {openDropdown && (
+              <div className="absolute right-0 mt-2 bg-[#102a43] rounded-md py-1 shadow-lg border border-white/10 z-50">
+                <NavLink
+                  to="/filiere"
+                  className={({ isActive }) => dropdownLinkClass(isActive)}
+                >
+                  <GraduationCap size={14} className="mr-2 opacity-80" />
+                  Filière
+                </NavLink>
+                <NavLink
+                  to="/enseignant"
+                  className={({ isActive }) => dropdownLinkClass(isActive)}
+                >
+                  <UserPlus size={14} className="mr-2 opacity-80" />
+                  Enseignant
+                </NavLink>
+                <NavLink
+                  to="/module"
+                  className={({ isActive }) => dropdownLinkClass(isActive)}
+                >
+                  <BookOpen size={14} className="mr-2 opacity-80" />
+                  Module
+                </NavLink>
               </div>
             )}
           </div>
-          
-          {/* User profile dropdown */}
-          <div className="relative">
-            <button 
-              onClick={toggleUserMenu}
-              className="flex items-center gap-2 py-1 px-2 rounded hover:bg-gray-100 transition-colors"
+
+          {/* Profile Dropdown */}
+          <div className="relative" ref={profileRef}>
+            <button
+              onClick={() => {
+                setOpenProfileDropdown(!openProfileDropdown);
+                setOpenDropdown(false);
+              }}
+              className="flex items-center py-1.5 px-2.5 rounded-md hover:bg-[#f7aa2a] text-white/90 transition-all duration-200"
             >
-              <div className="h-8 w-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-700">
-                <User size={18} />
-              </div>
-              <span className="text-gray-800 font-medium text-sm hidden md:block">Professeur X</span>
-              <ChevronDown size={16} className="text-gray-500" />
+              <User size={16} className="mr-2" />
+              Profile
+              <ChevronDown size={14} className="ml-1 text-white/70" />
             </button>
-            
-            {showUserMenu && (
-              <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10 border border-gray-200">
-                <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2">
-                  <User size={16} />
-                  <span>Mon profil</span>
-                </a>
-                <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2">
-                  <Settings size={16} />
-                  <span>Paramètres</span>
-                </a>
-                <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2">
-                  <HelpCircle size={16} />
-                  <span>Aide</span>
-                </a>
-                <div className="border-t border-gray-100 my-1"></div>
-                <button className="w-full text-left block px-4 py-2 text-sm text-red-600 hover:bg-gray-100 flex items-center gap-2">
-                  <LogOut size={16} />
-                  <span>Se déconnecter</span>
-                </button>
+
+            {openProfileDropdown && (
+              <div className="absolute right-0 mt-2 bg-[#102a43] rounded-md py-1 shadow-lg border border-white/10 z-50 w-40">
+                <NavLink
+                  to="/profile"
+                  className={({ isActive }) => dropdownLinkClass(isActive)}
+                >
+                  <User size={14} className="mr-2 opacity-80" />
+                  Mon profil
+                </NavLink>
+                <NavLink
+                  to="/parametre"
+                  className={({ isActive }) => dropdownLinkClass(isActive)}
+                >
+                  <Settings2 size={14} className="mr-2 opacity-80" />
+                  Paramètre
+                </NavLink>
+                <NavLink
+                  to="/logout"
+                  className={({ isActive }) => dropdownLinkClass(isActive)}
+                >
+                  <LogOut size={14} className="mr-2 opacity-80" />
+                  Logout
+                </NavLink>
               </div>
             )}
           </div>
-          
-          {/* Logout button */}
-          <button className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded text-sm transition-colors flex items-center gap-1">
-            <LogOut size={16} />
-            <span>Se déconnecter</span>
-          </button>
-        </div>
+        </nav>
       </div>
-    </div>
+    </header>
   );
-}
+};
+
+export default Header;

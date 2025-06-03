@@ -4,15 +4,15 @@ import Sidebar from "../../../layouts/Sidebar";
 import { useNavigate } from "react-router-dom";
 import { FaPlus, FaFileUpload } from "react-icons/fa";
 import ModuleTable from "../../../components/tables/ModuleTable";
-import { getAllModules, deleteModule } from '../../../services/moduleService';
-
-
+import PopupMessage from "../../../components/PopupMessage";
+import { getAllModules, deleteModule } from "../../../services/moduleService";
 
 export default function ModuleList() {
   const navigate = useNavigate();
   const [modules, setModules] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredModules, setFilteredModules] = useState([]);
+  const [popup, setPopup] = useState({ show: false, message: "", type: "success" });
 
   useEffect(() => {
     async function fetchModules() {
@@ -22,6 +22,7 @@ export default function ModuleList() {
         setFilteredModules(data);
       } catch (error) {
         console.error(error);
+        setPopup({ show: true, message: "Erreur lors du chargement des modules", type: "error" });
       }
     }
     fetchModules();
@@ -37,25 +38,30 @@ export default function ModuleList() {
   }, [searchTerm, modules]);
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Êtes-vous sûr de vouloir supprimer ce module ?"))
-      return;
+    if (!window.confirm("Êtes-vous sûr de vouloir supprimer ce module ?")) return;
     try {
       await deleteModule(id);
-      // Utilisez idModule au lieu de id
       setModules((prev) => prev.filter((m) => m.idModule !== id));
       setFilteredModules((prev) => prev.filter((m) => m.idModule !== id));
-      alert("Module supprimé avec succès");
+      setPopup({ show: true, message: "Module supprimé avec succès", type: "success" });
     } catch (error) {
       console.error(error);
-      alert("Échec de la suppression");
+      setPopup({ show: true, message: "Échec de la suppression", type: "error" });
     }
   };
 
   return (
     <div className="min-h-screen flex">
-      <Sidebar />
-      <div className="flex-1 flex flex-col">
-        <Header />
+
+
+        {popup.show && (
+          <PopupMessage
+            message={popup.message}
+            type={popup.type}
+            onClose={() => setPopup({ ...popup, show: false })}
+          />
+        )}
+
         <main className="flex-1 p-10 bg-gray-50">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-8 gap-4">
             <input
@@ -92,6 +98,6 @@ export default function ModuleList() {
           </div>
         </main>
       </div>
-    </div>
+
   );
 }

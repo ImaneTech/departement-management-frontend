@@ -33,9 +33,7 @@ const DetaileReunion = () => {
 
   return (
      <div className="min-h-screen flex">
-      <Sidebar />
-      <div className="flex-1 flex flex-col">
-        <Header />
+
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="max-w-2xl w-full bg-gray-100 border border-gray-300 rounded-lg shadow p-8">
           <h2 className="text-2xl font-bold text-blue-800 mb-8 text-center">
@@ -86,7 +84,7 @@ const DetaileReunion = () => {
           </div>
         </div>
       </div>
-    </div>
+
       </div>
   );
 };

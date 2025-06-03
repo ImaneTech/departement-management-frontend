@@ -31,9 +31,7 @@ const ViewModule = () => {
 
   return (
     <div className="min-h-screen flex">
-      <Sidebar />
-      <div className="flex-1 flex flex-col">
-        <Header />
+
         <div className="flex-1 p-10">
           <div className="max-w-4xl mx-auto">
             <div className="flex justify-between items-center mb-6">
@@ -92,7 +90,7 @@ const ViewModule = () => {
           </div>
         </div>
       </div>
-    </div>
+
   );
 };
 

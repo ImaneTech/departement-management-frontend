@@ -53,9 +53,9 @@ export default function OrderList({ onSelectOrder, onEditOrder, onCreateNew }) {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto">
+  <div className="w-full max-w-6xl mx-auto">
       {/* Header */}
-      <div className="flex justify-between items-center mb-0 pt-0.5 pb-1 pr-6 pl-6">
+    <div className="flex justify-end items-center mb-4 px-6 py-2">
         <div /> {/* Keeps the button right-aligned */}
         <button
           onClick={onCreateNew}

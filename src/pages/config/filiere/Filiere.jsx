@@ -53,9 +53,7 @@ export default function FiliereList() {
 
   return (
     <div className="min-h-screen flex">
-      <Sidebar />
-      <div className="flex-1 flex flex-col">
-        <Header />
+
         <main className="flex-1 p-10 bg-gray-50">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-8 gap-4">
             <input
@@ -93,6 +91,6 @@ export default function FiliereList() {
           </div>
         </main>
       </div>
-    </div>
+
   );
 }
