@@ -63,6 +63,7 @@ import CreeReunion from './pages/Reunion/CreeReunion';
 import ListeReunions from './pages/Reunion/listeDetailReunion';
 import CreePV from './pages/Reunion/CreePV';
 import ReunionADD from './pages/Reunion/ReunionADD';
+import ListePVPage from './pages/Reunion/ListePVPage';
 
 
 
@@ -131,7 +132,8 @@ function App() {
 
              <Route path="/PV/:id" element={<CreePV />} />
               <Route path="/AddReunion" element={<ReunionADD />} />
-          
+          <Route path="/ListePV" element={<ListePVPage />} />
+
         
         </Routes>
       </div>
