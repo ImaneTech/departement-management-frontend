@@ -4,7 +4,7 @@ const getAuthHeaders = () => {
   const token = localStorage.getItem('access_token');
   if (!token) {
     console.error("🔐 No token found in localStorage!");
-    throw new Error("No token found. Please login.");
+    throw new Error("Session expirée. Veuillez vous reconnecter.");
   }
 
   return {
@@ -17,14 +17,16 @@ const getAuthHeaders = () => {
 // Fetch all orders
 export const fetchOrders = async () => {
   try {
+    const headers = getAuthHeaders();
     const res = await fetch(API_BASE, {
       method: "GET",
-      headers: getAuthHeaders(),
-        credentials: 'include',
+      headers: headers,
+      credentials: 'include',
     });
 
     if (res.status === 401) {
-      throw new Error("Please login to access this resource");
+      localStorage.removeItem('access_token');
+      throw new Error("Session expirée. Veuillez vous reconnecter.");
     }
 
     if (!res.ok) {
@@ -42,13 +44,15 @@ export const fetchOrders = async () => {
 // Fetch order by ID
 export async function fetchOrderById(id) {
   try {
+    const headers = getAuthHeaders();
     const res = await fetch(`${API_BASE}/${encodeURIComponent(id)}`, {
-      headers: getAuthHeaders(),
-         credentials: 'include',
+      headers: headers,
+      credentials: 'include',
     });
 
     if (res.status === 401) {
-      throw new Error("Please login to access this resource");
+      localStorage.removeItem('access_token');
+      throw new Error("Session expirée. Veuillez vous reconnecter.");
     }
 
     if (res.status === 404) {
@@ -70,12 +74,18 @@ export async function fetchOrderById(id) {
 // Create a new order
 export async function createOrder(orderDTO) {
   try {
+    const headers = getAuthHeaders();
     const res = await fetch(API_BASE, {
       method: 'POST',
-      headers: getAuthHeaders(),
-         credentials: 'include',
+      headers: headers,
+      credentials: 'include',
       body: JSON.stringify(orderDTO),
     });
+
+    if (res.status === 401) {
+      localStorage.removeItem('access_token');
+      throw new Error("Session expirée. Veuillez vous reconnecter.");
+    }
 
     if (!res.ok) {
       const errorText = await res.text();
@@ -94,18 +104,33 @@ export async function createOrder(orderDTO) {
 // Update order
 export async function updateOrder(id, orderDTO) {
   try {
+    console.log("Envoi de la mise à jour:", JSON.stringify(orderDTO, null, 2));
+    
+    const headers = getAuthHeaders();
+    console.log("Headers d'authentification:", headers);
+    
     const res = await fetch(`${API_BASE}/${encodeURIComponent(id)}`, {
       method: "PATCH",
-      headers: getAuthHeaders(),
+      headers: headers,
+      credentials: 'include',
       body: JSON.stringify(orderDTO),
     });
 
+    if (res.status === 401) {
+      localStorage.removeItem('access_token');
+      throw new Error("Session expirée. Veuillez vous reconnecter.");
+    }
+
     if (!res.ok) {
       const error = await res.text();
+      console.error("Erreur serveur:", error);
       throw new Error(error || "Failed to update order");
     }
 
-    return await res.text(); // Assuming server returns text
+    const responseText = await res.text();
+    console.log("Réponse du serveur:", responseText);
+    
+    return { message: responseText };
   } catch (error) {
     console.error("Update order error:", error);
     throw error;
@@ -115,10 +140,17 @@ export async function updateOrder(id, orderDTO) {
 // Delete order
 export async function deleteOrder(id) {
   try {
+    const headers = getAuthHeaders();
     const res = await fetch(`${API_BASE}/${encodeURIComponent(id)}`, {
       method: "DELETE",
-      headers: getAuthHeaders(),
+      headers: headers,
+      credentials: 'include',
     });
+
+    if (res.status === 401) {
+      localStorage.removeItem('access_token');
+      throw new Error("Session expirée. Veuillez vous reconnecter.");
+    }
 
     if (!res.ok) {
       const error = await res.text();

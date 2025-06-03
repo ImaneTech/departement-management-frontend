@@ -86,8 +86,8 @@ const GenererGroupesPage1New = () => {
     // Find the full filiere object
     const selectedFiliereObject = filieres.find(f => f.id === selectedFiliere.value);
 
-    const nbTD = groupes.filter((g) => g.startsWith('GrTD')).length;
-    const nbTP = groupes.filter((g) => g.startsWith('GrTP')).length;
+    const nbTD = groupes.filter((g) => g.startsWith('Groupe-TD')).length;
+    const nbTP = groupes.filter((g) => g.startsWith('Groupe-TP')).length;
 
     const payload = {
       generatedGroupes: groupes,

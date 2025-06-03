@@ -1,6 +1,121 @@
+const API_URL = 'http://localhost:8080/api';
 
+const handleResponse = async (response) => {
+  if (!response.ok) {
+    const error = await response.text();
+    throw new Error(error || `HTTP error! status: ${response.status}`);
+  }
+  return response.json();
+};
 
+const fetchWithRetry = async (url, options = {}, retries = 3) => {
+  try {
+    const response = await fetch(url, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+        ...options.headers,
+      },
+    });
+    return await handleResponse(response);
+  } catch (error) {
+    if (retries > 0 && error.message.includes('Failed to fetch')) {
+      console.log(`Retrying... ${retries} attempts left`);
+      await new Promise(resolve => setTimeout(resolve, 1000)); // Wait 1 second before retry
+      return fetchWithRetry(url, options, retries - 1);
+    }
+    throw error;
+  }
+};
 
+export const chargeService = {
+    // Récupérer toutes les charges horaires
+    getAllCharges: async () => {
+        try {
+            return await fetchWithRetry(`${API_URL}/charges`);
+        } catch (error) {
+            console.error('Erreur lors de la récupération des charges:', error);
+            throw new Error('Impossible de se connecter au serveur. Veuillez vérifier que le serveur est en cours d\'exécution.');
+        }
+    },
+
+    // Récupérer les charges par enseignant
+    getChargesByEnseignant: async (enseignantId) => {
+        try {
+            return await fetchWithRetry(`${API_URL}/charges/enseignant/${enseignantId}`);
+        } catch (error) {
+            console.error(`Erreur lors de la récupération des charges de l'enseignant ${enseignantId}:`, error);
+            throw error;
+        }
+    },
+
+    // Récupérer les charges par coordinateur
+    getChargesByCoordinateur: async (coordinateurId) => {
+        try {
+            return await fetchWithRetry(`${API_URL}/charges/coordinateur/${coordinateurId}`);
+        } catch (error) {
+            console.error(`Erreur lors de la récupération des charges du coordinateur ${coordinateurId}:`, error);
+            throw error;
+        }
+    },
+
+    // Créer une nouvelle charge horaire
+    createCharge: async (chargeData) => {
+        try {
+            return await fetchWithRetry(`${API_URL}/charges`, {
+                method: 'POST',
+                body: JSON.stringify(chargeData),
+            });
+        } catch (error) {
+            console.error('Erreur lors de la création de la charge:', error);
+            throw error;
+        }
+    },
+
+    // Créer plusieurs charges horaires
+    createMultipleCharges: async (chargesData) => {
+        try {
+            return await fetchWithRetry(`${API_URL}/charges`, {
+                method: 'POST',
+                body: JSON.stringify(chargesData),
+            });
+        } catch (error) {
+            console.error('Erreur lors de la création des charges:', error);
+            throw error;
+        }
+    },
+
+    // Récupérer les filières
+    fetchFilieres: async () => {
+        try {
+            return await fetchWithRetry(`${API_URL}/filieres`);
+        } catch (error) {
+            console.error('Erreur lors de la récupération des filières:', error);
+            throw new Error('Impossible de se connecter au serveur. Veuillez vérifier que le serveur est en cours d\'exécution.');
+        }
+    },
+
+    // Récupérer les modules
+    fetchModules: async () => {
+        try {
+            return await fetchWithRetry(`${API_URL}/modules`);
+        } catch (error) {
+            console.error('Erreur lors de la récupération des modules:', error);
+            throw error;
+        }
+    },
+
+    // Récupérer les enseignants
+    fetchEnseignants: async () => {
+        try {
+            return await fetchWithRetry(`${API_URL}/enseignant`);
+        } catch (error) {
+            console.error('Erreur lors de la récupération des enseignants:', error);
+            throw error;
+        }
+    }
+};
 
 const token = localStorage.getItem('access_token');
 export const fetchFilieres = async () => {

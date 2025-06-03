@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import Header from "../../../layouts/Header";
-import Sidebar from "../../../layouts/Sidebar";
+
 import { getModuleById, updateModule } from "../../../services/moduleService";
+import { FaSave, FaTimes } from "react-icons/fa";
+
+import Toast from '../../../components/Toast';
+import PopupMessage from '../../../components/PopupMessage';
 
 const EditModule = () => {
   const { id } = useParams();
@@ -20,6 +23,9 @@ const EditModule = () => {
     sortie: "",
     avecSortie: false
   });
+  const [filieres, setFilieres] = useState([]);
+  const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
+  const [popup, setPopup] = useState({ open: false, type: 'success', message: '' });
 
   useEffect(() => {
     const fetchModule = async () => {
@@ -60,6 +66,7 @@ const EditModule = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
 
     const payload = {
       intitule: formData.intitule,
@@ -74,25 +81,43 @@ const EditModule = () => {
 
     try {
       await updateModule(id, payload);
-      alert("Module modifié avec succès");
-      navigate('/module');
+      setPopup({ open: true, type: 'success', message: 'Module modifié avec succès' });
+      setTimeout(() => {
+        navigate('/module');
+      }, 2000);
     } catch (err) {
-      setError(err.message);
-      alert("Erreur lors de la modification");
+      setToast({ open: true, type: 'error', message: 'Erreur lors de la modification du module' });
+    } finally {
+      setLoading(false);
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl">Chargement...</div>
-      </div>
-    );
-  }
+  // if (loading) {
+  //   return (
+  //     <div className="min-h-screen flex items-center justify-center">
+  //       <div className="text-xl">Chargement...</div>
+  //     </div>
+  //   );
+  // }
 
   return (
     <div className="min-h-screen flex">
 
+        {toast.open && (
+          <Toast
+            type={toast.type}
+            message={toast.message}
+            onClose={() => setToast({ ...toast, open: false })}
+          />
+        )}
+        {popup.open && (
+          <PopupMessage
+            type={popup.type}
+            message={popup.message}
+            onClose={() => setPopup({ ...popup, open: false })}
+            onOk={() => setPopup({ ...popup, open: false })}
+          />
+        )}
         <div className="flex-1 p-10">
           <h2 className="text-2xl font-bold mb-6 text-gray-700">Modifier Module</h2>
           {error && <div className="mb-4 p-3 bg-red-200 text-red-800 rounded">{error}</div>}
@@ -214,8 +239,8 @@ const EditModule = () => {
             </div>
           </form>
         </div>
+      </div>
 
-    </div>
   );
 };
 

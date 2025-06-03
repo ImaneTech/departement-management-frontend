@@ -1,75 +1,192 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-
 import { ChevronLeft, ChevronRight, PlusCircle, FileDown, Filter } from "lucide-react";
-
 import AffectationTable from "../../components/tables/affectationTable";
+import { chargeService } from "../../services/chargeService";
+import { getAllEnseignants } from "../../services/enseignantService";
 
 export default function ChargeHoraireAccueil() {
-  const [search, setSearch] = React.useState("");
-    const navigate = useNavigate();
+  const [search, setSearch] = useState("");
+  const [charges, setCharges] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [filters, setFilters] = useState({
+    session: "",
+    semester: "",
+    filiere: "",
+  });
+  const [filieres, setFilieres] = useState([]);
+  const [enseignants, setEnseignants] = useState([]);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+      const [chargesData, filieresData, enseignantsData] = await Promise.all([
+        chargeService.getAllCharges(),
+        chargeService.fetchFilieres(),
+        getAllEnseignants()
+      ]);
+      
+      // Associer les informations des enseignants aux charges
+      const chargesWithEnseignants = chargesData.map(charge => {
+        const enseignant = enseignantsData.find(e => e.idEnseignent === charge.enseignantId);
+        return {
+          ...charge,
+          enseignant: enseignant ? {
+            id: enseignant.idEnseignent,
+            nom: enseignant.nom,
+            prenom: enseignant.prenom
+          } : null
+        };
+      });
+
+      setCharges(chargesWithEnseignants);
+      setFilieres(filieresData);
+      setEnseignants(enseignantsData);
+      setError(null);
+    } catch (err) {
+      setError("Erreur lors du chargement des données");
+      console.error("Erreur:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleNewAssignment = () => {
     navigate("/affectation");
   };
 
+  const handleView = async (id) => {
+    try {
+      const charge = await chargeService.getChargeById(id);
+      // Implémenter la logique de visualisation avec les données de la charge
+      console.log("View charge:", charge);
+    } catch (error) {
+      console.error("Erreur lors de la récupération des détails:", error);
+    }
+  };
+
+  const handleEdit = (id) => {
+    navigate(`/affectation/edit/${id}`);
+  };
+
+  const handleDelete = async (id) => {
+    if (window.confirm("Êtes-vous sûr de vouloir supprimer cette charge horaire ?")) {
+      try {
+        await chargeService.deleteCharge(id);
+        // Rafraîchir la liste après la suppression
+        fetchData();
+      } catch (error) {
+        console.error("Erreur lors de la suppression:", error);
+        setError("Erreur lors de la suppression de la charge horaire");
+      }
+    }
+  };
+
+  // Filtrer les charges en fonction de la recherche
+  const filteredCharges = charges.filter((charge) => {
+    const searchLower = search.toLowerCase();
+    return (
+      charge.programme?.toLowerCase().includes(searchLower) ||
+      charge.filiere?.nom?.toLowerCase().includes(searchLower) ||
+      charge.module?.intitule?.toLowerCase().includes(searchLower) ||
+      `${charge.enseignant?.nom} ${charge.enseignant?.prenom}`.toLowerCase().includes(searchLower)
+    );
+  });
+
+  // if (loading) {
+  //   return <div className="p-6 text-center">Chargement...</div>;
+  // }
+
+  // if (error) {
+  //   return <div className="p-6 text-center text-red-600">{error}</div>;
+  // }
+
   return (
-    <div className="p-6 font-sans max-w-6xl mx-auto">
-      {/* Barre de recherche + boutons */}
-     <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-6">
-  {/* Barre de recherche avec icône de filtre à droite */}
-  <div className="w-full md:w-1/2 relative">
-    <input
-      type="text"
-      placeholder="Rechercher un enseignant..."
-      className="w-full pr-10 pl-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-      value={search}
-      onChange={(e) => setSearch(e.target.value)}
-    />
-    <Filter className="absolute right-3 top-2.5 text-gray-400 w-5 h-5" />
-  </div>
+    <div className="p-6 font-sans max-w-7xl mx-auto">
+      {/* Filtres et barre de recherche */}
+      <div className="flex flex-col gap-4 mb-6">
+        {/* <div className="flex flex-wrap gap-4">
+          <select
+            className="px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            value={filters.session}
+            onChange={(e) => setFilters(prev => ({ ...prev, session: e.target.value }))}
+          >
+            <option value="">Toutes les sessions</option>
+            <option value="2023-2024">2023-2024</option>
+            <option value="2024-2025">2024-2025</option>
+          </select>
 
-  {/* Boutons à droite */}
-  <div className="flex gap-3 self-end md:self-auto">
-    <button
-      onClick={() => navigate("/rapports")}
-      className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition"
-    >
-      
-      <FileDown size={18} />
-     Rapports et bilans
-    </button>
+          <select
+            className="px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            value={filters.semester}
+            onChange={(e) => setFilters(prev => ({ ...prev, semester: e.target.value }))}
+          >
+            <option value="">Tous les semestres</option>
+            <option value="S1">Semestre 1</option>
+            <option value="S2">Semestre 2</option>
+          </select>
 
-    <button
-       onClick={handleNewAssignment}
-      className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition"
-    >
-    
-      <PlusCircle size={18} />
-      Nouvelle Affectation
-    </button>
-  </div>
-</div>
+          <select
+            className="px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            value={filters.filiere}
+            onChange={(e) => setFilters(prev => ({ ...prev, filiere: e.target.value }))}
+          >
+            <option value="">Toutes les filières</option>
+            {filieres.map(filiere => (
+              <option key={filiere.id} value={filiere.id}>
+                {filiere.nom}
+              </option>
+            ))}
+          </select>
+        </div> */}
 
+        <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+          <div className="w-full md:w-1/2 relative">
+            <input
+              type="text"
+              placeholder="Rechercher par programme, filière, module ou enseignant..."
+              className="w-full pr-10 pl-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <Filter className="absolute right-3 top-2.5 text-gray-400 w-5 h-5" />
+          </div>
+
+          <div className="flex gap-3 self-end md:self-auto">
+            <button
+              onClick={() => navigate("/rapports")}
+              className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition"
+            >
+              <FileDown size={18} />
+              Rapports et bilans
+            </button>
+
+            <button
+              onClick={handleNewAssignment}
+              className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition"
+            >
+              <PlusCircle size={18} />
+              Nouvelle Affectation
+            </button>
+          </div>
+        </div>
+      </div>
 
       {/* Tableau des affectations */}
-      <AffectationTable searchTerm={search} />
+      <AffectationTable 
+        affectations={filteredCharges}
+        onView={handleView}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+      />
 
-      {/* Pagination */}
-      <div className="flex justify-end items-center mt-6 gap-2">
-        <button
-          className="p-2 border border-gray-300 rounded hover:bg-gray-100"
-          aria-label="Previous"
-        >
-          <ChevronLeft className="w-5 h-5" />
-        </button>
-        <button
-          className="p-2 border border-gray-300 rounded hover:bg-gray-100"
-          aria-label="Next"
-        >
-          <ChevronRight className="w-5 h-5" />
-        </button>
-      </div>
+   
     </div>
   );
 }

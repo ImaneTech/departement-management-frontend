@@ -1,39 +1,25 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { createOrder, fetchOrderById, updateOrder } from "../../services/Orderservice";
-import { PlusCircle, Trash2 } from "lucide-react";
+import { PlusCircle, Trash2, ArrowLeft } from "lucide-react";
+import Toast from "../../components/Toast";
+import PopupMessage from "../../components/PopupMessage";
 
-export default function OrderForm({ orderId, onCancel, onSave }) {
+export default function OrderForm() {
+  const navigate = useNavigate();
   const [orderData, setOrderData] = useState({
-    date: orderId ? "" : new Date().toISOString().split("T")[0],
+    date: new Date().toISOString().split("T")[0],
     status: "En cours",
     materials: [{ name: "", quantity: "", description: "" }],
     comment: "",
   });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
+  const [popup, setPopup] = useState({ open: false, type: 'success', message: '' });
 
-  useEffect(() => {
-    if (orderId) {
-      setLoading(true);
-      fetchOrderById(orderId)
-        .then((data) => {
-          setOrderData({
-            date: data.date ? data.date.split("T")[0] : "",
-            status: data.status || "En cours",
-            materials: data.items?.length
-              ? data.items.map((item) => ({
-                  name: item.name || "",
-                  quantity: item.quantity?.toString() || "", // ensure string for input value
-                  description: item.description || "",
-                }))
-              : [{ name: "", quantity: "", description: "" }],
-            comment: data.comments?.length ? data.comments[0].text || "" : "",
-          });
-        })
-        .catch(() => setError("Erreur de chargement"))
-        .finally(() => setLoading(false));
-    }
-  }, [orderId]);
+  const handleBack = () => {
+    navigate("/orders");
+  };
 
   const handleMaterialChange = (index, e) => {
     const { name, value } = e.target;
@@ -66,159 +52,186 @@ export default function OrderForm({ orderId, onCancel, onSave }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setError(null);
     try {
-      // Prepare payload with proper structure
       const payload = {
         date: orderData.date,
         status: orderData.status,
         items: orderData.materials.map(({ name, quantity, description }) => ({
           name,
-          quantity: Number(quantity), // convert quantity to number
+          quantity: Number(quantity),
           description,
         })),
-        comments: orderData.comment ? [{ text: orderData.comment }] : [],
+        comments: orderData.comment ? [{ text: orderData.comment, createdAt: new Date().toISOString() }] : [],
       };
 
-      if (orderId) {
-        await updateOrder(orderId, payload);
-      } else {
-        await createOrder(payload);
-      }
-      onSave();
+      await createOrder(payload);
+      setPopup({ 
+        open: true, 
+        type: 'success', 
+        message: 'Commande créée avec succès' 
+      });
+      setTimeout(() => {
+        navigate("/orders");
+      }, 2000);
     } catch (err) {
-      setError(err.message || "Une erreur est survenue");
+      setToast({ 
+        open: true, 
+        type: 'error', 
+        message: err.message || "Une erreur est survenue lors de l'enregistrement" 
+      });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-<div className="min-h-screen flex items-start justify-center bg-gray-50 px-4 pt-4 pb-8">
-  <div className="w-full max-w-4xl bg-white rounded-lg shadow-md p-6">
+    <div className="min-h-screen flex items-start justify-center bg-gray-50 px-4 pt-4 pb-8">
+      {toast.open && (
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast({ ...toast, open: false })}
+        />
+      )}
+      {popup.open && (
+        <PopupMessage
+          type={popup.type}
+          message={popup.message}
+          onClose={() => setPopup({ ...popup, open: false })}
+          onOk={() => setPopup({ ...popup, open: false })}
+        />
+      )}
+      <div className="w-full max-w-4xl bg-white rounded-lg shadow-md p-6">
+        <div className="flex items-center gap-4 mb-6">
+          <button
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300"
+            onClick={handleBack}
+          >
+            <ArrowLeft className="w-5 h-5 text-gray-600" />
+          </button>
+          <h1 className="text-2xl font-bold">Nouvelle Commande</h1>
+        </div>
 
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="flex flex-col md:flex-row md:space-x-6">
+            <div className="flex-1">
+              <label htmlFor="date" className="block text-gray-700 font-medium mb-1">
+                Date de la commande
+              </label>
+              <input
+                id="date"
+                name="date"
+                type="date"
+                value={orderData.date}
+                onChange={handleChange}
+                required
+                className="w-full px-4 py-2 border rounded-md border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="flex flex-col md:flex-row md:space-x-6">
-          <div className="flex-1">
-            <label htmlFor="date" className="block text-gray-700 font-medium mb-1">
-              Date de la commande
+            <div className="flex-1 mt-4 md:mt-0">
+              <label htmlFor="status" className="block text-gray-700 font-medium mb-1">
+                Statut
+              </label>
+              <select
+                id="status"
+                name="status"
+                value={orderData.status}
+                onChange={handleChange}
+                className="w-full px-4 py-2 border rounded-md border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="En cours">En cours</option>
+                <option value="Livrée">Livrée</option>
+                <option value="Annulée">Annulée</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-gray-700 font-medium mb-3">Articles</label>
+            {orderData.materials.map((material, idx) => (
+              <div key={idx} className="flex space-x-3 mb-3 items-center">
+                <input
+                  type="text"
+                  name="name"
+                  placeholder="Nom"
+                  value={material.name}
+                  onChange={(e) => handleMaterialChange(idx, e)}
+                  required
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <input
+                  type="number"
+                  name="quantity"
+                  placeholder="Quantité"
+                  value={material.quantity}
+                  onChange={(e) => handleMaterialChange(idx, e)}
+                  required
+                  min="1"
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <input
+                  type="text"
+                  name="description"
+                  placeholder="Description (optionnel)"
+                  value={material.description}
+                  onChange={(e) => handleMaterialChange(idx, e)}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => removeMaterial(idx)}
+                  className="text-red-600 hover:text-red-800 p-2 rounded-full transition"
+                  title="Supprimer cet article"
+                >
+                  <Trash2 size={20} />
+                </button>
+              </div>
+            ))}
+
+            <button
+              type="button"
+              onClick={addMaterial}
+              className="inline-flex items-center text-blue-600 hover:text-blue-800 transition font-semibold"
+            >
+              <PlusCircle size={20} className="mr-1" />
+              Ajouter un article
+            </button>
+          </div>
+
+          <div>
+            <label htmlFor="comment" className="block text-gray-700 font-medium mb-1">
+              Commentaires (optionnel)
             </label>
-            <input
-              id="date"
-              name="date"
-              type="date"
-              value={orderData.date}
+            <textarea
+              id="comment"
+              name="comment"
+              value={orderData.comment}
               onChange={handleChange}
-              required
+              rows={4}
+              placeholder="Ajouter un commentaire à la commande..."
               className="w-full px-4 py-2 border rounded-md border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
-          <div className="flex-1 mt-4 md:mt-0">
-            <label htmlFor="status" className="block text-gray-700 font-medium mb-1">
-              Statut
-            </label>
-            <select
-              id="status"
-              name="status"
-              value={orderData.status}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border rounded-md border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          <div className="flex justify-end space-x-4">
+            <button
+              type="button"
+              onClick={handleBack}
+              className="px-6 py-2 rounded-md bg-gray-300 text-gray-700 hover:bg-gray-400 transition"
             >
-              <option value="En cours">En cours</option>
-              <option value="Livrée">Livrée</option>
-              <option value="Annulée">Annulée</option>
-            </select>
+              Annuler
+            </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-6 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 transition disabled:opacity-50"
+            >
+              Créer
+            </button>
           </div>
-        </div>
-
-        <div>
-          <label className="block text-gray-700 font-medium mb-3">Articles</label>
-          {orderData.materials.map((material, idx) => (
-            <div key={idx} className="flex space-x-3 mb-3 items-center">
-              <input
-                type="text"
-                name="name"
-                placeholder="Nom"
-                value={material.name}
-                onChange={(e) => handleMaterialChange(idx, e)}
-                required
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <input
-                type="number"
-                name="quantity"
-                placeholder="Quantité"
-                value={material.quantity}
-                onChange={(e) => handleMaterialChange(idx, e)}
-                required
-                min="1"
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <input
-                type="text"
-                name="description"
-                placeholder="Description (optionnel)"
-                value={material.description}
-                onChange={(e) => handleMaterialChange(idx, e)}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <button
-                type="button"
-                onClick={() => removeMaterial(idx)}
-                className="text-red-600 hover:text-red-800 p-2 rounded-full transition"
-                title="Supprimer cet article"
-              >
-                <Trash2 size={20} />
-              </button>
-            </div>
-          ))}
-
-          <button
-            type="button"
-            onClick={addMaterial}
-            className="inline-flex items-center text-blue-600 hover:text-blue-800 transition font-semibold"
-          >
-            <PlusCircle size={20} className="mr-1" />
-            Ajouter un article
-          </button>
-        </div>
-
-        <div>
-          <label htmlFor="comment" className="block text-gray-700 font-medium mb-1">
-            Commentaires (optionnel)
-          </label>
-          <textarea
-            id="comment"
-            name="comment"
-            value={orderData.comment}
-            onChange={handleChange}
-            rows={4}
-            placeholder="Ajouter un commentaire à la commande..."
-            className="w-full px-4 py-2 border rounded-md border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-
-        <div className="flex justify-end space-x-4">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="px-6 py-2 rounded-md bg-gray-300 text-gray-700 hover:bg-gray-400 transition"
-          >
-            Annuler
-          </button>
-          <button
-            type="submit"
-            disabled={loading}
-            className="px-6 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 transition disabled:opacity-50"
-          >
-            {orderId ? "Mettre à jour" : "Créer"}
-          </button>
-        </div>
-      </form>
+        </form>
+      </div>
     </div>
-  </div>
-
   );
 }

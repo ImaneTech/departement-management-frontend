@@ -1,27 +1,24 @@
 import React, { useState } from "react";
 import { FileText, AlertCircle, HelpCircle } from 'lucide-react';
-import Header from "../../layouts/Header";
-import Sidebar from "../../layouts/Sidebar";
+
+import Toast from '../../components/Toast';
+import PopupMessage from '../../components/PopupMessage';
 
 export default function MultiUpload() {
   const [file, setFile] = useState(null);
   const [section, setSection] = useState("filiere");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
+  const [popup, setPopup] = useState({ open: false, type: 'success', message: '' });
 
-  const token = localStorage.getItem("token");
+  const token = localStorage.getItem("access_token");
 
   const handleFileChange = (e) => {
     setFile(e.target.files[0]);
-    setMessage("");
-    setError("");
   };
 
   const handleSectionChange = (e) => {
     setSection(e.target.value);
-    setMessage("");
-    setError("");
   };
 
   const getFormatHelpText = () => {
@@ -67,14 +64,14 @@ export default function MultiUpload() {
 
   const uploadFile = async () => {
     if (!file) {
-      setError("Veuillez sélectionner un fichier");
+      setToast({ open: true, type: 'error', message: "Veuillez sélectionner un fichier" });
       return;
     }
 
     // Validate file extension
     const fileExtension = file.name.split('.').pop().toLowerCase();
     if (!['xlsx', 'xls'].includes(fileExtension)) {
-      setError("Format de fichier non supporté. Utilisez .xlsx ou .xls");
+      setToast({ open: true, type: 'error', message: "Format de fichier non supporté. Utilisez .xlsx ou .xls" });
       return;
     }
 
@@ -94,8 +91,7 @@ export default function MultiUpload() {
       const data = await response.text();
 
       if (response.ok) {
-        setMessage(`${section} importé avec succès!`);
-        setError("");
+        setPopup({ open: true, type: 'success', message: `${section} importé avec succès!` });
         setFile(null);
         document.getElementById("file-upload").value = "";
         return;
@@ -121,7 +117,7 @@ export default function MultiUpload() {
         errorMessage = data || "Erreur lors de l'importation du fichier";
       }
 
-      setError(errorMessage);
+      setToast({ open: true, type: 'error', message: errorMessage });
       console.error("Upload error details:", {
         status: response.status,
         data,
@@ -131,7 +127,7 @@ export default function MultiUpload() {
 
     } catch (err) {
       console.error("Upload error:", err);
-      setError("Erreur de connexion au serveur. Vérifiez votre connexion et réessayez.");
+      setToast({ open: true, type: 'error', message: "Erreur de connexion au serveur. Vérifiez votre connexion et réessayez." });
     } finally {
       setLoading(false);
     }
@@ -139,92 +135,91 @@ export default function MultiUpload() {
 
   return (
     <div className="min-h-screen flex">
-      <Sidebar />
-      <div className="flex-1 flex flex-col">
-        <Header />
-        <main className="flex-1 p-10">
-          <div className="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-md">
-            <h2 className="text-2xl font-bold mb-6 text-gray-800">
-              Importer des données Excel
-            </h2>
+      <div className="flex-1 p-10">
+        {toast.open && (
+          <Toast
+            type={toast.type}
+            message={toast.message}
+            onClose={() => setToast({ ...toast, open: false })}
+          />
+        )}
+        {popup.open && (
+          <PopupMessage
+            type={popup.type}
+            message={popup.message}
+            onClose={() => setPopup({ ...popup, open: false })}
+            onOk={() => setPopup({ ...popup, open: false })}
+          />
+        )}
+        <div className="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-md">
+          <h2 className="text-2xl font-bold mb-6 text-gray-800">
+            Importer des données Excel
+          </h2>
 
-            {getFormatHelpText()}
+          {getFormatHelpText()}
 
-            <div className="space-y-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Sélectionner la section
-                </label>
-                <select
-                  value={section}
-                  onChange={handleSectionChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
-                >
-                  <option value="filiere">Filière</option>
-                  <option value="module">Module</option>
-                  <option value="enseignant">Enseignant</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Choisir un fichier Excel
-                </label>
-                <input
-                  id="file-upload"
-                  type="file"
-                  accept=".xlsx,.xls"
-                  onChange={handleFileChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
-                />
-              </div>
-
-              <div className="flex justify-between items-center">
-                <button
-                  onClick={() => window.open(`/templates/${section}-template.xlsx`)}
-                  className="text-sm text-blue-600 hover:text-blue-800 flex items-center"
-                >
-                  <FileText className="mr-1" size={16} />
-                  Télécharger le modèle Excel
-                </button>
-                <button
-                  type="button"
-                  onClick={() => window.open('/guide-import.pdf')}
-                  className="text-sm text-gray-600 hover:text-gray-800 flex items-center"
-                >
-                  <HelpCircle className="mr-1" size={16} />
-                  Guide d'importation
-                </button>
-              </div>
-
-              {message && (
-                <div className="p-4 bg-green-100 text-green-700 rounded-lg">
-                  {message}
-                </div>
-              )}
-
-              {error && (
-                <div className="p-4 bg-red-100 text-red-700 rounded-lg">
-                  {error}
-                </div>
-              )}
-
-              {getFileFormatHelp()}
-
-              <button
-                onClick={uploadFile}
-                disabled={loading}
-                className={`w-full px-6 py-3 text-white font-medium rounded-lg transition-colors ${
-                  loading
-                    ? "bg-gray-400 cursor-not-allowed"
-                    : "bg-blue-600 hover:bg-blue-700"
-                }`}
+          <div className="space-y-6">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Sélectionner la section
+              </label>
+              <select
+                value={section}
+                onChange={handleSectionChange}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
               >
-                {loading ? "Importation en cours..." : "Importer"}
+                <option value="filiere">Filière</option>
+                <option value="module">Module</option>
+                <option value="enseignant">Enseignant</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Choisir un fichier Excel
+              </label>
+              <input
+                id="file-upload"
+                type="file"
+                accept=".xlsx,.xls"
+                onChange={handleFileChange}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
+
+            <div className="flex justify-between items-center">
+              <button
+                onClick={() => window.open(`/templates/${section}-template.xlsx`)}
+                className="text-sm text-blue-600 hover:text-blue-800 flex items-center"
+              >
+                <FileText className="mr-1" size={16} />
+                Télécharger le modèle Excel
+              </button>
+              <button
+                type="button"
+                onClick={() => window.open('/guide-import.pdf')}
+                className="text-sm text-gray-600 hover:text-gray-800 flex items-center"
+              >
+                <HelpCircle className="mr-1" size={16} />
+                Guide d'importation
               </button>
             </div>
+
+            {getFileFormatHelp()}
+
+            <button
+              onClick={uploadFile}
+              disabled={loading}
+              className={`w-full px-6 py-3 text-white font-medium rounded-lg transition-colors ${
+                loading
+                  ? "bg-gray-400 cursor-not-allowed"
+                  : "bg-blue-600 hover:bg-blue-700"
+              }`}
+            >
+              {loading ? "Importation en cours..." : "Importer"}
+            </button>
           </div>
-        </main>
+        </div>
       </div>
     </div>
   );

@@ -6,13 +6,16 @@ import { FaPlus, FaFileUpload } from "react-icons/fa";
 import ModuleTable from "../../../components/tables/ModuleTable";
 import PopupMessage from "../../../components/PopupMessage";
 import { getAllModules, deleteModule } from "../../../services/moduleService";
+import Toast from '../../../components/Toast';
 
 export default function ModuleList() {
   const navigate = useNavigate();
   const [modules, setModules] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredModules, setFilteredModules] = useState([]);
-  const [popup, setPopup] = useState({ show: false, message: "", type: "success" });
+  const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
+  const [popup, setPopup] = useState({ open: false, type: 'success', message: '' });
+  const [deletePopup, setDeletePopup] = useState({ open: false, id: null });
 
   useEffect(() => {
     async function fetchModules() {
@@ -22,7 +25,7 @@ export default function ModuleList() {
         setFilteredModules(data);
       } catch (error) {
         console.error(error);
-        setPopup({ show: true, message: "Erreur lors du chargement des modules", type: "error" });
+        setPopup({ open: true, type: 'error', message: "Erreur lors du chargement des modules" });
       }
     }
     fetchModules();
@@ -37,31 +40,50 @@ export default function ModuleList() {
     setFilteredModules(filtered);
   }, [searchTerm, modules]);
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Êtes-vous sûr de vouloir supprimer ce module ?")) return;
+  const handleDelete = (id) => {
+    setDeletePopup({ open: true, id });
+  };
+
+  const confirmDelete = async () => {
     try {
-      await deleteModule(id);
-      setModules((prev) => prev.filter((m) => m.idModule !== id));
-      setFilteredModules((prev) => prev.filter((m) => m.idModule !== id));
-      setPopup({ show: true, message: "Module supprimé avec succès", type: "success" });
+      await deleteModule(deletePopup.id);
+      setModules((prev) => prev.filter((m) => m.idModule !== deletePopup.id));
+      setFilteredModules((prev) => prev.filter((m) => m.idModule !== deletePopup.id));
+      setToast({ open: true, type: 'success', message: 'Module supprimé avec succès' });
     } catch (error) {
       console.error(error);
-      setPopup({ show: true, message: "Échec de la suppression", type: "error" });
+      setToast({ open: true, type: 'error', message: 'Échec de la suppression' });
+    } finally {
+      setDeletePopup({ open: false, id: null });
     }
   };
 
   return (
     <div className="min-h-screen flex">
 
-
-        {popup.show && (
-          <PopupMessage
-            message={popup.message}
-            type={popup.type}
-            onClose={() => setPopup({ ...popup, show: false })}
+        {toast.open && (
+          <Toast
+            type={toast.type}
+            message={toast.message}
+            onClose={() => setToast({ ...toast, open: false })}
           />
         )}
-
+        {popup.open && (
+          <PopupMessage
+            type={popup.type}
+            message={popup.message}
+            onClose={() => setPopup({ ...popup, open: false })}
+            onOk={() => setPopup({ ...popup, open: false })}
+          />
+        )}
+        {deletePopup.open && (
+          <PopupMessage
+            type="warning"
+            message="Êtes-vous sûr de vouloir supprimer ce module ?"
+            onClose={() => setDeletePopup({ open: false, id: null })}
+            onOk={confirmDelete}
+          />
+        )}
         <main className="flex-1 p-10 bg-gray-50">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-8 gap-4">
             <input
@@ -98,6 +120,6 @@ export default function ModuleList() {
           </div>
         </main>
       </div>
-
+  
   );
 }

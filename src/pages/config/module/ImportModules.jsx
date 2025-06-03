@@ -1,32 +1,35 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Header from "../../../layouts/Header";
-import Sidebar from "../../../layouts/Sidebar";
+
 import { FaFileExcel, FaUpload } from 'react-icons/fa';
 import * as XLSX from 'xlsx';
+
+import Toast from '../../../components/Toast';
+import PopupMessage from '../../../components/PopupMessage';
 
 const ImportModules = () => {
   const navigate = useNavigate();
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
+  const [popup, setPopup] = useState({ open: false, type: 'success', message: '' });
 
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
-    if (selectedFile && (selectedFile.type === 'application/vnd.ms-excel' || 
-        selectedFile.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')) {
-      setFile(selectedFile);
-      setError(null);
-    } else {
-      setFile(null);
-      setError('Veuillez sélectionner un fichier Excel valide (.xls ou .xlsx)');
+    if (selectedFile) {
+      if (selectedFile.type === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" || 
+          selectedFile.type === "application/vnd.ms-excel") {
+        setFile(selectedFile);
+      } else {
+        setToast({ open: true, type: 'error', message: "Veuillez sélectionner un fichier Excel valide" });
+      }
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!file) {
-      setError('Veuillez sélectionner un fichier');
+      setToast({ open: true, type: 'error', message: "Veuillez sélectionner un fichier" });
       return;
     }
 
@@ -35,24 +38,23 @@ const ImportModules = () => {
       const reader = new FileReader();
       reader.onload = async (e) => {
         try {
-          const data = e.target.result;
-          const workbook = XLSX.read(data, { type: 'array' });
-          const sheetName = workbook.SheetNames[0];
-          const worksheet = workbook.Sheets[sheetName];
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: "array" });
+          const worksheet = workbook.Sheets[workbook.SheetNames[0]];
           const jsonData = XLSX.utils.sheet_to_json(worksheet);
 
-          const formattedData = jsonData.map(row => ({
-            intitule: row.intitule || '',
-            semestre: row.semestre || '',
-            heuresTotales: parseInt(row.heuresTotales) || 0,
-            heuresCours: parseInt(row.heuresCours) || 0,
+          const formattedData = jsonData.map((row) => ({
+            intitule: row.nom || "",
+            semestre: row.semestre || "",
+            heuresTotales: parseInt(row.volumeHoraire) || 0,
+            heuresCours: parseInt(row.coefficient) || 0,
             heuresTD: parseInt(row.heuresTD) || 0,
             heuresTP: parseInt(row.heuresTP) || 0,
             avecSortie: row.avecSortie === 'true',
             Nbr_heur_SORTIE: parseInt(row.Nbr_heur_SORTIE) || 0
           }));
 
-          const response = await fetch('http://localhost:8080/api/modules/import', {
+          const response = await fetch(`http://localhost:8080/api/modules/import`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -63,26 +65,21 @@ const ImportModules = () => {
           });
 
           if (!response.ok) {
-            throw new Error('Erreur lors de l\'import des données');
+            throw new Error('Erreur lors de l\'importation des modules');
           }
 
-          alert('Import réussi !');
-          navigate('/module');
+          setPopup({ open: true, type: 'success', message: 'Modules importés avec succès' });
+          setTimeout(() => {
+            navigate("/module");
+          }, 2000);
         } catch (err) {
-          setError('Erreur lors du traitement du fichier: ' + err.message);
-        } finally {
-          setLoading(false);
+          setToast({ open: true, type: 'error', message: "Erreur lors de la lecture du fichier" });
         }
       };
-
-      reader.onerror = () => {
-        setError('Erreur lors de la lecture du fichier');
-        setLoading(false);
-      };
-
       reader.readAsArrayBuffer(file);
     } catch (err) {
-      setError('Erreur lors de l\'import: ' + err.message);
+      setToast({ open: true, type: 'error', message: "Erreur lors de l'importation des modules" });
+    } finally {
       setLoading(false);
     }
   };
@@ -90,26 +87,40 @@ const ImportModules = () => {
   const downloadTemplate = () => {
     const template = [
       {
-        intitule: 'Nom du Module',
-        semestre: 'S1',
-        heuresTotales: 45,
-        heuresCours: 15,
-        heuresTD: 15,
-        heuresTP: 15,
-        avecSortie: 'false',
-        Nbr_heur_SORTIE: 0
+        nom: "Exemple de module",
+        code: "MOD001",
+        description: "Description du module",
+        filiere: "Nom de la filière",
+        semestre: "1",
+        coefficient: "2",
+        volumeHoraire: "30"
       }
     ];
 
     const ws = XLSX.utils.json_to_sheet(template);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Template');
-    XLSX.writeFile(wb, 'template_modules.xlsx');
+    XLSX.utils.book_append_sheet(wb, ws, "Template");
+    XLSX.writeFile(wb, "template_import_modules.xlsx");
   };
 
   return (
     <div className="min-h-screen flex">
-
+ 
+        {toast.open && (
+          <Toast
+            type={toast.type}
+            message={toast.message}
+            onClose={() => setToast({ ...toast, open: false })}
+          />
+        )}
+        {popup.open && (
+          <PopupMessage
+            type={popup.type}
+            message={popup.message}
+            onClose={() => setPopup({ ...popup, open: false })}
+            onOk={() => setPopup({ ...popup, open: false })}
+          />
+        )}
         <main className="flex-1 p-10 bg-gray-50">
           <div className="max-w-2xl mx-auto">
             <div className="flex justify-between items-center mb-6">
@@ -148,10 +159,6 @@ const ImportModules = () => {
                   </label>
                 </div>
 
-                {error && (
-                  <div className="text-red-600 text-sm">{error}</div>
-                )}
-
                 <div className="flex justify-end space-x-4">
                   <button
                     type="button"
@@ -174,8 +181,8 @@ const ImportModules = () => {
             </div>
           </div>
         </main>
+      </div>
 
-    </div>
   );
 };
 

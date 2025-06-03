@@ -1,24 +1,54 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { fetchOrderById } from "../../services/Orderservice";
-import { ArrowLeft } from "lucide-react"; // arrow icon
+import { ArrowLeft } from "lucide-react";
+import Toast from "../../components/Toast";
+import PopupMessage from "../../components/PopupMessage";
 
-export default function OrderDetails({ orderId, onCancel }) {
+export default function OrderDetails() {
+  const navigate = useNavigate();
+  const { id } = useParams();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
 
   useEffect(() => {
-    if (!orderId) return;
+    if (!id) return;
     setLoading(true);
-    fetchOrderById(orderId)
-      .then((data) => setOrder(data))
-      .catch(() => setError("Erreur de chargement"))
+    fetchOrderById(id)
+      .then((data) => {
+        console.log("Données de la commande:", data);
+        setOrder(data);
+      })
+      .catch((error) => {
+        setToast({ 
+          open: true, 
+          type: 'error', 
+          message: error.message || "Erreur de chargement des détails de la commande" 
+        });
+      })
       .finally(() => setLoading(false));
-  }, [orderId]);
+  }, [id]);
 
-  if (loading) return <p className="text-center mt-10 text-gray-600">Chargement...</p>;
-  if (error) return <p className="text-center mt-10 text-red-600">{error}</p>;
-  if (!order) return null;
+  const handleBack = () => {
+    navigate("/orders");
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-gray-600">Chargement...</p>
+      </div>
+    );
+  }
+
+  if (!order) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-gray-600">Commande non trouvée</p>
+      </div>
+    );
+  }
 
   const getStatusColor = (status) => {
     switch (status.toLowerCase()) {
@@ -33,21 +63,28 @@ export default function OrderDetails({ orderId, onCancel }) {
     }
   };
 
+  const comments = Array.isArray(order.comments) ? order.comments : [];
+
   return (
     <div className="w-[95%] max-w-screen-xl mx-auto pt-4 px-10 pb-10 bg-white rounded-2xl shadow-xl border border-gray-200 mt-10">
+      {toast.open && (
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast({ ...toast, open: false })}
+        />
+      )}
 
-      {/* Back Arrow */}
-            <button
-              onClick={onCancel}
-              title="Retour"
-              className="text-gray-600 hover:text-gray-800 transition mb-4"
-            >
-              <ArrowLeft size={24} />
-            </button>
-{/* 
-      <h2 className="text-3xl font-semibold mb-6 text-gray-800">
-        Commande <span className="text-blue-500">#{order.id}</span>
-      </h2> */}
+      {/* Header avec bouton retour */}
+      <div className="flex items-center gap-4 mb-6">
+        <button
+          className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300"
+          onClick={handleBack}
+        >
+          <ArrowLeft className="w-5 h-5 text-gray-600" />
+        </button>
+        <h1 className="text-2xl font-bold">Détails de la Commande</h1>
+      </div>
 
       {/* Infos principales */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
@@ -79,8 +116,8 @@ export default function OrderDetails({ orderId, onCancel }) {
                 </tr>
               </thead>
               <tbody className="text-sm text-gray-800 divide-y divide-gray-200">
-                {order.items.map((item) => (
-                  <tr key={item.id} className="hover:bg-gray-50">
+                {order.items.map((item, index) => (
+                  <tr key={index} className="hover:bg-gray-50">
                     <td className="px-6 py-4">{item.name}</td>
                     <td className="px-6 py-4">{item.quantity}</td>
                     <td className="px-6 py-4">{item.description || "-"}</td>
@@ -94,17 +131,17 @@ export default function OrderDetails({ orderId, onCancel }) {
         )}
       </div>
 
-      {/* Commentaires refactorisés */}
+      {/* Commentaires */}
       <div className="mt-10">
         <h3 className="text-lg font-semibold text-gray-800 mb-3">Commentaires</h3>
-        {order.comments?.length > 0 ? (
+        {comments.length > 0 ? (
           <div className="space-y-4 max-h-60 overflow-y-auto pr-2">
-            {order.comments.map((comment, idx) => (
+            {comments.map((comment, idx) => (
               <div
                 key={idx}
                 className="bg-gray-50 border border-gray-200 rounded-lg p-4 shadow-sm"
               >
-                <p className="text-gray-700">{comment.text}</p>
+                <p className="text-gray-700">{comment.text || comment}</p>
                 {comment.createdAt && (
                   <p className="text-xs text-gray-400 mt-1">
                     {new Date(comment.createdAt).toLocaleDateString()}
@@ -117,7 +154,6 @@ export default function OrderDetails({ orderId, onCancel }) {
           <p className="italic text-gray-500">Aucun commentaire.</p>
         )}
       </div>
-
     </div>
   );
 }

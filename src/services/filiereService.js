@@ -5,6 +5,7 @@ const getAuthHeaders = () => {
   return {
     "Content-Type": "application/json",
     Authorization: `Bearer ${token}`,
+    
   };
 };
 
@@ -31,14 +32,28 @@ export const createFiliere = async (filiere) => {
 };
 
 export const deleteFiliere = async (id) => {
-  const response = await fetch(`${API_BASE}/${id}`, {
-    method: "DELETE",
-    headers: getAuthHeaders(),
-  
-  });
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`Erreur de suppression: ${errorText}`);
+  try {
+    const response = await fetch(`${API_BASE}/${id}`, {
+      method: "DELETE",
+      headers: getAuthHeaders(),
+      credentials: "include"
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      if (response.status === 404) {
+        throw new Error('Filière non trouvée');
+      } else if (response.status === 403) {
+        throw new Error('Vous n\'avez pas les droits pour supprimer cette filière');
+      } else if (response.status === 409) {
+        throw new Error('Cette filière ne peut pas être supprimée car elle est utilisée par d\'autres éléments');
+      } else {
+        throw new Error(`Erreur de suppression: ${errorText}`);
+      }
+    }
+  } catch (error) {
+    console.error('Delete filiere error:', error);
+    throw error;
   }
 };
 

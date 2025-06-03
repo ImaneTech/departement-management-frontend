@@ -2,58 +2,62 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from "../../../layouts/Header";
 import Sidebar from "../../../layouts/Sidebar";
-import { FaFileExcel, FaUpload } from 'react-icons/fa';
+import { FaFileExcel, FaUpload, FaFileDownload } from 'react-icons/fa';
 import * as XLSX from 'xlsx';
+
+import Toast from '../../../components/Toast';
+import PopupMessage from '../../../components/PopupMessage';
 
 const ImportFilieres = () => {
   const navigate = useNavigate();
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
+  const [popup, setPopup] = useState({ open: false, type: 'success', message: '' });
+  const [error, setError] = useState('');
 
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
-    if (selectedFile && (selectedFile.type === 'application/vnd.ms-excel' || 
-        selectedFile.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')) {
-      setFile(selectedFile);
-      setError(null);
-    } else {
-      setFile(null);
-      setError('Veuillez sélectionner un fichier Excel valide (.xls ou .xlsx)');
+    if (selectedFile) {
+      if (selectedFile.type === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" || 
+          selectedFile.type === "application/vnd.ms-excel") {
+        setFile(selectedFile);
+        setError('');
+      } else {
+        setToast({ open: true, type: 'error', message: "Veuillez sélectionner un fichier Excel valide" });
+      }
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!file) {
-      setError('Veuillez sélectionner un fichier');
+      setToast({ open: true, type: 'error', message: "Veuillez sélectionner un fichier" });
       return;
     }
 
     setLoading(true);
+    setError('');
     try {
-      // Lire le fichier Excel
       const reader = new FileReader();
       reader.onload = async (e) => {
         try {
-          const data = e.target.result;
-          const workbook = XLSX.read(data, { type: 'array' });
-          const sheetName = workbook.SheetNames[0];
-          const worksheet = workbook.Sheets[sheetName];
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: "array" });
+          const worksheet = workbook.Sheets[workbook.SheetNames[0]];
           const jsonData = XLSX.utils.sheet_to_json(worksheet);
 
-          // Valider et formater les données
-          const formattedData = jsonData.map(row => ({
-            nom: row.nom || '',
-            cycle: row.cycle || '',
-            etat: row.etat || 'Active',
-            nombreSemestre: parseInt(row.nombreSemestre) || 0,
-            capacite: parseInt(row.capacite) || 0,
-            niveauAdmission: row.niveauAdmission || '',
-            dateCreation: row.dateCreation || new Date().toISOString().split('T')[0],
-            responsable: row.responsable || '',
-            departement: row.departement || '',
-            description: row.description || ''
+          const formattedData = jsonData.map((row) => ({
+            nom: row.nom || "",
+            cycle: row.cycle || "Licence",
+            etat: row.etat || "Active",
+            nombreSemestre: row.nombreSemestre || "",
+            capacite: row.capacite || "",
+            niveauAdmission: row.niveauAdmission || "",
+            dateCreation: row.dateCreation || "",
+            responsable: row.responsable || "",
+            departement: row.departement || "",
+            description: row.description || "",
           }));
 
           // Envoyer les données au serveur
@@ -66,57 +70,68 @@ const ImportFilieres = () => {
             credentials: 'include',
             body: JSON.stringify(formattedData)
           });
-
           if (!response.ok) {
-            throw new Error('Erreur lors de l\'import des données');
+            throw new Error('Erreur lors de l\'importation des filières');
           }
 
-          alert('Import réussi !');
-          navigate('/filiere');
+          setPopup({ open: true, type: 'success', message: 'Filières importées avec succès' });
+          setTimeout(() => {
+            navigate("/filiere");
+          }, 2000);
         } catch (err) {
-          setError('Erreur lors du traitement du fichier: ' + err.message);
-          setLoading(false);
+          setError("Erreur lors de la lecture du fichier");
+          setToast({ open: true, type: 'error', message: "Erreur lors de la lecture du fichier" });
         }
       };
-
-      reader.onerror = () => {
-        setError('Erreur lors de la lecture du fichier');
-        setLoading(false);
-      };
-
       reader.readAsArrayBuffer(file);
     } catch (err) {
-      setError('Erreur lors de l\'import: ' + err.message);
+      setError("Erreur lors de l'importation des filières");
+      setToast({ open: true, type: 'error', message: "Erreur lors de l'importation des filières" });
+    } finally {
       setLoading(false);
     }
   };
 
   const downloadTemplate = () => {
-    // Créer un template Excel
     const template = [
       {
-        nom: 'Exemple Filière',
-        cycle: 'Licence',
-        etat: 'Active',
-        nombreSemestre: 6,
-        capacite: 60,
-        niveauAdmission: 'Bac',
-        dateCreation: new Date().toISOString().split('T')[0],
-        responsable: 'Nom Responsable',
-        departement: 'Département',
-        description: 'Description de la filière'
+        nom: "Exemple de filière",
+        cycle: "Licence",
+        etat: "Active",
+        nombreSemestre: "6",
+        capacite: "120",
+        niveauAdmission: "Bac",
+        dateCreation: "2024-01-01",
+        responsable: "Nom du responsable",
+        departement: "Nom du département",
+        description: "Description de la filière"
       }
     ];
 
     const ws = XLSX.utils.json_to_sheet(template);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Template');
-    XLSX.writeFile(wb, 'template_filieres.xlsx');
+    XLSX.utils.book_append_sheet(wb, ws, "Template");
+    XLSX.writeFile(wb, "template_import_filieres.xlsx");
   };
 
   return (
     <div className="min-h-screen flex">
         <main className="flex-1 p-10 bg-gray-50">
+          {toast.open && (
+            <Toast
+              type={toast.type}
+              message={toast.message}
+              onClose={() => setToast({ ...toast, open: false })}
+            />
+          )}
+          {popup.open && (
+            <PopupMessage
+              type={popup.type}
+              message={popup.message}
+              onClose={() => setPopup({ ...popup, open: false })}
+              onOk={() => setPopup({ ...popup, open: false })}
+            />
+          )}
           <div className="max-w-2xl mx-auto">
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-2xl font-bold text-gray-700">
@@ -181,7 +196,6 @@ const ImportFilieres = () => {
           </div>
         </main>
       </div>
-
   );
 };
 

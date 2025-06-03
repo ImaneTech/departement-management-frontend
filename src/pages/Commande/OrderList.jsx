@@ -5,21 +5,23 @@ import {
   deleteOrder
 } from "../../services/Orderservice";
 import OrderTable from "../../components/tables/OrderTable";
+import Toast from "../../components/Toast";
+import PopupMessage from "../../components/PopupMessage";
 
 export default function OrderList({ onSelectOrder, onEditOrder, onCreateNew }) {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
+  const [deletePopup, setDeletePopup] = useState({ open: false, id: null });
   const navigate = useNavigate();
 
   const loadOrders = async () => {
     setLoading(true);
-    setError(null);
     try {
       const data = await fetchOrders();
       setOrders(data);
     } catch (err) {
-      setError(err.message || "Erreur lors du chargement");
+      setToast({ open: true, type: 'error', message: err.message || "Erreur lors du chargement" });
       if (err.message.includes('authentication') || err.message.includes('Session expired')) {
         navigate('/login');
       }
@@ -31,31 +33,64 @@ export default function OrderList({ onSelectOrder, onEditOrder, onCreateNew }) {
     loadOrders();
   }, [navigate]);
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Voulez-vous vraiment supprimer cette commande ?")) return;
+  const handleDelete = (id) => {
+    setDeletePopup({ open: true, id });
+  };
+
+  const confirmDelete = async () => {
     try {
-      await deleteOrder(id);
-      setOrders((prev) => prev.filter((order) => order.id !== id));
-    } catch {
-      alert("Échec de suppression");
+      await deleteOrder(deletePopup.id);
+      setOrders((prev) => prev.filter((order) => order.id !== deletePopup.id));
+      setToast({ open: true, type: 'success', message: "Commande supprimée avec succès" });
+    } catch (error) {
+      setToast({ open: true, type: 'error', message: "Échec de suppression de la commande" });
+    } finally {
+      setDeletePopup({ open: false, id: null });
     }
   };
 
   const getStatusStyle = (status) => {
     const base = "px-4 py-1 text-sm font-medium rounded-full text-center";
-   return status === "Livrée"
-    ? `${base} bg-green-600/50 text-gray`
-    : status === "En cours"
-    ? `${base} bg-yellow-400/50 text-gray-900`
-    : status === "Annulée"
-    ? `${base} bg-red-600/50 text-gray`
-    : `${base} bg-gray-500/70 text-white`;
+    return status === "Livrée"
+      ? `${base} bg-green-600/50 text-gray`
+      : status === "En cours"
+      ? `${base} bg-yellow-400/50 text-gray-900`
+      : status === "Annulée"
+      ? `${base} bg-red-600/50 text-gray`
+      : `${base} bg-gray-500/70 text-white`;
+  };
+
+  const handleViewOrder = (id) => {
+    if (onSelectOrder) {
+      onSelectOrder(id);
+    }
+  };
+
+  const handleEditOrder = (id) => {
+    if (onEditOrder) {
+      onEditOrder(id);
+    }
   };
 
   return (
-  <div className="w-full max-w-6xl mx-auto">
+    <div className="w-full max-w-6xl mx-auto">
+      {toast.open && (
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast({ ...toast, open: false })}
+        />
+      )}
+      {deletePopup.open && (
+        <PopupMessage
+          type="warning"
+          message="Voulez-vous vraiment supprimer cette commande ?"
+          onClose={() => setDeletePopup({ open: false, id: null })}
+          onOk={confirmDelete}
+        />
+      )}
       {/* Header */}
-    <div className="flex justify-end items-center mb-4 px-6 py-2">
+      <div className="flex justify-end items-center mb-4 px-6 py-2">
         <div /> {/* Keeps the button right-aligned */}
         <button
           onClick={onCreateNew}
@@ -67,13 +102,12 @@ export default function OrderList({ onSelectOrder, onEditOrder, onCreateNew }) {
 
       {/* Table container */}
       <div className="bg-white rounded-lg shadow-md p-6">
-  
         <OrderTable
           orders={orders}
           loading={loading}
-          error={error}
-          onView={onSelectOrder}
-         onEdit={onEditOrder} 
+          error={toast.open ? toast.message : null}
+          onView={handleViewOrder}
+          onEdit={handleEditOrder}
           onDelete={handleDelete}
           getStatusStyle={getStatusStyle}
         />

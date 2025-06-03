@@ -1,51 +1,53 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import OrderList from "../../pages/Commande/OrderList";
 import OrderForm from "../../pages/Commande/OrderForm";
 import OrderDetails from "../../pages/Commande/OrderDetails";
 import ModifyOrderForm from "../../pages/Commande/modifyOrder";
 
 export default function OrdersPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [view, setView] = useState("list"); // 'list', 'create', 'edit', 'details'
   const [selectedOrderId, setSelectedOrderId] = useState(null);
 
+  // Gérer la navigation basée sur l'URL
+  useEffect(() => {
+    const path = location.pathname;
+    if (path === "/orders") {
+      setView("list");
+      setSelectedOrderId(null);
+    } else if (path === "/create-commande") {
+      setView("create");
+      setSelectedOrderId(null);
+    } else if (path.startsWith("/modify-order/")) {
+      const id = path.split("/").pop();
+      setView("edit");
+      setSelectedOrderId(id);
+    } else if (path.startsWith("/order-details/")) {
+      const id = path.split("/").pop();
+      setView("details");
+      setSelectedOrderId(id);
+    }
+  }, [location]);
+
   // Affiche les détails d'une commande
   const handleViewOrder = (id) => {
-    setSelectedOrderId(id);
-    setView("details");
+    navigate(`/order-details/${id}`);
   };
 
   // Lance la création d'une nouvelle commande
   const handleCreateNew = () => {
-    setSelectedOrderId(null);
-    setView("create");
+    navigate("/create-commande");
   };
 
   // Lance l'édition d'une commande
   const handleEditOrder = (id) => {
-    setSelectedOrderId(id);
-    setView("edit");
-  };
-
-  // Annule et revient à la liste
-  const handleCancel = () => {
-    setSelectedOrderId(null);
-    setView("list");
-  };
-
-  // Revenir à la liste depuis la page détails
-  const handleBackFromDetails = () => {
-    setSelectedOrderId(null);
-    setView("list");
-  };
-
-  // Après sauvegarde, revenir à la liste
-  const handleSave = () => {
-    setSelectedOrderId(null);
-    setView("list");
+    navigate(`/modify-order/${id}`);
   };
 
   return (
-  <div className="min-h-screen flex justify-center items-start py-3 bg-gray-50">
+    <div className="min-h-screen flex justify-center items-start py-3 bg-gray-50">
       <main className="w-full">
         {view === "list" && (
           <OrderList
@@ -55,20 +57,14 @@ export default function OrdersPage() {
           />
         )}
 
-        {view === "create" && (
-          <OrderForm onCancel={handleCancel} onSave={handleSave} />
-        )}
+        {view === "create" && <OrderForm />}
 
         {view === "edit" && selectedOrderId && (
-          <ModifyOrderForm
-            orderId={selectedOrderId}
-            onCancel={handleCancel}
-            onSave={handleSave}
-          />
+          <ModifyOrderForm orderId={selectedOrderId} />
         )}
 
         {view === "details" && selectedOrderId && (
-          <OrderDetails orderId={selectedOrderId} onBack={handleBackFromDetails} />
+          <OrderDetails />
         )}
       </main>
     </div>

@@ -28,12 +28,11 @@ const GenererGroupesPage2New = () => {
 
   // Debug: log state received from navigation
   // console.log('Received state from navigation:', location.state);
-
   useEffect(() => {
-    if (!generatedGroupes.length) {
+    if (!generatedGroupes?.length) {
       navigate('/affectation/modules');
     }
-  }, [generatedGroupes, navigate]);
+  }, []);
 
   const [filieres, setFilieres] = useState([]);
   const [modules, setModules] = useState([]);
@@ -98,15 +97,21 @@ const GenererGroupesPage2New = () => {
     const nbTD = groupesEns.filter((g) => g.groupe.startsWith('Groupe-TD')).length;
     const nbTP = groupesEns.filter((g) => g.groupe.startsWith('Groupe-TP')).length;
     const nbSortie = groupesEns.filter((g) => g.groupe.startsWith('Groupe-Sortie')).length;
-    const nbHeuresCM = Number(module.heuresCM || 0);
+    
+    // Vérifier si l'enseignant est le coordinateur
+    const isCoordinateur = enseignantNom === (enseignants.find((e) => String(e.id) === String(selectedCoordinateur))?.nom || '');
+    
+    // Les heures CM sont à 0 si l'enseignant n'est pas coordinateur
+    const nbHeuresCM = isCoordinateur ? Number(module.heuresCours || 0) : 0;
     const nbHeuresTD = Number(module.heuresTD || 0);
     const nbHeuresTP = Number(module.heuresTP || 0);
-    const nbHeuresSortie = Number(module.nbrHeurSortie || 0);
-    const nbHeuresCours = Number(module.heuresCours || 0);
+    const nbHeuresSortie = Number(module.NbrheurSortie || 0);
+    
     let total = nbTD * nbHeuresTD + nbTP * nbHeuresTP + nbSortie * nbHeuresSortie;
-    if (enseignantNom === (enseignants.find((e) => String(e.id) === String(selectedCoordinateur))?.nom || '')) {
-      total += nbHeuresCours;
+    if (isCoordinateur) {
+      total += nbHeuresCM;
     }
+    
     return {
       total: total + 'h',
       cm: nbHeuresCM + 'h',
@@ -171,15 +176,20 @@ const GenererGroupesPage2New = () => {
         if (!enseignant) {
           return null;
         }
-        const nbTD = data.groupes.filter((g) => g.startsWith('GrTD')).length;
-        const nbTP = data.groupes.filter((g) => g.startsWith('GrTP')).length;
-        const nbSortie = data.groupes.filter((g) => g.startsWith('Gr-Sortie')).length;
-        const heuresCM = Number(module.heuresCM || 0);
+        const nbTD = data.groupes.filter((g) => g.startsWith('Groupe-TD')).length;
+        const nbTP = data.groupes.filter((g) => g.startsWith('Groupe-TP')).length;
+        const nbSortie = data.groupes.filter((g) => g.startsWith('Groupe-Sortie')).length;
+        
+        // Vérifier si l'enseignant est le coordinateur
+        const isCoordinateur = data.enseignantId === data.coordinateurId;
+        
+        // Les heures CM sont à 0 si l'enseignant n'est pas coordinateur
+        const heuresCM = isCoordinateur ? Number(module.heuresCours || 0) : 0;
         const heuresTD = Number(module.heuresTD || 0) * nbTD;
         const heuresTP = Number(module.heuresTP || 0) * nbTP;
-        const heuresSortie = Number(module.nbrHeurSortie || 0) * nbSortie;
-        const heuresCours = data.coordinateurId === data.enseignantId ? Number(module.heuresCours || 0) : 0;
-        const totalHeures = heuresCM + heuresTD + heuresTP + heuresSortie + heuresCours;
+        const heuresSortie = Number(module.NbrheurSortie || 0) * nbSortie;
+        const totalHeures = heuresCM + heuresTD + heuresTP + heuresSortie;
+
         const payload = {
           enseignantId: Number(enseignant.id),
           coordinateurId: coordinateur ? Number(coordinateur.id) : null,
@@ -376,9 +386,9 @@ const GenererGroupesPage2New = () => {
                               {data.groupes.map((groupe, idx) => (
                                 <span
                                   key={idx}
-                                  className={`px-2 py-1 rounded text-xs font-medium ${groupe.startsWith('GrTD')
+                                  className={`px-2 py-1 rounded text-xs font-medium ${groupe.startsWith('Groupe-TD')
                                       ? 'bg-green-100 text-green-800'
-                                      : groupe.startsWith('GrTP')
+                                      : groupe.startsWith('Groupe-TP')
                                         ? 'bg-blue-100 text-blue-800'
                                         : 'bg-orange-100 text-orange-800'
                                     }`}

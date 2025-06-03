@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import Header from "../../../layouts/Header";
-import Sidebar from "../../../layouts/Sidebar";
 import { getModuleById } from "../../../services/moduleService";
+import { FaEdit, FaArrowLeft } from "react-icons/fa";
+
+import Toast from '../../../components/Toast';
+import PopupMessage from '../../../components/PopupMessage';
 
 const ViewModule = () => {
   const { id } = useParams();
@@ -10,6 +12,8 @@ const ViewModule = () => {
   const [module, setModule] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
+  const [popup, setPopup] = useState({ open: false, type: 'success', message: '' });
 
   useEffect(() => {
     const fetchModule = async () => {
@@ -18,6 +22,7 @@ const ViewModule = () => {
         setModule(data);
       } catch (err) {
         setError(err.message);
+        setToast({ open: true, type: 'error', message: 'Erreur lors du chargement du module' });
       } finally {
         setLoading(false);
       }
@@ -31,7 +36,22 @@ const ViewModule = () => {
 
   return (
     <div className="min-h-screen flex">
-
+  
+        {toast.open && (
+          <Toast
+            type={toast.type}
+            message={toast.message}
+            onClose={() => setToast({ ...toast, open: false })}
+          />
+        )}
+        {popup.open && (
+          <PopupMessage
+            type={popup.type}
+            message={popup.message}
+            onClose={() => setPopup({ ...popup, open: false })}
+            onOk={() => setPopup({ ...popup, open: false })}
+          />
+        )}
         <div className="flex-1 p-10">
           <div className="max-w-4xl mx-auto">
             <div className="flex justify-between items-center mb-6">
@@ -90,7 +110,7 @@ const ViewModule = () => {
           </div>
         </div>
       </div>
-
+ 
   );
 };
 
