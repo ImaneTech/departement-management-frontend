@@ -43,16 +43,17 @@ const ImportModules = () => {
           const worksheet = workbook.Sheets[workbook.SheetNames[0]];
           const jsonData = XLSX.utils.sheet_to_json(worksheet);
 
-          const formattedData = jsonData.map((row) => ({
-            intitule: row.nom || "",
-            semestre: row.semestre || "",
-            heuresTotales: parseInt(row.volumeHoraire) || 0,
-            heuresCours: parseInt(row.coefficient) || 0,
-            heuresTD: parseInt(row.heuresTD) || 0,
-            heuresTP: parseInt(row.heuresTP) || 0,
-            avecSortie: row.avecSortie === 'true',
-            Nbr_heur_SORTIE: parseInt(row.Nbr_heur_SORTIE) || 0
-          }));
+const formattedData = jsonData.map((row) => ({
+  intitule: row.intitule|| "", 
+  semestre: row.semestre || "",
+  heuresTotales: parseInt(row.NbrHeuresTotal) || 0,
+  heuresCours: parseInt(row.NbrHeuresCours) || 0,
+  heuresTD: parseInt(row.NbrHeuresTD) || 0,
+  heuresTP: parseInt(row.NbrHeuresTP) || 0,
+  avecSortie: row.avecSortie === 'true' || row.avecSortie === true,
+  nbrHeurSortie: parseInt(row.NbrHeuresSortie) || 0,
+}));
+
 
           const response = await fetch(`http://localhost:8080/api/modules/import`, {
             method: 'POST',
@@ -87,13 +88,15 @@ const ImportModules = () => {
   const downloadTemplate = () => {
     const template = [
       {
-        nom: "Exemple de module",
-        code: "MOD001",
-        description: "Description du module",
-        filiere: "Nom de la filière",
+        intitule: "Exemple de module",
         semestre: "1",
-        coefficient: "2",
-        volumeHoraire: "30"
+        NbrHeuresTotal:"60",
+        NbrHeuresCours:"20",
+        NbrHeuresTD:"20",
+        NbrHeuresTP:"20",
+        avecSortie:true,
+        NbrHeuresSortie:"20"
+      
       }
     ];
 

@@ -90,10 +90,11 @@ const ViewModule = () => {
                   <dt className="text-sm font-medium text-gray-500">Heures TP</dt>
                   <dd className="mt-1 text-lg text-gray-900">{module.heuresTP}</dd>
                 </div>
+          
                 {module.avecSortie && (
                   <div>
                     <dt className="text-sm font-medium text-gray-500">Heures Sortie</dt>
-                    <dd className="mt-1 text-lg text-gray-900">{module.Nbr_heur_SORTIE}</dd>
+                    <dd className="mt-1 text-lg text-gray-900">{module.NbrheurSortie}</dd>
                   </div>
                 )}
               </dl>

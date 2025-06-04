@@ -49,7 +49,7 @@ const RapportsPage = () => {
       description:
         "Exportez un rapport global détaillé des charges horaires par enseignant.",
       handler: handleExportBilan,
-      annee: "2023-2024",
+      annee: "2024-2025",
     },
     {
       id: "bilanAdmin",
@@ -57,7 +57,7 @@ const RapportsPage = () => {
       description:
         "Rapport destiné à l'administration incluant les totaux par filière et cycle.",
       handler: handleExportAdmin,
-      annee: "2022-2023",
+      annee: "2024-2025",
     },
   ];
 

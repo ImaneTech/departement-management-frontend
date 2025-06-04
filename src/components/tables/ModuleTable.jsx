@@ -17,6 +17,7 @@ export default function ModuleTable({
           <th className="px-6 py-4 whitespace-nowrap">Heures Cours</th>
           <th className="px-6 py-4 whitespace-nowrap">Heures TD</th>
           <th className="px-6 py-4 whitespace-nowrap">Heures TP</th>
+           <th className="px-6 py-4 whitespace-nowrap">Heures Sortie</th>
           <th className="px-6 py-4 whitespace-nowrap">Actions</th>
         </tr>
       </thead>
@@ -50,6 +51,9 @@ export default function ModuleTable({
               </td>
               <td className="px-6 py-4 ">
                 {module.heuresTP}
+              </td>
+                  <td className="px-6 py-4 ">
+                {module.NbrheurSortie}
               </td>
               <td className="px-6 py-4">
                 <div className="flex justify-center items-center gap-4">

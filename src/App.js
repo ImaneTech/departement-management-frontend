@@ -51,16 +51,20 @@ import ModifyOrderForm from './pages/Commande/modifyOrder';
 import OrderDetails from './pages/Commande/OrderDetails';
 
 // Réunion
-import ReunionAcceuil from './pages/Reunion/ReunionAccueil';
+import MesReunions from './pages/Reunion/ReunionAccueil';
 import CreeReunion from './pages/Reunion/CreeReunion';
 import ListeReunions from './pages/Reunion/listeDetailReunion';
 import CreePV from './pages/Reunion/CreePV';
 import ReunionADD from './pages/Reunion/ReunionADD';
 import ListePVPage from './pages/Reunion/ListePVPage';
 
+import ReunionsExternes from './pages/Reunion/ReunionExterne';
+
 // Settings
 import ProfilePage from './pages/settings/Profile';
 import EditProfile from './pages/settings/EditProfile';
+import Parametre from './pages/settings/Parametre';
+import Logout from './pages/settings/Logout';
 
 const AuthLayout = ({ children }) => {
   return <div className="auth-layout">{children}</div>;
@@ -139,7 +143,7 @@ function App() {
           <Route path="/order-details/:id" element={<OrderDetails />} />
 
           {/* Réunions */}
-          <Route path="/reunions" element={<ReunionAcceuil />} />
+          <Route path="/reunions/mes-reunions" element={<MesReunions />} />
           <Route path="/Reunion" element={<CreeReunion />} />
           <Route path="/DetailReunion/:id" element={<ListeReunions />} />
           <Route path="/PV/:id" element={<CreePV />} />
@@ -149,16 +153,27 @@ function App() {
               <Route path="/AddReunion" element={<ReunionADD />} />
           <Route path="/ListePV" element={<ListePVPage />} />
 
-       {/* Settings */}
+
+         <Route path="/reunions/externes" element={<ReunionsExternes />} />
+        
+       
+     
+
+          {/* Settings */}
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/edit-profile" element={<EditProfile />} />
-        </Route>
+          <Route path="/parametre" element={<Parametre />} />
+          <Route path="/logout" element={<Logout />} />
+
 
         {/* Catch-all route */}
         <Route path="*" element={<Navigate to="/login" replace />} />
-      </Routes>
 
-    </Router>
+        </Route>
+      </Routes>
+      </Router>
+
+
   );
 }
 

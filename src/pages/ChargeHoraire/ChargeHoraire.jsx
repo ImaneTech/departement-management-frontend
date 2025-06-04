@@ -4,6 +4,8 @@ import { ChevronLeft, ChevronRight, PlusCircle, FileDown, Filter } from "lucide-
 import AffectationTable from "../../components/tables/affectationTable";
 import { chargeService } from "../../services/chargeService";
 import { getAllEnseignants } from "../../services/enseignantService";
+import Toast from "../../components/Toast";
+import PopupMessage from "../../components/PopupMessage";
 
 export default function ChargeHoraireAccueil() {
   const [search, setSearch] = useState("");
@@ -18,6 +20,13 @@ export default function ChargeHoraireAccueil() {
   const [filieres, setFilieres] = useState([]);
   const [enseignants, setEnseignants] = useState([]);
   const navigate = useNavigate();
+  const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
+  const [toastType, setToastType] = useState("success");
+  const [showPopup, setShowPopup] = useState(false);
+  const [popupMessage, setPopupMessage] = useState("");
+  const [popupType, setPopupType] = useState("warning");
+  const [chargeToDelete, setChargeToDelete] = useState(null);
 
   useEffect(() => {
     fetchData();
@@ -75,17 +84,42 @@ export default function ChargeHoraireAccueil() {
     navigate(`/affectation/edit/${id}`);
   };
 
-  const handleDelete = async (id) => {
-    if (window.confirm("Êtes-vous sûr de vouloir supprimer cette charge horaire ?")) {
+  const handleDelete = (id) => {
+    setChargeToDelete(id);
+    setPopupMessage("Êtes-vous sûr de vouloir supprimer cette charge horaire ?");
+    setPopupType("warning");
+    setShowPopup(true);
+  };
+
+  const handlePopupConfirm = async () => {
+    if (chargeToDelete) {
       try {
-        await chargeService.deleteCharge(id);
-        // Rafraîchir la liste après la suppression
-        fetchData();
+        const token = localStorage.getItem("access_token");
+        const response = await fetch(`http://localhost:8080/api/charges-horaires/${chargeToDelete}`, {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (response.ok) {
+          setCharges(charges.filter(charge => charge.id !== chargeToDelete));
+          setToastMessage("Charge horaire supprimée avec succès");
+          setToastType("success");
+          setShowToast(true);
+        } else {
+          setToastMessage("Erreur lors de la suppression de la charge horaire");
+          setToastType("error");
+          setShowToast(true);
+        }
       } catch (error) {
-        console.error("Erreur lors de la suppression:", error);
-        setError("Erreur lors de la suppression de la charge horaire");
+        setToastMessage("Erreur de connexion au serveur");
+        setToastType("error");
+        setShowToast(true);
       }
     }
+    setShowPopup(false);
+    setChargeToDelete(null);
   };
 
   // Filtrer les charges en fonction de la recherche
@@ -186,7 +220,24 @@ export default function ChargeHoraireAccueil() {
         onDelete={handleDelete}
       />
 
-   
+      {showToast && (
+        <Toast
+          type={toastType}
+          message={toastMessage}
+          onClose={() => setShowToast(false)}
+        />
+      )}
+      {showPopup && (
+        <PopupMessage
+          type={popupType}
+          message={popupMessage}
+          onClose={() => {
+            setShowPopup(false);
+            setChargeToDelete(null);
+          }}
+          onOk={handlePopupConfirm}
+        />
+      )}
     </div>
   );
 }

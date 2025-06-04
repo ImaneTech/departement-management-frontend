@@ -61,7 +61,11 @@ export default function OrderForm() {
           quantity: Number(quantity),
           description,
         })),
-        comments: orderData.comment ? [{ text: orderData.comment, createdAt: new Date().toISOString() }] : [],
+        commentaires: orderData.comment ? [{
+          contenu: orderData.comment,
+          date: new Date().toISOString(),
+          auteur: localStorage.getItem('userName') || 'Utilisateur'
+        }] : []
       };
 
       await createOrder(payload);

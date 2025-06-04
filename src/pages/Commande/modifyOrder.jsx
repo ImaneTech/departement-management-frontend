@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { createOrder, fetchOrderById, updateOrder } from "../../services/Orderservice";
 import { PlusCircle, Trash2, ArrowLeft } from "lucide-react";
+import Toast from "../../components/Toast";
 
-export default function OrderForm({ orderId, onCancel, onSave }) {
+export default function OrderForm() {
+  const navigate = useNavigate();
+  const { id } = useParams();
   const [orderData, setOrderData] = useState({
-    date: orderId ? "" : new Date().toISOString().split("T")[0],
+    date: "",
     status: "En cours",
     materials: [{ name: "", quantity: "", description: "" }],
     comment: "",
@@ -12,29 +16,43 @@ export default function OrderForm({ orderId, onCancel, onSave }) {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
 
   useEffect(() => {
-    if (orderId) {
-      setLoading(true);
-      fetchOrderById(orderId)
-        .then((data) => {
-          setOrderData({
-            date: data.date ? data.date.split("T")[0] : "",
-            status: data.status || "En cours",
-            materials: data.items?.length
-              ? data.items.map((item) => ({
-                  name: item.name || "",
-                  quantity: item.quantity?.toString() || "",
-                  description: item.description || "",
-                }))
-              : [{ name: "", quantity: "", description: "" }],
-            comment: data.comments?.[0]?.text || "",
-          });
-        })
-        .catch(() => setError("Erreur de chargement"))
-        .finally(() => setLoading(false));
+    if (id) {
+      loadOrder();
     }
-  }, [orderId]);
+  }, [id]);
+
+  const loadOrder = async () => {
+    setLoading(true);
+    try {
+      const data = await fetchOrderById(id);
+      console.log("Données reçues:", data);
+      
+      setOrderData({
+        date: data.date ? data.date.split("T")[0] : "",
+        status: data.status || "En cours",
+        materials: data.items?.length
+          ? data.items.map((item) => ({
+              name: item.name || "",
+              quantity: item.quantity?.toString() || "",
+              description: item.description || "",
+            }))
+          : [{ name: "", quantity: "", description: "" }],
+        comment: data.commentaires?.[0]?.contenu || "",
+      });
+    } catch (error) {
+      console.error("Erreur de chargement:", error);
+      setToast({
+        open: true,
+        type: 'error',
+        message: "Erreur lors du chargement de la commande"
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleMaterialChange = (index, e) => {
     const { name, value } = e.target;
@@ -68,6 +86,7 @@ export default function OrderForm({ orderId, onCancel, onSave }) {
     e.preventDefault();
     setLoading(true);
     setError(null);
+
     try {
       const payload = {
         date: orderData.date,
@@ -77,13 +96,42 @@ export default function OrderForm({ orderId, onCancel, onSave }) {
           quantity: Number(quantity),
           description,
         })),
-        comments: orderData.comment ? [{ text: orderData.comment }] : [],
+        commentaires: orderData.comment ? [{
+          contenu: orderData.comment,
+          date: new Date().toISOString(),
+          auteur: localStorage.getItem('userName') || 'Utilisateur'
+        }] : []
       };
 
-      orderId ? await updateOrder(orderId, payload) : await createOrder(payload);
-      onSave();
+      console.log("Payload envoyé:", payload);
+
+      if (id) {
+        const response = await updateOrder(id, payload);
+        console.log("Réponse de mise à jour:", response);
+        setToast({
+          open: true,
+          type: 'success',
+          message: 'Commande modifiée avec succès'
+        });
+      } else {
+        await createOrder(payload);
+        setToast({
+          open: true,
+          type: 'success',
+          message: 'Commande créée avec succès'
+        });
+      }
+
+      setTimeout(() => {
+        navigate("/orders");
+      }, 1500);
     } catch (err) {
-      setError(err.message || "Une erreur est survenue");
+      console.error("Erreur lors de la soumission:", err);
+      setToast({
+        open: true,
+        type: 'error',
+        message: err.message || "Une erreur est survenue"
+      });
     } finally {
       setLoading(false);
     }
@@ -91,25 +139,33 @@ export default function OrderForm({ orderId, onCancel, onSave }) {
 
   return (
     <div className="min-h-screen flex items-start justify-center bg-gray-50 px-4 pt-4 pb-8">
+      {toast.open && (
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast({ ...toast, open: false })}
+        />
+      )}
       <div className="w-full max-w-4xl bg-white rounded-lg shadow-md p-6">
-        {/* Back Arrow */}
-        <button
-          onClick={onCancel}
-          title="Retour"
-          className="text-gray-600 hover:text-gray-800 transition mb-4"
-        >
-          <ArrowLeft size={24} />
-        </button>
-{/* 
-        <h2 className="text-2xl font-semibold mb-6 text-gray-800 text-center">
-          {orderId ? "Modifier la commande" : "Nouvelle commande"}
-        </h2>
+        <div className="flex items-center gap-4 mb-6">
+          <button
+            onClick={() => navigate("/orders")}
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300"
+          >
+            <ArrowLeft className="w-5 h-5 text-gray-600" />
+          </button>
+          <h1 className="text-2xl font-bold">
+            {id ? "Modifier la commande" : "Nouvelle commande"}
+          </h1>
+        </div>
 
-        {loading && <p className="text-gray-500 text-center">Chargement...</p>}
-        {error && <p className="text-red-600 text-center mb-4">{error}</p>} */}
+        {loading && (
+          <div className="flex justify-center items-center py-4">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Date and Status */}
           <div className="flex flex-col md:flex-row md:space-x-6">
             <div className="flex-1">
               <label htmlFor="date" className="block text-gray-700 font-medium mb-1">
@@ -144,7 +200,6 @@ export default function OrderForm({ orderId, onCancel, onSave }) {
             </div>
           </div>
 
-          {/* Materials Section */}
           <div>
             <label className="block text-gray-700 font-medium mb-3">Articles</label>
             {orderData.materials.map((material, idx) => (
@@ -197,7 +252,6 @@ export default function OrderForm({ orderId, onCancel, onSave }) {
             </button>
           </div>
 
-          {/* Comment Section */}
           <div>
             <label htmlFor="comment" className="block text-gray-700 font-medium mb-1">
               Commentaire de la commande
@@ -213,11 +267,10 @@ export default function OrderForm({ orderId, onCancel, onSave }) {
             />
           </div>
 
-          {/* Submit & Cancel Buttons */}
           <div className="flex justify-end space-x-4">
             <button
               type="button"
-              onClick={onCancel}
+              onClick={() => navigate("/orders")}
               className="px-6 py-2 rounded-md bg-gray-300 text-gray-700 hover:bg-gray-400 transition"
             >
               Annuler
@@ -227,7 +280,7 @@ export default function OrderForm({ orderId, onCancel, onSave }) {
               disabled={loading}
               className="px-6 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 transition disabled:opacity-50"
             >
-              {orderId ? "Mettre à jour" : "Créer"}
+              {loading ? "Enregistrement..." : id ? "Mettre à jour" : "Créer"}
             </button>
           </div>
         </form>

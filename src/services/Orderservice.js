@@ -1,7 +1,7 @@
 const API_BASE = "http://localhost:8080/api/orders";
 
 const getAuthHeaders = () => {
-  const token = localStorage.getItem('access_token');
+  const token = localStorage.getItem("access_token");
   if (!token) {
     console.error("🔐 No token found in localStorage!");
     throw new Error("Session expirée. Veuillez vous reconnecter.");
@@ -51,7 +51,7 @@ export async function fetchOrderById(id) {
     });
 
     if (res.status === 401) {
-      localStorage.removeItem('access_token');
+      localStorage.removeItem("access_token");
       throw new Error("Session expirée. Veuillez vous reconnecter.");
     }
 
@@ -83,7 +83,7 @@ export async function createOrder(orderDTO) {
     });
 
     if (res.status === 401) {
-      localStorage.removeItem('access_token');
+      localStorage.removeItem("access_token");
       throw new Error("Session expirée. Veuillez vous reconnecter.");
     }
 
@@ -117,7 +117,7 @@ export async function updateOrder(id, orderDTO) {
     });
 
     if (res.status === 401) {
-      localStorage.removeItem('access_token');
+      localStorage.removeItem("access_token");
       throw new Error("Session expirée. Veuillez vous reconnecter.");
     }
 
@@ -148,7 +148,7 @@ export async function deleteOrder(id) {
     });
 
     if (res.status === 401) {
-      localStorage.removeItem('access_token');
+      localStorage.removeItem("access_token");
       throw new Error("Session expirée. Veuillez vous reconnecter.");
     }
 

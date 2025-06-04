@@ -1,19 +1,25 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { PlusCircle} from "lucide-react";
-
-
+import { PlusCircle, Search, Calendar, Filter, ArrowLeft } from "lucide-react";
+import Toast from "../../components/Toast";
+import PopupMessage from "../../components/PopupMessage";
+import DetailReunion from "./listeDetailReunion";
 
 const ReunionsPage = () => {
   const [activeTab, setActiveTab] = useState(() => localStorage.getItem("activeTab") || "avenir");
   const [meetings, setMeetings] = useState([]);
   const [searchDate, setSearchDate] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
   const [uploadingId, setUploadingId] = useState(null);
   const [selectedFiles, setSelectedFiles] = useState({});
   const navigate = useNavigate();
+  const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
+  const [toastType, setToastType] = useState("success");
+  const [selectedReunionId, setSelectedReunionId] = useState(null);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
 
-  // Get token from localStorage (or other source)
-  const token = localStorage.getItem("token");
+  const token = localStorage.getItem("access_token");
 
   useEffect(() => {
     localStorage.setItem("activeTab", activeTab);
@@ -21,7 +27,7 @@ const ReunionsPage = () => {
 
   const fetchMeetings = useCallback(async () => {
     try {
-      const response = await fetch("http://localhost:8080/api/reunions", {
+      const response = await fetch(`http://localhost:8080/api/reunions`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -31,7 +37,9 @@ const ReunionsPage = () => {
       if (!response.ok) throw new Error("Erreur lors du chargement des réunions");
       const data = await response.json();
 
-      const sorted = data.sort((a, b) => {
+      const internalMeetings = data.filter(meeting => meeting.categorie === "INTERNE");
+
+      const sorted = internalMeetings.sort((a, b) => {
         const dateTimeA = new Date(`${a.date}T${a.heure}`);
         const dateTimeB = new Date(`${b.date}T${b.heure}`);
         return dateTimeB - dateTimeA;
@@ -39,7 +47,8 @@ const ReunionsPage = () => {
 
       const enhanced = sorted.map((m) => ({
         ...m,
-        pvAvailable: !!m.pvFileName, // ou m.pvFileData si champ utilisé
+        pvAvailable: !!m.pvFileName,
+        etat: m.etat || "avenir"
       }));
 
       setMeetings(enhanced);
@@ -55,224 +64,244 @@ const ReunionsPage = () => {
   const handleStatusChange = async (id, newStatus) => {
     try {
       const response = await fetch(`http://localhost:8080/api/reunions/${id}`, {
-        method: "PUT",
+        method: 'PUT',
         headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
         },
-body: JSON.stringify({ etat: newStatus })      });
-
-      if (!response.ok) throw new Error("Erreur lors de la mise à jour du statut");
-      fetchMeetings();
-    } catch (error) {
-      console.error(error.message);
-      alert("Erreur lors de la mise à jour du statut de la réunion.");
-    }
-  };
-
-  const handleViewDetail = (id) => navigate(`/DetailReunion/${id}`);
-  const handleCreateMeeting = () => navigate("/Reunion");
-  const handleAddMeeting = () => navigate("/AddReunion");
-  const handleGeneratePV = (id) => navigate(`/PV/${id}`);
-
-  const handleFileChange = (e, meetingId) => {
-    setSelectedFiles((prev) => ({ ...prev, [meetingId]: e.target.files[0] }));
-    setUploadingId(meetingId);
-  };
-
-  const handleUploadPV = async (meetingId) => {
-    const file = selectedFiles[meetingId];
-    if (!file) {
-      alert("Veuillez sélectionner un fichier.");
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append("file", file);
-
-    try {
-      const response = await fetch(`http://localhost:8080/api/reunions/${meetingId}/upload-pv`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        body: formData,
+        body: JSON.stringify({ etat: newStatus })
       });
 
-      if (!response.ok) throw new Error("Échec de l’upload du PV.");
-      alert("PV téléchargé avec succès !");
-      await fetchMeetings(); // Recharge les données
-      setSelectedFiles((prev) => ({ ...prev, [meetingId]: null }));
-      setUploadingId(null);
+      if (response.ok) {
+        setMeetings(meetings.map(meeting => 
+          meeting.id === id ? { ...meeting, etat: newStatus } : meeting
+        ));
+        setToastMessage("Statut mis à jour avec succès");
+        setToastType("success");
+        setShowToast(true);
+      } else {
+        setToastMessage("Erreur lors de la mise à jour du statut de la réunion.");
+        setToastType("error");
+        setShowToast(true);
+      }
     } catch (error) {
-      console.error(error.message);
-      alert("Erreur lors de l’upload du PV.");
+      setToastMessage("Erreur lors de la mise à jour du statut de la réunion.");
+      setToastType("error");
+      setShowToast(true);
     }
   };
+
+  const handleViewDetail = (id) => {
+    setSelectedReunionId(id);
+    setIsDetailOpen(true);
+  };
+  const handleCreateMeeting = () => navigate("/Reunion");
+  const handleGeneratePV = (id) => navigate(`/PV/${id}`);
 
   const filteredMeetings = meetings
     .filter((m) => (activeTab === "toutes" ? true : (m.etat ?? "").toLowerCase() === activeTab))
-    .filter((m) => (searchDate ? m.date === searchDate : true));
+    .filter((m) => (searchDate ? m.date === searchDate : true))
+    .filter((m) => 
+      searchQuery ? 
+        m.sujet.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        m.lieu.toLowerCase().includes(searchQuery.toLowerCase())
+      : true
+    );
 
-    
   return (
-    <div className="min-h-screen flex bg-gray-50">
-    
+    <div className="min-h-screen bg-gray-50 p-4">
+      {showToast && (
+        <Toast
+          type={toastType}
+          message={toastMessage}
+          onClose={() => setShowToast(false)}
+        />
+      )}
+      {isDetailOpen && (
+        <DetailReunion
+          id={selectedReunionId}
+          isOpen={isDetailOpen}
+          onClose={() => setIsDetailOpen(false)}
+        />
+      )}
+      <div className="max-w-7xl mx-auto">
+        {/* Header avec titre et bouton retour */}
+        <div className="flex items-center gap-4 mb-6">
+          <button
+            onClick={() => navigate(-1)}
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-white hover:bg-gray-100 shadow-md transition-all duration-200 hover:shadow-lg border border-gray-200"
+            title="Retour"
+          >
+            <ArrowLeft className="w-5 h-5 text-gray-600" />
+          </button>
+          <h1 className="text-2xl font-bold text-gray-800">Mes Réunions</h1>
+        </div>
 
-        <div className="bg-gray-100 shadow">
-          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:justify-between sm:items-center p-4 space-y-2 sm:space-y-0 sm:space-x-4">
-            <div className="flex space-x-2">
-              {["toutes", "terminee", "avenir"].map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`px-4 py-2 rounded font-medium transition ${
-                    activeTab === tab
-                      ? tab === "terminee"
-                        ? "bg-green-500 text-white"
-                        : tab === "avenir"
-                        ? "bg-red-500 text-white"
-                        : "bg-blue-500 text-white"
-                      : "bg-gray-200 text-gray-700"
-                  }`}
-                >
-                  {tab === "toutes" ? "Toutes" : tab === "terminee" ? "Terminées" : "À venir"}
-                </button>
-              ))}
+        {/* Barre de filtres et actions */}
+        <div className="bg-white rounded-lg shadow-md p-4 mb-6">
+          <div className="flex flex-col space-y-4">
+            {/* Première ligne : Filtres de statut et bouton de création */}
+            <div className="flex justify-between items-center">
+              <div className="inline-flex rounded-lg shadow-sm bg-gray-50 p-1">
+                {["toutes", "terminee", "avenir"].map((tab) => (
+                  <button
+                    key={tab}
+                    onClick={() => setActiveTab(tab)}
+                    className={`px-6 py-2 rounded-md font-medium transition-all duration-200 ${
+                      activeTab === tab
+                        ? tab === "terminee"
+                          ? "bg-green-500 text-white shadow-md"
+                          : tab === "avenir"
+                          ? "bg-red-500 text-white shadow-md"
+                          : "bg-blue-500 text-white shadow-md"
+                        : "text-gray-600 hover:bg-gray-100"
+                    }`}
+                  >
+                    {tab === "toutes" ? "Toutes" : tab === "terminee" ? "Terminées" : "À venir"}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                onClick={handleCreateMeeting}
+                className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg flex items-center gap-2 shadow-md transition-all duration-200 hover:shadow-lg"
+              >
+                <PlusCircle size={20} />
+                Nouvelle Réunion 
+              </button>
             </div>
 
-            <div className="flex flex-wrap gap-2 items-center">
-              <input
-                type="date"
-                value={searchDate}
-                onChange={(e) => setSearchDate(e.target.value)}
-                className="border rounded px-3 py-2 text-sm"
-              />
-              <button
+            {/* Deuxième ligne : Barre de recherche et filtre par date */}
+            <div className="flex gap-4">
+              <div className="flex-1">
+                <div className="relative">
+                  <input
+                    type="text"
+                    placeholder="Rechercher par sujet ou lieu..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  />
+                  <Search className="absolute left-3 top-2.5 text-gray-400 w-5 h-5" />
+                </div>
+              </div>
 
-  onClick={handleCreateMeeting}
-  className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded flex items-center gap-2"
->
-  <PlusCircle size={18} />
-  Nouvelle Réunion
-</button>
-
-              <button
-                onClick={handleAddMeeting}
-                className="bg-blue-800 text-white px-4 py-2 rounded"
-
-              >
-                <span className="mr-1">+</span> Ajouter une réunion
-              </button>
-
-              <button onClick={handleAddMeeting} className="bg-blue-800 text-white px-4 py-2 rounded">
-                Add
-              </button> 
+              <div className="w-64">
+                <div className="relative">
+                  <input
+                    type="date"
+                    value={searchDate}
+                    onChange={(e) => setSearchDate(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  />
+                  <Calendar className="absolute left-3 top-2.5 text-gray-400 w-5 h-5" />
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        <main className="p-4 max-w-6xl mx-auto w-full">
+        {/* Liste des réunions */}
+        <div className="space-y-4">
           {filteredMeetings.length === 0 ? (
-            <p className="text-center text-gray-500">Aucune réunion trouvée.</p>
+            <div className="text-center py-12 bg-white rounded-lg shadow-md">
+              <p className="text-gray-500 text-lg">Aucune réunion interne trouvée.</p>
+            </div>
           ) : (
-            filteredMeetings.map((meeting) => (
-              <div
-                key={meeting.id}
-                className={`bg-white p-4 rounded shadow mb-4 border-2 ${
-                  meeting.etat === "terminee"
-                    ? "border-green-500"
-                    : meeting.etat === "avenir"
-                    ? "border-red-500"
-                    : "border-gray-300"
-                }`}
-              >
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h3 className="text-lg font-bold text-gray-800">{meeting.sujet}</h3>
-                    <p className="text-gray-600">{meeting.date} à {meeting.heure}</p>
-                    <p className="text-gray-600">{meeting.lieu}</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {filteredMeetings.map((meeting) => (
+                <div
+                  key={meeting.id}
+                  className={`bg-white rounded-lg shadow-md transition-all duration-200 hover:shadow-lg ${
+                    meeting.etat === "terminee"
+                      ? "border-l-4 border-green-500 bg-green-50"
+                      : meeting.etat === "avenir"
+                      ? "border-l-4 border-red-500 bg-red-50"
+                      : "border-l-4 border-blue-500 bg-blue-50"
+                  }`}
+                >
+                  <div className="p-6">
+                    <div className="flex justify-between items-start">
+                      <div className="space-y-2">
+                        <h3 className={`text-xl font-bold ${
+                          meeting.etat === "terminee"
+                            ? "text-green-800"
+                            : meeting.etat === "avenir"
+                            ? "text-red-800"
+                            : "text-blue-800"
+                        }`}>{meeting.sujet}</h3>
+                        <div className="flex items-center space-x-4 text-gray-600">
+                          <div className="flex items-center">
+                            <Calendar className="w-4 h-4 mr-1" />
+                            <span>{meeting.date}</span>
+                          </div>
+                          <div className="flex items-center">
+                            <span className="mr-1">à</span>
+                            <span>{meeting.heure}</span>
+                          </div>
+                          <div className="flex items-center">
+                            <span className="mr-1">•</span>
+                            <span>{meeting.lieu}</span>
+                          </div>
+                        </div>
 
-                    <div className="mt-2">
-                      <label htmlFor={`status-${meeting.id}`} className="text-sm font-medium text-gray-700 mr-2">
-                        Statut :
-                      </label>
-                      <select
-                        id={`status-${meeting.id}`}
-                        value={meeting.etat}
-                        onChange={(e) => handleStatusChange(meeting.id, e.target.value)}
-                        className="border rounded px-2 py-1 text-sm"
-                      >
-                        <option value="avenir">À venir</option>
-                        <option value="terminee">Terminée</option>
-                      </select>
+                        <div className="flex items-center space-x-2">
+                          <span className={`text-sm font-medium ${
+                            meeting.etat === "terminee"
+                              ? "text-green-700"
+                              : meeting.etat === "avenir"
+                              ? "text-red-700"
+                              : "text-blue-700"
+                          }`}>Statut :</span>
+                          <select
+                            value={meeting.etat}
+                            onChange={(e) => handleStatusChange(meeting.id, e.target.value)}
+                            className={`border rounded-md px-3 py-1 text-sm focus:ring-2 focus:ring-opacity-50 ${
+                              meeting.etat === "terminee"
+                                ? "border-green-300 focus:ring-green-500 focus:border-green-500"
+                                : meeting.etat === "avenir"
+                                ? "border-red-300 focus:ring-red-500 focus:border-red-500"
+                                : "border-blue-300 focus:ring-blue-500 focus:border-blue-500"
+                            }`}
+                          >
+                            <option value="avenir">À venir</option>
+                            <option value="terminee">Terminée</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col items-end space-y-2">
+                        <button
+                          onClick={() => handleViewDetail(meeting.id)}
+                          className={`px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
+                            meeting.etat === "terminee"
+                              ? "bg-green-500 hover:bg-green-600 text-white"
+                              : meeting.etat === "avenir"
+                              ? "bg-red-500 hover:bg-red-600 text-white"
+                              : "bg-blue-500 hover:bg-blue-600 text-white"
+                          }`}
+                        >
+                          Voir détails
+                        </button>
+
+                        {meeting.etat === "terminee" && (
+                          <button
+                            onClick={() => handleGeneratePV(meeting.id)}
+                            className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200"
+                          >
+                            Générer PV
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
-
-                  <div className="flex flex-col items-end space-y-2">
-                    <button
-                      onClick={() => handleViewDetail(meeting.id)}
-                      className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm"
-                    >
-                      Voir détails
-                    </button>
-
-                    {meeting.etat === "terminee" && meeting.categorie === "ReunionInvitee" && (
-                      <>
-                        {meeting.pvAvailable ? (
-                          <a
-                            href={`http://localhost:8080/api/reunions/${meeting.id}/pv-file`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1 rounded text-sm"
-                          >
-                            Voir PV
-                          </a>
-                        ) : (
-                          <>
-                            <button
-                              onClick={() => setUploadingId(meeting.id)}
-                              className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded text-sm"
-                            >
-                              Upload PV
-                            </button>
-                            {uploadingId === meeting.id && (
-                              <div className="flex space-x-2 items-center mt-1">
-                                <input
-                                  type="file"
-                                  onChange={(e) => handleFileChange(e, meeting.id)}
-                                  className="text-sm"
-                                />
-                                <button
-                                  onClick={() => handleUploadPV(meeting.id)}
-                                  className="bg-blue-600 text-white px-2 py-1 rounded text-sm"
-                                >
-                                  Enregistrer
-                                </button>
-                              </div>
-                            )}
-                          </>
-                        )}
-                      </>
-                    )}
-
-                    {meeting.etat === "terminee" &&
-                      meeting.categorie !== "ReunionInvitee" && (
-                        <button
-                          onClick={() => handleGeneratePV(meeting.id)}
-                          className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm"
-                        >
-                          Générer PV
-                        </button>
-                      )}
-                  </div>
                 </div>
-              </div>
-            ))
+              ))}
+            </div>
           )}
-        </main>
+        </div>
       </div>
-  
+    </div>
   );
 };
 

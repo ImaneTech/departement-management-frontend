@@ -13,16 +13,19 @@ import {
   User,
   LogOut,
   Settings2,
+  Calendar,
 } from "lucide-react";
 import LogoFst from "../assets/logo_fst.png";
 
 const Header = () => {
   const [openDropdown, setOpenDropdown] = useState(false);
   const [openProfileDropdown, setOpenProfileDropdown] = useState(false);
+  const [openReunionDropdown, setOpenReunionDropdown] = useState(false);
 
   // Refs for dropdown containers
   const configRef = useRef(null);
   const profileRef = useRef(null);
+  const reunionRef = useRef(null);
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -33,6 +36,10 @@ const Header = () => {
       // If click is outside profile dropdown
       if (profileRef.current && !profileRef.current.contains(event.target)) {
         setOpenProfileDropdown(false);
+      }
+      // If click is outside reunion dropdown
+      if (reunionRef.current && !reunionRef.current.contains(event.target)) {
+        setOpenReunionDropdown(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -86,13 +93,41 @@ const Header = () => {
             <ShoppingCart size={16} className="mr-2" />
             Commandes
           </NavLink>
-          <NavLink
-            to="/reunions"
-            className={({ isActive }) => navItemClass(isActive)}
-          >
-            <Users size={16} className="mr-2" />
-            Réunions
-          </NavLink>
+
+          {/* Réunions Dropdown */}
+          <div className="relative" ref={reunionRef}>
+            <button
+              onClick={() => {
+                setOpenReunionDropdown(!openReunionDropdown);
+                setOpenDropdown(false);
+                setOpenProfileDropdown(false);
+              }}
+              className="flex items-center py-1.5 px-2.5 rounded-md hover:bg-[#f7aa2a] text-white/90 transition-all duration-200"
+            >
+              <Users size={16} className="mr-2" />
+              Réunions
+              <ChevronDown size={14} className="ml-1 text-white/70" />
+            </button>
+
+            {openReunionDropdown && (
+              <div className="absolute right-0 mt-2 bg-[#102a43] rounded-md py-1 shadow-lg border border-white/10 z-50 w-48">
+                <NavLink
+                  to="/reunions/mes-reunions"
+                  className={({ isActive }) => dropdownLinkClass(isActive)}
+                >
+                  <Calendar size={14} className="mr-2 opacity-80" />
+                  Mes réunions
+                </NavLink>
+                <NavLink
+                  to="/reunions/externes"
+                  className={({ isActive }) => dropdownLinkClass(isActive)}
+                >
+                  <Users size={14} className="mr-2 opacity-80" />
+                  Réunions externes
+                </NavLink>
+              </div>
+            )}
+          </div>
 
           {/* Configuration Dropdown */}
           <div className="relative" ref={configRef}>
@@ -100,6 +135,7 @@ const Header = () => {
               onClick={() => {
                 setOpenDropdown(!openDropdown);
                 setOpenProfileDropdown(false);
+                setOpenReunionDropdown(false);
               }}
               className="flex items-center py-1.5 px-2.5 rounded-md hover:bg-[#f7aa2a] text-white/90 transition-all duration-200"
             >
@@ -141,6 +177,7 @@ const Header = () => {
               onClick={() => {
                 setOpenProfileDropdown(!openProfileDropdown);
                 setOpenDropdown(false);
+                setOpenReunionDropdown(false);
               }}
               className="flex items-center py-1.5 px-2.5 rounded-md hover:bg-[#f7aa2a] text-white/90 transition-all duration-200"
             >
@@ -170,7 +207,7 @@ const Header = () => {
                   className={({ isActive }) => dropdownLinkClass(isActive)}
                 >
                   <LogOut size={14} className="mr-2 opacity-80" />
-                  Logout
+                  Déconnexion
                 </NavLink>
               </div>
             )}

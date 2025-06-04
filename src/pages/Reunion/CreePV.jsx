@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useParams } from "react-router-dom";
-import Sidebar from "../../layouts/Sidebar";
-import Header from "../../layouts/Header";
+import { ArrowLeft, FileText, FileType } from 'lucide-react';
+import Toast from "../../components/Toast";
+import PopupMessage from "../../components/PopupMessage";
 
 const CreePV = () => {
   const { id } = useParams();
@@ -27,6 +28,11 @@ const CreePV = () => {
   const [showPresentDropdown, setShowPresentDropdown] = useState(false);
   const [showAbsentDropdown, setShowAbsentDropdown] = useState(false);
   const [pvId, setPvId] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
+  const [toastType, setToastType] = useState("success");
+  const [showExportPopup, setShowExportPopup] = useState(false);
 
   const presentRef = useRef(null);
   const absentRef = useRef(null);
@@ -161,91 +167,141 @@ const CreePV = () => {
       if (!res.ok) throw new Error("Échec de la requête");
       const data = await res.json();
       setPvId(data.idPV);
-      alert("PV enregistré avec succès !");
+      setToastMessage("PV enregistré avec succès !");
+      setToastType("success");
+      setShowToast(true);
+      setShowExportPopup(true);
     } catch (err) {
       console.error("Erreur lors de l'enregistrement :", err);
-      alert("Erreur lors de l'enregistrement du PV.");
+      setToastMessage("Erreur lors de l'enregistrement du PV.");
+      setToastType("error");
+      setShowToast(true);
     }
   };
 
   const downloadFile = async (url, filename) => {
-  try {
-    const res = await fetch(url, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+    try {
+      const res = await fetch(url, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-    console.log("Status de la réponse :", res.status); 
+      console.log("Status de la réponse :", res.status); 
 
-    if (!res.ok) throw new Error("Erreur lors du téléchargement");
+      if (!res.ok) throw new Error("Erreur lors du téléchargement");
 
-    const blob = await res.blob();
-    const downloadUrl = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = downloadUrl;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.URL.revokeObjectURL(downloadUrl);
-  } catch (error) {
-    console.error("Téléchargement échoué :", error);
-    alert(error.message);
-  }
-};
-
+      const blob = await res.blob();
+      const downloadUrl = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = downloadUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(downloadUrl);
+    } catch (error) {
+      console.error("Téléchargement échoué :", error);
+      alert(error.message);
+    }
+  };
 
   return (
-    <div className="min-h-screen flex">
-
-      <div className="flex flex-1 items-center justify-center p-6">
-        <div className="bg-white rounded shadow-md w-full max-w-5xl p-6">
-          <h1 className="text-2xl font-bold mb-4 text-center text-blue-800">Procès-verbal</h1>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block font-medium">Sujet</label>
-              <input type="text" value={reunion.sujet} disabled className="w-full p-2 border rounded bg-gray-100" />
+    <div className="min-h-screen ">
+      {showToast && (
+        <Toast
+          type={toastType}
+          message={toastMessage}
+          onClose={() => setShowToast(false)}
+        />
+      )}
+      {showExportPopup && (
+        <PopupMessage
+          type="success"
+          message="Voulez-vous exporter le PV ?"
+          onClose={() => setShowExportPopup(false)}
+          onOk={() => {
+            setShowExportPopup(false);
+          }}
+        />
+      )}
+      <div className="container mx-auto px-4 py-8">
+        <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-lg p-8">
+          <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => window.history.back()}
+                className="w-10 h-10 flex items-center justify-center rounded-full bg-white/80 hover:bg-white shadow-md transition-all duration-200 hover:shadow-lg border border-gray-200"
+                title="Retour"
+              >
+                <ArrowLeft className="w-5 h-5 text-gray-600" />
+              </button>
+              <h2 className="text-2xl font-bold text-black-800">
+                Procès-Verbal
+              </h2>
             </div>
-            <div>
-              <label className="block font-medium">Date</label>
-              <input type="text" value={reunion.date} disabled className="w-full p-2 border rounded bg-gray-100" />
-            </div>
-            <div>
-              <label className="block font-medium">Heure</label>
-              <input type="text" value={reunion.heure} disabled className="w-full p-2 border rounded bg-gray-100" />
-            </div>
-            <div>
-              <label className="block font-medium">Lieu</label>
-              <input type="text" value={reunion.lieu} disabled className="w-full p-2 border rounded bg-gray-100" />
-            </div>
+            {pvId && (
+              <div className="flex items-center gap-4">
+                <button
+                  className="flex items-center gap-3 px-6 py-3 bg-red-100 hover:bg-red-200 text-red-700 font-medium rounded-lg shadow-sm hover:shadow transition-all duration-200 text-lg"
+                  onClick={() => downloadFile(`http://localhost:8080/api/pv/pdf/${pvId}`, `pv_${pvId}.pdf`)}
+                >
+                  <FileText className="w-6 h-6" />
+                  PDF
+                </button>
+                <button
+                  className="flex items-center gap-3 px-6 py-3 bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium rounded-lg shadow-sm hover:shadow transition-all duration-200 text-lg"
+                  onClick={() => downloadFile(`http://localhost:8080/api/pv/word/${pvId}`, `pv_${pvId}.docx`)}
+                >
+                  <FileType className="w-6 h-6" />
+                  Word
+                </button>
+              </div>
+            )}
+          </div>
 
-
-
-              <div className="col-span-2">
-                <label className="block font-medium">Ordre du jour</label>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Colonne gauche */}
+            <div className="space-y-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Sujet</label>
+                <input type="text" value={reunion.sujet} disabled className="w-full p-3 border border-gray-300 rounded-lg bg-white/80" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                <input type="text" value={reunion.date} disabled className="w-full p-3 border border-gray-300 rounded-lg bg-white/80" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Heure</label>
+                <input type="text" value={reunion.heure} disabled className="w-full p-3 border border-gray-300 rounded-lg bg-white/80" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Lieu</label>
+                <input type="text" value={reunion.lieu} disabled className="w-full p-3 border border-gray-300 rounded-lg bg-white/80" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Ordre du jour</label>
                 <textarea
                   name="ordreDuJour"
                   onChange={handleChange}
-                  className="w-full p-2 border rounded"
+                  className="w-full p-3 border border-gray-300 rounded-lg bg-white/80 focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
                   rows="3"
                 />
               </div>
-
-              <div className="col-span-2">
-                <label className="block font-medium">
-                  Date prochaine réunion
-                </label>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Date prochaine réunion</label>
                 <input
                   type="date"
                   name="dateProchaine"
                   onChange={handleChange}
-                  className="w-full p-2 border rounded"
+                  className="w-full p-3 border border-gray-300 rounded-lg bg-white/80 focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
                 />
               </div>
+            </div>
 
-              <div className="col-span-2 grid grid-cols-2 gap-4">
+            {/* Colonne droite */}
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 gap-6">
                 {renderDropdown(
                   "personnesPresentes",
                   showPresentDropdown,
@@ -259,66 +315,38 @@ const CreePV = () => {
                   absentRef
                 )}
               </div>
-
-              <div className="col-span-2">
-                <label className="block font-medium">Décisions prises</label>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Décisions prises</label>
                 <textarea
                   name="decisions"
                   onChange={handleChange}
-                  className="w-full p-2 border rounded"
+                  className="w-full p-3 border border-gray-300 rounded-lg bg-white/80 focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
                   rows="3"
                 />
               </div>
-
-              <div className="col-span-2">
-                <label className="block font-medium">Remarques</label>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Remarques</label>
                 <textarea
                   name="remarques"
                   onChange={handleChange}
-                  className="w-full p-2 border rounded"
+                  className="w-full p-3 border border-gray-300 rounded-lg bg-white/80 focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
                   rows="3"
                 />
               </div>
             </div>
+          </div>
 
-            <div className="flex justify-end space-x-4 mt-6">
-              <button
-                className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded"
-                onClick={handleSave}
-              >
-                Enregistrer
-              </button>
-
-              <button
-                className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded"
-                disabled={!pvId}
-                onClick={() =>
-                  downloadFile(
-                    `http://localhost:8080/api/pv/pdf/${pvId}`,
-                    `pv_${pvId}.pdf`
-                  )
-                }
-              >
-                Télécharger en PDF
-              </button>
-
-              <button
-                className="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded"
-                disabled={!pvId}
-                onClick={() =>
-                  downloadFile(
-                    `http://localhost:8080/api/pv/word/${pvId}`,
-                    `pv_${pvId}.docx`
-                  )
-                }
-              >
-                Télécharger Word
-              </button>
-            </div>
+          <div className="flex justify-end mt-8">
+            <button
+              className="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-200"
+              onClick={handleSave}
+            >
+              Enregistrer
+            </button>
           </div>
         </div>
       </div>
-
+    </div>
   );
 };
 

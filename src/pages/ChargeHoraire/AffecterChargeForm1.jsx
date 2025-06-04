@@ -8,7 +8,7 @@ import PopupMessage from '../../components/PopupMessage';
 
 const GenererGroupesPage1New = () => {
   const navigate = useNavigate();
-  const token = localStorage.getItem('access_token');
+  const token = localStorage.getItem("access_token");
 
   const sessionOptions = [
     { value: "Printemps", label: "Printemps" },
