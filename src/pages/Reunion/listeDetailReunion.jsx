@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Calendar, Clock, MapPin, Users, FileText, X } from "lucide-react";
+import { X } from "lucide-react";
 import Toast from "../../components/Toast";
-import PopupMessage from "../../components/PopupMessage";
 
 const DetailReunion = ({ id, onClose, isOpen }) => {
   const navigate = useNavigate();
@@ -18,7 +17,7 @@ const DetailReunion = ({ id, onClose, isOpen }) => {
 
     const fetchReunion = async () => {
       try {
-        const token = localStorage.getItem("access_token")
+        const token = localStorage.getItem("access_token");
         const response = await fetch(`http://localhost:8080/api/reunions/${id}`, {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -145,17 +144,7 @@ const DetailReunion = ({ id, onClose, isOpen }) => {
             </div>
           </div>
 
-          <div className="flex justify-end space-x-4 mt-8">
-            <button
-              onClick={() => {
-                handleClose();
-                navigate(`/PV/${reunion.id}`);
-              }}
-              className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-200"
-            >
-              Générer PV
-            </button>
-          </div>
+          {/* Suppression du bouton "Générer PV" */}
         </div>
       </div>
     </div>
