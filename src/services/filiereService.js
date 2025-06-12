@@ -99,3 +99,27 @@ export const updateFiliere = async (id, filiereData) => {
     throw error;
   }
 };
+
+export const fetchFilieresCount = async () => {
+    try {
+        const token = localStorage.getItem('access_token');
+        const response = await fetch(`${API_BASE}/count`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include'
+        });
+
+        if (!response.ok) {
+            throw new Error(`Erreur lors de la récupération du nombre de filières: ${response.status} ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('Erreur lors de la récupération du nombre de filières:', error);
+        return 0;
+    }
+};

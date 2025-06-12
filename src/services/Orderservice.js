@@ -163,3 +163,58 @@ export async function deleteOrder(id) {
     throw error;
   }
 }
+
+export const fetchOrdersCount = async () => {
+    try {
+        const token = localStorage.getItem('access_token');
+        const response = await fetch(`${API_BASE}/count`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include'
+        });
+
+        if (!response.ok) {
+            throw new Error(`Erreur lors de la récupération du nombre de commandes: ${response.status} ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        return data; // Le backend doit retourner un nombre
+    } catch (error) {
+        console.error('Erreur lors de la récupération du nombre de commandes:', error);
+        return 0; // Retourne 0 en cas d'erreur
+    }
+};
+
+export const exportOrders = async () => {
+  try {
+    const token = localStorage.getItem('access_token');
+    const response = await fetch(`${API_BASE}/export`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      credentials: 'include'
+    });
+
+    if (!response.ok) {
+      throw new Error(`Erreur lors de l'exportation des commandes: ${response.status} ${response.statusText}`);
+    }
+
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `commandes_${new Date().toISOString().split('T')[0]}.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+  } catch (error) {
+    console.error('Erreur lors de l\'exportation des commandes:', error);
+    throw error;
+  }
+};

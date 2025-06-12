@@ -1,8 +1,20 @@
+"use client";
+
 import React, { useState } from "react";
-import { createFiliere } from "../../../services/filiereService"; 
+import { createFiliere } from "../../../services/filiereService";
 import { useNavigate } from "react-router-dom";
-import Toast from '../../../components/Toast';
-import PopupMessage from '../../../components/PopupMessage';
+import { ArrowLeft } from "lucide-react";
+import PopupMessage from "../../../components/PopupMessage";
+import { Input } from "../../../components/ui/input";
+import { Label } from "../../../components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../../components/ui/select";
+import { Textarea } from "../../../components/ui/textarea";
 
 function AddFiliereForm() {
   const navigate = useNavigate();
@@ -15,47 +27,66 @@ function AddFiliereForm() {
     niveauAdmission: "",
     dateCreation: "",
     responsable: "",
-    departement: "",
     description: "",
   });
-  const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
-  const [popup, setPopup] = useState({ open: false, type: 'success', message: '' });
 
-  const token = localStorage.getItem('access_token');
+  const [toast, setToast] = useState({
+    open: false,
+    type: "error",
+    message: "",
+  });
+
+  const [popup, setPopup] = useState({
+    open: false,
+    type: "success",
+    message: "",
+  });
+
+  const token = localStorage.getItem("access_token");
 
   const handleChange = (e) => {
-    setFiliere({ ...filiere, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setFiliere((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSelectChange = (name, value) => {
+    setFiliere((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!token) {
-      setToast({ open: true, type: 'error', message: "Vous devez être connecté pour ajouter une filière" });
+      setToast({
+        open: true,
+        type: "error",
+        message: "Vous devez être connecté pour ajouter une filière.",
+      });
       return;
     }
 
     try {
       await createFiliere(filiere);
-      setPopup({ open: true, type: 'success', message: 'Filière ajoutée avec succès' });
-      setTimeout(() => {
-        navigate('/filiere');
-      }, 2000);
+      setPopup({
+        open: true,
+        type: "success",
+        message: "Filière ajoutée avec succès.",
+      });
+      setTimeout(() => navigate("/filiere"), 2000);
     } catch (error) {
-      setToast({ open: true, type: 'error', message: error.message || 'Erreur lors de l\'ajout de la filière' });
+      setToast({
+        open: true,
+        type: "error",
+        message:
+          error?.response?.data?.message ||
+          "Erreur lors de l'ajout de la filière.",
+      });
     }
   };
 
   return (
     <div className="min-h-screen flex">
       <div className="flex-1 p-10">
-        {toast.open && (
-          <Toast
-            type={toast.type}
-            message={toast.message}
-            onClose={() => setToast({ ...toast, open: false })}
-          />
-        )}
         {popup.open && (
           <PopupMessage
             type={popup.type}
@@ -63,139 +94,138 @@ function AddFiliereForm() {
             onClose={() => setPopup({ ...popup, open: false })}
             onOk={() => {
               setPopup({ ...popup, open: false });
-              navigate('/filiere');
+              navigate("/filiere");
             }}
           />
         )}
-        <h2 className="text-2xl font-bold mb-6 text-gray-700">
-          Ajouter une Nouvelle Filière
-        </h2>
+
+        <div className="flex items-center mb-6">
+          <button
+            onClick={() => navigate("/filiere")}
+            className="mr-4 p-2 hover:bg-gray-100 rounded-full transition-colors"
+          >
+            <ArrowLeft className="w-6 h-6 text-gray-600" />
+          </button>
+          <h2 className="text-2xl font-bold text-gray-700">
+            Ajouter une Nouvelle Filière
+          </h2>
+        </div>
+
         <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-6">
-          <div className="flex flex-col">
-            <label className="mb-1 text-gray-600">Nom de la Filière *</label>
-            <input
-              type="text"
+          <div className="flex flex-col space-y-2">
+            <Label htmlFor="nom">Nom de la Filière *</Label>
+            <Input
+              id="nom"
               name="nom"
               value={filiere.nom}
               onChange={handleChange}
               required
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
             />
           </div>
+<div className="flex flex-col space-y-2">
+  <Label htmlFor="cycle">Cycle / Grade *</Label>
+  <select
+    id="cycle"
+    name="cycle"
+    value={filiere.cycle}
+    onChange={(e) => handleSelectChange("cycle", e.target.value)}
+    className="border rounded px-3 py-2"
+  >
+    <option value="Licence">Licence</option>
+    <option value="Master">Master</option>
+    <option value="Ingénieur">Ingénieur</option>
+    <option value="DEUST">DEUST</option>
+  </select>
+</div>
 
-          <div className="flex flex-col">
-            <label className="mb-1 text-gray-600">Cycle / Grade *</label>
-            <select
-              name="cycle"
-              value={filiere.cycle}
-              onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
-            >
-              <option value="Licence">Licence</option>
-              <option value="Master">Master</option>
-              <option value="Ingénieur">Ingénieur</option>
-              <option value="DEUST">DEUST</option>
-            </select>
-          </div>
 
-          <div className="flex flex-col">
-            <label className="mb-1 text-gray-600">État *</label>
-            <select
-              name="etat"
-              value={filiere.etat}
-              onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
-            >
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-              <option value="En cours d'accréditation">
-                En cours d'accréditation
-              </option>
-            </select>
-          </div>
+       < div className="flex flex-col space-y-2">
+  <Label htmlFor="etat">État *</Label>
+  <select
+    id="etat"
+    name="etat"
+    value={filiere.etat}
+    onChange={(e) => handleSelectChange("etat", e.target.value)}
+    className="border rounded px-3 py-2"
+  >
+    <option value="">Sélectionner un état</option>
+    <option value="Active">Active</option>
+    <option value="Inactive">Inactive</option>
+    <option value="En cours d'accréditation">En cours d'accréditation</option>
+  </select>
+</div>
 
-          <div className="flex flex-col">
-            <label className="mb-1 text-gray-600">Nombre de Semestres</label>
-            <input
-              type="number"
+          <div className="flex flex-col space-y-2">
+            <Label htmlFor="nombreSemestre">Nombre de Semestres</Label>
+            <Input
+              id="nombreSemestre"
               name="nombreSemestre"
+              type="number"
+              min={1}
               value={filiere.nombreSemestre}
               onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-lg"
             />
           </div>
 
-          <div className="flex flex-col">
-            <label className="mb-1 text-gray-600">Capacité</label>
-            <input
-              type="number"
+          <div className="flex flex-col space-y-2">
+            <Label htmlFor="capacite">Capacité</Label>
+            <Input
+              id="capacite"
               name="capacite"
+              type="number"
+              min={1}
               value={filiere.capacite}
               onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-lg"
             />
           </div>
 
-          <div className="flex flex-col">
-            <label className="mb-1 text-gray-600">Niveau d'Admission</label>
-            <input
-              type="text"
+          <div className="flex flex-col space-y-2">
+            <Label htmlFor="niveauAdmission">Niveau d'Admission</Label>
+            <Input
+              id="niveauAdmission"
               name="niveauAdmission"
               value={filiere.niveauAdmission}
               onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-lg"
             />
           </div>
 
-          <div className="flex flex-col">
-            <label className="mb-1 text-gray-600">Date de Création</label>
-            <input
-              type="date"
+          <div className="flex flex-col space-y-2">
+            <Label htmlFor="dateCreation">Date de Création</Label>
+            <Input
+              id="dateCreation"
               name="dateCreation"
+              type="date"
               value={filiere.dateCreation}
               onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-lg"
             />
           </div>
 
-          <div className="flex flex-col">
-            <label className="mb-1 text-gray-600">Responsable</label>
-            <input
-              type="text"
+          <div className="flex flex-col space-y-2">
+            <Label htmlFor="responsable">Responsable</Label>
+            <Input
+              id="responsable"
               name="responsable"
               value={filiere.responsable}
               onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-lg"
             />
           </div>
 
-          <div className="flex flex-col">
-            <label className="mb-1 text-gray-600">Département</label>
-            <input
-              type="text"
-              name="departement"
-              value={filiere.departement}
-              onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-lg"
-            />
-          </div>
-
-          <div className="flex flex-col col-span-2">
-            <label className="mb-1 text-gray-600">Description</label>
-            <textarea
+          <div className="flex flex-col space-y-2 col-span-2">
+            <Label htmlFor="description">Description</Label>
+            <Textarea
+              id="description"
               name="description"
+              rows="4"
               value={filiere.description}
               onChange={handleChange}
-              rows="4"
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
-            ></textarea>
+            />
           </div>
 
           <div className="col-span-2 flex justify-end space-x-4 pt-4">
             <button
               type="button"
-              onClick={() => navigate('/filiere')}
-              className="bg-gray px-6 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              onClick={() => navigate("/filiere")}
+              className="bg-gray-100 px-6 py-3 border border-gray-300 rounded-lg hover:bg-gray-200 transition-colors"
             >
               Annuler
             </button>

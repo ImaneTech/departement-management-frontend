@@ -49,17 +49,13 @@ const Header = () => {
   }, []);
 
   const navItemClass = (isActive) =>
-    `flex items-center py-1.5 px-2.5 rounded-md hover:bg-[#f7aa2a] transition-all duration-200 ${
-      isActive ? "bg-[#107aa0] text-white font-medium" : "text-white/90"
-    }`;
+    `flex items-center py-1.5 px-2.5 rounded-md hover:bg-[#f7aa2a] transition-all duration-200 bg-[#107aa0] text-white font-medium`;
 
   const dropdownLinkClass = (isActive) =>
-    `flex items-center px-4 py-2 text-white/90 hover:bg-[#f7aa2a] transition-all ${
-      isActive ? "bg-[#107aa0] text-white" : ""
-    }`;
+    `flex items-center px-4 py-2 text-white hover:bg-[#f7aa2a] transition-all bg-[#107aa0]`;
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-[#102a43] shadow-md">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-white shadow-md">
       <div className="max-w-screen-xl mx-auto px-4 py-3 flex items-center">
         {/* Logo with padding-left and margin-right */}
         <Link to="/" className="flex items-center pl-6 mr-8">
@@ -84,7 +80,7 @@ const Header = () => {
             className={({ isActive }) => navItemClass(isActive)}
           >
             <Clock size={16} className="mr-2" />
-            Charge d'Horaire
+            Charge Horaire
           </NavLink>
           <NavLink
             to="/orders"
@@ -102,7 +98,7 @@ const Header = () => {
                 setOpenDropdown(false);
                 setOpenProfileDropdown(false);
               }}
-              className="flex items-center py-1.5 px-2.5 rounded-md hover:bg-[#f7aa2a] text-white/90 transition-all duration-200"
+              className="flex items-center py-1.5 px-2.5 rounded-md hover:bg-[#f7aa2a] text-white transition-all duration-200 bg-[#107aa0] font-medium"
             >
               <Users size={16} className="mr-2" />
               Réunions
@@ -110,7 +106,7 @@ const Header = () => {
             </button>
 
             {openReunionDropdown && (
-              <div className="absolute right-0 mt-2 bg-[#102a43] rounded-md py-1 shadow-lg border border-white/10 z-50 w-48">
+              <div className="absolute right-0 mt-2 bg-[#107aa0] rounded-md py-1 shadow-lg border border-[#0d6b8c] z-50 w-48">
                 <NavLink
                   to="/reunions/mes-reunions"
                   className={({ isActive }) => dropdownLinkClass(isActive)}
@@ -137,15 +133,15 @@ const Header = () => {
                 setOpenProfileDropdown(false);
                 setOpenReunionDropdown(false);
               }}
-              className="flex items-center py-1.5 px-2.5 rounded-md hover:bg-[#f7aa2a] text-white/90 transition-all duration-200"
+              className="flex items-center py-1.5 px-2.5 rounded-md hover:bg-[#f7aa2a] text-white transition-all duration-200 bg-[#107aa0] font-medium"
             >
               <Settings size={16} className="mr-2" />
-              Configuration
+              Paramétre
               <ChevronDown size={14} className="ml-1 text-white/70" />
             </button>
 
             {openDropdown && (
-              <div className="absolute right-0 mt-2 bg-[#102a43] rounded-md py-1 shadow-lg border border-white/10 z-50">
+              <div className="absolute right-0 mt-2 bg-[#107aa0] rounded-md py-1 shadow-lg border border-[#0d6b8c] z-50">
                 <NavLink
                   to="/filiere"
                   className={({ isActive }) => dropdownLinkClass(isActive)}
@@ -179,7 +175,7 @@ const Header = () => {
                 setOpenDropdown(false);
                 setOpenReunionDropdown(false);
               }}
-              className="flex items-center py-1.5 px-2.5 rounded-md hover:bg-[#f7aa2a] text-white/90 transition-all duration-200"
+              className="flex items-center py-1.5 px-2.5 rounded-md hover:bg-[#f7aa2a] text-white transition-all duration-200 bg-[#107aa0] font-medium"
             >
               <User size={16} className="mr-2" />
               Profile
@@ -187,20 +183,13 @@ const Header = () => {
             </button>
 
             {openProfileDropdown && (
-              <div className="absolute right-0 mt-2 bg-[#102a43] rounded-md py-1 shadow-lg border border-white/10 z-50 w-40">
+              <div className="absolute right-0 mt-2 bg-[#107aa0] rounded-md py-1 shadow-lg border border-[#0d6b8c] z-50 w-40">
                 <NavLink
                   to="/profile"
                   className={({ isActive }) => dropdownLinkClass(isActive)}
                 >
                   <User size={14} className="mr-2 opacity-80" />
                   Mon profil
-                </NavLink>
-                <NavLink
-                  to="/parametre"
-                  className={({ isActive }) => dropdownLinkClass(isActive)}
-                >
-                  <Settings2 size={14} className="mr-2 opacity-80" />
-                  Paramètre
                 </NavLink>
                 <NavLink
                   to="/logout"

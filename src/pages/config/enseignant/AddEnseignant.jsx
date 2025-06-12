@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import { getAllEnseignants, createEnseignant, deleteEnseignant } from "../../../services/enseignantService";
 import { Button } from "../../../components/ui/button";
 import Toast from "../../../components/Toast";
@@ -74,7 +75,15 @@ const AjouterEnseignant = () => {
   return (
     <div className="min-h-screen flex">
       <div className="flex-1 p-10">
-        <h2 className="text-2xl font-bold mb-6 text-gray-700">Ajouter un enseignant</h2>
+        <div className="flex items-center gap-4 mb-6">
+          <button
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300"
+            onClick={() => navigate('/enseignant')}
+          >
+            <ArrowLeft className="w-5 h-5 text-gray-600" />
+          </button>
+          <h1 className="text-2xl font-bold">Ajouter un enseignant</h1>
+        </div>
 
         <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>
@@ -87,10 +96,18 @@ const AjouterEnseignant = () => {
             <input id="prenom" name="prenom" type="text" placeholder="Entrer le prénom" value={enseignant.prenom} onChange={handleChange} className="border p-2 rounded w-full" />
           </div>
 
-          <div>
-            <label htmlFor="telephone" className="block font-semibold mb-1">Téléphone</label>
-            <input id="telephone" name="telephone" type="tel" placeholder="Numéro de téléphone" value={enseignant.telephone} onChange={handleChange} className="border p-2 rounded w-full" />
-          </div>
+         <div>
+  <label htmlFor="telephone" className="block font-semibold mb-1">Téléphone</label>
+  <input
+    id="telephone"
+    name="telephone"
+    type="text"
+    placeholder="Numéro de téléphone"
+    value={enseignant.telephone}
+    onChange={handleChange}
+    className="border p-2 rounded w-full"
+  />
+</div>
 
           <div>
             <label htmlFor="email" className="block font-semibold mb-1">Email</label>
@@ -129,7 +146,7 @@ const AjouterEnseignant = () => {
                 <input type="radio" name="status" value="Vacataire" checked={enseignant.status === 'Vacataire'} onChange={handleChange} /> Vacataire
               </label><br />
               <label>
-                <input type="radio" name="status" value="Doctorant Moniteur" checked={enseignant.status === 'Doctorant Moniteur'} onChange={handleChange} /> Doctorant Moniteur
+                <input type="radio" name="status" value="DoctorantMoniteur" checked={enseignant.status === 'DoctorantMoniteur'} onChange={handleChange} /> Doctorant Moniteur
               </label>
             </div>
           </div>
@@ -166,7 +183,10 @@ const AjouterEnseignant = () => {
           type={popup.type}
           message={popup.message}
           onClose={() => setPopup({ ...popup, open: false })}
-          onOk={() => setPopup({ ...popup, open: false })}
+          onOk={() => {
+            setPopup({ ...popup, open: false });
+            navigate('/enseignant');
+          }}
         />
       )}
     </div>

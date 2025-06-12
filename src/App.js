@@ -63,7 +63,6 @@ import ReunionsExternes from './pages/Reunion/ReunionExterne';
 // Settings
 import ProfilePage from './pages/settings/Profile';
 import EditProfile from './pages/settings/EditProfile';
-import Parametre from './pages/settings/Parametre';
 import Logout from './pages/settings/Logout';
 
 const AuthLayout = ({ children }) => {
@@ -162,7 +161,6 @@ function App() {
           {/* Settings */}
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/edit-profile" element={<EditProfile />} />
-          <Route path="/parametre" element={<Parametre />} />
           <Route path="/logout" element={<Logout />} />
 
 

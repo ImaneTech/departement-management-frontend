@@ -29,7 +29,7 @@ const fetchWithRetry = async (url, options = {}, retries = 3) => {
   }
 };
 
-export const chargeService = {
+const chargeService = {
     // Récupérer toutes les charges horaires
     getAllCharges: async () => {
         try {
@@ -158,3 +158,28 @@ export const saveCharges = async ( token,payload) => {
   if (!response.ok) throw new Error('Failed to post charges');
   return response.json();
 };
+
+export const checkModuleAffectation = async (token, { moduleId, session, filiereId }) => {
+  try {
+    const response = await fetch(`${API_URL}/charges/check-module`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ moduleId, session, filiereId }),
+    });
+    
+    if (!response.ok) {
+      throw new Error('Failed to check module affectation');
+    }
+    
+    const data = await response.json();
+    return data.isAffected;
+  } catch (error) {
+    console.error('Error checking module affectation:', error);
+    throw error;
+  }
+};
+
+export { chargeService};

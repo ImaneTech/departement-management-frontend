@@ -18,7 +18,7 @@ const Parametre = () => {
     const { name, value } = e.target;
     setPasswords(prev => ({
       ...prev,
-      [name]: value || ''
+      [name]: value
     }));
   };
 
