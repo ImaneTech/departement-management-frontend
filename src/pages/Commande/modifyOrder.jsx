@@ -40,7 +40,7 @@ export default function OrderForm() {
               description: item.description || "",
             }))
           : [{ name: "", quantity: "", description: "" }],
-        comment: data.commentaires?.[0]?.contenu || "",
+        comment: data.comment || "",
       });
     } catch (error) {
       console.error("Erreur de chargement:", error);
@@ -96,11 +96,7 @@ export default function OrderForm() {
           quantity: Number(quantity),
           description,
         })),
-        commentaires: orderData.comment ? [{
-          contenu: orderData.comment,
-          date: new Date().toISOString(),
-          auteur: localStorage.getItem('userName') || 'Utilisateur'
-        }] : []
+        comment: orderData.comment || ""
       };
 
       console.log("Payload envoyé:", payload);
@@ -138,7 +134,7 @@ export default function OrderForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-start justify-center bg-gray-50 px-4 pt-4 pb-8">
+    <div className="min-h-screen flex items-start justify-center bg-gray-50 px-2 pt-2 pb-4">
       {toast.open && (
         <Toast
           type={toast.type}
@@ -146,29 +142,29 @@ export default function OrderForm() {
           onClose={() => setToast({ ...toast, open: false })}
         />
       )}
-      <div className="w-full max-w-4xl bg-white rounded-lg shadow-md p-6">
-        <div className="flex items-center gap-4 mb-6">
+      <div className="w-full max-w-3xl bg-white rounded-lg shadow-md p-4 mt-7">
+        <div className="flex items-center gap-3 mb-4">
           <button
             onClick={() => navigate("/orders")}
-            className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300"
+            className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
+            <ArrowLeft className="w-4 h-4 text-gray-600" />
           </button>
-          <h1 className="text-2xl font-bold">
+          <h1 className="text-xl font-bold">
             {id ? "Modifier la commande" : "Nouvelle commande"}
           </h1>
         </div>
 
         {loading && (
-          <div className="flex justify-center items-center py-4">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+          <div className="flex justify-center items-center py-2">
+            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="flex flex-col md:flex-row md:space-x-6">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="flex flex-col md:flex-row md:space-x-4">
             <div className="flex-1">
-              <label htmlFor="date" className="block text-gray-700 font-medium mb-1">
+              <label htmlFor="date" className="block text-gray-700 font-medium mb-1 text-sm">
                 Date de la commande
               </label>
               <input
@@ -178,12 +174,12 @@ export default function OrderForm() {
                 value={orderData.date}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-2 border rounded-md border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border rounded-md border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
               />
             </div>
 
-            <div className="flex-1 mt-4 md:mt-0">
-              <label htmlFor="status" className="block text-gray-700 font-medium mb-1">
+            <div className="flex-1 mt-2 md:mt-0">
+              <label htmlFor="status" className="block text-gray-700 font-medium mb-1 text-sm">
                 Statut
               </label>
               <select
@@ -191,7 +187,7 @@ export default function OrderForm() {
                 name="status"
                 value={orderData.status}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border rounded-md border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border rounded-md border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
               >
                 <option value="En cours">En cours</option>
                 <option value="Livrée">Livrée</option>
@@ -201,9 +197,9 @@ export default function OrderForm() {
           </div>
 
           <div>
-            <label className="block text-gray-700 font-medium mb-3">Articles</label>
+            <label className="block text-gray-700 font-medium mb-2 text-sm">Articles</label>
             {orderData.materials.map((material, idx) => (
-              <div key={idx} className="flex space-x-3 mb-3 items-center">
+              <div key={idx} className="flex space-x-2 mb-2 items-center">
                 <input
                   type="text"
                   name="name"
@@ -211,7 +207,7 @@ export default function OrderForm() {
                   value={material.name}
                   onChange={(e) => handleMaterialChange(idx, e)}
                   required
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
                 />
                 <input
                   type="number"
@@ -221,7 +217,7 @@ export default function OrderForm() {
                   onChange={(e) => handleMaterialChange(idx, e)}
                   required
                   min="1"
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
                 />
                 <input
                   type="text"
@@ -229,15 +225,15 @@ export default function OrderForm() {
                   placeholder="Description (optionnel)"
                   value={material.description}
                   onChange={(e) => handleMaterialChange(idx, e)}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
                 />
                 <button
                   type="button"
                   onClick={() => removeMaterial(idx)}
-                  className="text-red-600 hover:text-red-800 p-2 rounded-full transition"
+                  className="text-red-600 hover:text-red-800 p-1 rounded-full transition"
                   title="Supprimer cet article"
                 >
-                  <Trash2 size={20} />
+                  <Trash2 size={16} />
                 </button>
               </div>
             ))}
@@ -245,42 +241,42 @@ export default function OrderForm() {
             <button
               type="button"
               onClick={addMaterial}
-              className="inline-flex items-center text-blue-600 hover:text-blue-800 transition font-semibold"
+              className="inline-flex items-center text-blue-600 hover:text-blue-800 transition font-semibold text-sm"
             >
-              <PlusCircle size={20} className="mr-1" />
+              <PlusCircle size={16} className="mr-1" />
               Ajouter un article
             </button>
           </div>
 
           <div>
-            <label htmlFor="comment" className="block text-gray-700 font-medium mb-1">
-              Commentaire de la commande
+            <label htmlFor="comment" className="block text-gray-700 font-medium mb-1 text-sm">
+              Commentaires (optionnel)
             </label>
             <textarea
               id="comment"
               name="comment"
               value={orderData.comment}
               onChange={handleChange}
-              rows={4}
-              placeholder="Ajouter un commentaire..."
-              className="w-full px-4 py-2 border rounded-md border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              rows={3}
+              placeholder="Ajouter un commentaire à la commande..."
+              className="w-full px-3 py-2 border rounded-md border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
             />
           </div>
 
-          <div className="flex justify-end space-x-4">
+          <div className="flex justify-end space-x-3">
             <button
               type="button"
               onClick={() => navigate("/orders")}
-              className="px-6 py-2 rounded-md bg-gray-300 text-gray-700 hover:bg-gray-400 transition"
+              className="px-4 py-2 rounded-md bg-gray-300 text-gray-700 hover:bg-gray-400 transition text-sm font-medium"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 transition disabled:opacity-50"
+              className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 transition disabled:opacity-50 text-sm font-medium"
             >
-              {loading ? "Enregistrement..." : id ? "Mettre à jour" : "Créer"}
+              {id ? "Modifier" : "Enregistrer"}
             </button>
           </div>
         </form>

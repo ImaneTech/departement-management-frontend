@@ -1,6 +1,5 @@
 import Header from "../../../layouts/Header";
 import React, { useState, useEffect } from "react";
-import Sidebar from "../../../layouts/Sidebar";
 import { useNavigate } from "react-router-dom";
 import { FaPlus, FaFileUpload } from "react-icons/fa";
 import ModuleTable from "../../../components/tables/ModuleTable";

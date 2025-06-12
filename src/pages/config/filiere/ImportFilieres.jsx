@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Header from "../../../layouts/Header";
-import Sidebar from "../../../layouts/Sidebar";
+
 import { FaFileExcel, FaUpload, FaFileDownload } from 'react-icons/fa';
 import * as XLSX from 'xlsx';
 

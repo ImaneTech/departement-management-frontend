@@ -173,76 +173,72 @@ const ReunionExterne = () => {
       )}
       <div className="max-w-7xl mx-auto">
         {/* Header avec titre et bouton retour */}
-        <div className="flex items-center gap-4 mb-6">
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => navigate(-1)}
+              className="w-10 h-10 flex items-center justify-center rounded-full bg-white hover:bg-gray-100 shadow-md transition-all duration-200 hover:shadow-lg border border-gray-200"
+              title="Retour"
+            >
+              <ArrowLeft className="w-5 h-5 text-gray-600" />
+            </button>
+            <h1 className="text-2xl font-bold text-gray-800">Réunions Externes</h1>
+          </div>
+
           <button
-            onClick={() => navigate(-1)}
-            className="w-10 h-10 flex items-center justify-center rounded-full bg-white hover:bg-gray-100 shadow-md transition-all duration-200 hover:shadow-lg border border-gray-200"
-            title="Retour"
+            onClick={handleAddMeeting}
+            className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg flex items-center gap-2 shadow-md transition-all duration-200 hover:shadow-lg"
           >
-            <ArrowLeft className="w-5 h-5 text-gray-600" />
+            <PlusCircle size={20} />
+            Nouvelle Réunion 
           </button>
-          <h1 className="text-2xl font-bold text-gray-800">Réunions Externes</h1>
         </div>
 
         {/* Barre de filtres et actions */}
         <div className="bg-white rounded-lg shadow-md p-4 mb-6">
-          <div className="flex flex-col space-y-4">
-            {/* Première ligne : Filtres de statut et bouton de création */}
-            <div className="flex justify-between items-center">
-              <div className="inline-flex rounded-lg shadow-sm bg-gray-50 p-1">
-                {["toutes", "terminee", "avenir"].map((tab) => (
-                  <button
-                    key={tab}
-                    onClick={() => setActiveTab(tab)}
-                    className={`px-6 py-2 rounded-md font-medium transition-all duration-200 ${
-                      activeTab === tab
-                        ? tab === "terminee"
-                          ? "bg-green-500 text-white shadow-md"
-                          : tab === "avenir"
-                          ? "bg-red-500 text-white shadow-md"
-                          : "bg-blue-500 text-white shadow-md"
-                        : "text-gray-600 hover:bg-gray-100"
-                    }`}
-                  >
-                    {tab === "toutes" ? "Toutes" : tab === "terminee" ? "Terminées" : "À venir"}
-                  </button>
-                ))}
-              </div>
-
-              <button
-                onClick={handleAddMeeting}
-                className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg flex items-center gap-2 shadow-md transition-all duration-200 hover:shadow-lg"
-              >
-                <PlusCircle size={20} />
-                Ajouter une Réunion 
-              </button>
+          <div className="flex items-center justify-between gap-4">
+            <div className="inline-flex rounded-lg shadow-sm bg-gray-50 p-1">
+              {["toutes", "terminee", "avenir"].map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => setActiveTab(tab)}
+                  className={`px-6 py-2 rounded-md font-medium transition-all duration-200 ${
+                    activeTab === tab
+                      ? tab === "terminee"
+                        ? "bg-green-500 text-white shadow-md"
+                        : tab === "avenir"
+                        ? "bg-red-500 text-white shadow-md"
+                        : "bg-blue-500 text-white shadow-md"
+                      : "text-gray-600 hover:bg-gray-100"
+                  }`}
+                >
+                  {tab === "toutes" ? "Toutes" : tab === "terminee" ? "Terminées" : "À venir"}
+                </button>
+              ))}
             </div>
 
-            {/* Deuxième ligne : Barre de recherche et filtre par date */}
-            <div className="flex gap-4">
-              <div className="flex-1">
-                <div className="relative">
-                  <input
-                    type="text"
-                    placeholder="Rechercher par sujet ou lieu..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  />
-                  <Search className="absolute left-3 top-2.5 text-gray-400 w-5 h-5" />
-                </div>
+            <div className="flex-1 max-w-md">
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="Rechercher par sujet ou lieu..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+                <Search className="absolute left-3 top-2.5 text-gray-400 w-5 h-5" />
               </div>
+            </div>
 
-              <div className="w-64">
-                <div className="relative">
-                  <input
-                    type="date"
-                    value={searchDate}
-                    onChange={(e) => setSearchDate(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  />
-                  <Calendar className="absolute left-3 top-2.5 text-gray-400 w-5 h-5" />
-                </div>
+            <div className="w-64">
+              <div className="relative">
+                <input
+                  type="date"
+                  value={searchDate}
+                  onChange={(e) => setSearchDate(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+                <Calendar className="absolute left-3 top-2.5 text-gray-400 w-5 h-5" />
               </div>
             </div>
           </div>
@@ -259,12 +255,12 @@ const ReunionExterne = () => {
               {filteredMeetings.map((meeting) => (
                 <div
                   key={meeting.id}
-                  className={`bg-white rounded-lg shadow-md transition-all duration-200 hover:shadow-lg ${
+                  className={`rounded-lg shadow-md transition-all duration-200 hover:shadow-lg ${
                     meeting.etat === "terminee"
-                      ? "border-l-4 bg-green-100 border-green-500 bg-green-50"
+                      ? "bg-green-50"
                       : meeting.etat === "avenir"
-                      ? "border-l-4 bg-red-100 border-red-500 bg-red-50"
-                      : "border-l-4 border-blue-500 bg-blue-50"
+                      ? "bg-red-50"
+                      : "bg-blue-50"
                   }`}
                 >
                   <div className="p-6">
@@ -303,16 +299,16 @@ const ReunionExterne = () => {
                           <select
                             value={meeting.etat}
                             onChange={(e) => handleStatusChange(meeting.id, e.target.value)}
-                            className={`border rounded-md px-3 py-1 text-sm focus:ring-2 focus:ring-opacity-50 ${
+                            className={`px-3 py-1.5 text-sm rounded-md font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-opacity-50 ${
                               meeting.etat === "terminee"
-                                ? "border-green-300 focus:ring-green-500 focus:border-green-500"
+                                ? "bg-green-100 text-green-800 border border-green-200 focus:ring-green-500"
                                 : meeting.etat === "avenir"
-                                ? "border-red-300 focus:ring-red-500 focus:border-red-500"
-                                : "border-blue-300 focus:ring-blue-500 focus:border-blue-500"
+                                ? "bg-red-100 text-red-800 border border-red-200 focus:ring-red-500"
+                                : "bg-blue-100 text-blue-800 border border-blue-200 focus:ring-blue-500"
                             }`}
                           >
-                            <option value="avenir">À venir</option>
-                            <option value="terminee">Terminée</option>
+                            <option value="avenir" className="bg-white text-gray-800">À venir</option>
+                            <option value="terminee" className="bg-white text-gray-800">Terminée</option>
                           </select>
                         </div>
                       </div>
@@ -336,14 +332,14 @@ const ReunionExterne = () => {
                             {meeting.pvAvailable ? (
                               <button
                                 onClick={() => handleViewPV(meeting.id)}
-                                className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200"
+                                className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200"
                               >
                                 Voir PV
                               </button>
                             ) : (
                               <button
                                 onClick={() => handleUploadPVClick(meeting)}
-                                className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200"
+                                className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200"
                               >
                                 Upload PV
                               </button>

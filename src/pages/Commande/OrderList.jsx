@@ -2,11 +2,13 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   fetchOrders,
-  deleteOrder
+  deleteOrder,
+  exportOrders
 } from "../../services/Orderservice";
 import OrderTable from "../../components/tables/OrderTable";
 import Toast from "../../components/Toast";
 import PopupMessage from "../../components/PopupMessage";
+import { Download, PlusCircle } from "lucide-react";
 
 export default function OrderList({ onSelectOrder, onEditOrder, onCreateNew }) {
   const [orders, setOrders] = useState([]);
@@ -72,6 +74,15 @@ export default function OrderList({ onSelectOrder, onEditOrder, onCreateNew }) {
     }
   };
 
+  const handleExportExcel = async () => {
+    try {
+      await exportOrders();
+      setToast({ open: true, type: 'success', message: "Export des commandes réussi" });
+    } catch (error) {
+      setToast({ open: true, type: 'error', message: "Erreur lors de l'export des commandes" });
+    }
+  };
+
   return (
     <div className="w-full max-w-6xl mx-auto">
       {toast.open && (
@@ -90,12 +101,19 @@ export default function OrderList({ onSelectOrder, onEditOrder, onCreateNew }) {
         />
       )}
       {/* Header */}
-      <div className="flex justify-end items-center mb-4 px-6 py-2">
-        <div /> {/* Keeps the button right-aligned */}
+      <div className="flex justify-end items-center gap-3 mb-4 px-6 py-2">
+        <button
+          onClick={handleExportExcel}
+          className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition"
+        >
+          <Download size={18} />
+          Exporter Excel
+        </button>
         <button
           onClick={onCreateNew}
-          className="bg-blue-600 text-white px-5 py-3 rounded-md hover:bg-blue-700 transition pr-3"
+          className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition"
         >
+          <PlusCircle size={18} />
           Nouvelle commande
         </button>
       </div>

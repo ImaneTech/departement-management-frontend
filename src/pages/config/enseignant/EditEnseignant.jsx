@@ -82,7 +82,7 @@ const EditEnseignant = () => {
         <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <InputField label="Nom" name="nom" value={enseignant.nom} onChange={handleChange} />
           <InputField label="Prénom" name="prenom" value={enseignant.prenom} onChange={handleChange} />
-          <InputField label="Téléphone" name="telephone" value={enseignant.telephone} onChange={handleChange} type="tel" />
+          <InputField label="Téléphone" name="telephone" value={enseignant.telephone} onChange={handleChange} type="number" />
           <InputField label="Email" name="email" value={enseignant.email} onChange={handleChange} type="email" />
           <InputField label="Date de naissance" name="dateNaissance" value={enseignant.dateNaissance} onChange={handleChange} type="date" />
           <InputField label="Adresse" name="adresse" value={enseignant.adresse} onChange={handleChange} />
@@ -102,7 +102,7 @@ const EditEnseignant = () => {
           <div>
             <label className="block font-semibold mb-1">Statut</label>
             <div className="space-y-2">
-              {["Permanent", "Vacataire", "Doctorant Moniteur"].map((val) => (
+              {["Permanent", "Vacataire", "Doctorant"].map((val) => (
                 <label key={val} className="flex items-center space-x-2">
                   <input type="radio" name="status" value={val} checked={enseignant.status === val} onChange={handleChange} />
                   <span>{val}</span>
