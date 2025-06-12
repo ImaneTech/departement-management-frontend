@@ -27,7 +27,7 @@ const departmentImages = {
 };
 const departmentNames = {
   1: "Physique",
-  2: "nformatique",
+  2: "Informatique",
   3: "Mathématiques",
   4: "Langue et Communication",
   5: "Mécanique",
