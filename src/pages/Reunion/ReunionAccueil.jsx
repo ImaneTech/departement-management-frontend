@@ -228,13 +228,13 @@ const ReunionsPage = () => {
         </div>
 
         {/* Liste des réunions */}
-        <div className="space-y-4">
-          {filteredMeetings.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-lg shadow-md">
-              <p className="text-gray-500 text-lg">Aucune réunion interne trouvée.</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ <div className="space-y-4">
+  {filteredMeetings.length === 0 ? (
+    <div className="text-center py-12 bg-white rounded-lg shadow-md">
+      <p className="text-gray-500 text-lg">Aucune réunion interne trouvée.</p>
+    </div>
+  ) : (
+    <div className="grid grid-cols-1 gap-4">
               {filteredMeetings.map((meeting) => (
                 <div
                   key={meeting.id}

@@ -80,6 +80,7 @@ const Profile = () => {
           firstName: user.prenom,
           lastName: user.nom,
           email: user.email,
+          telephone:user.telephone,
           departementId: user.departement
         })
       });

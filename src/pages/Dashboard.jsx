@@ -175,25 +175,25 @@ setDepartmentImage(deptId ? departmentImages[deptId] : defaultImg);
   }, []);
 
 return (
-<div className="min-h-screen p-4 bg-gray-100">
+<div className="min-h-screen p-4 bg-gray-50">
   {/* Department Image and Welcome Section at the very top */}
-  <div className="relative rounded-2xl overflow-hidden shadow-lg w-full max-w-6xl mx-auto h-64 mb-6">
-    <img
-      src={departmentImage}
-      alt={departmentNames[user?.departmentId] || "Département"}
-      className="w-full h-full object-cover"
-    />
-    <div className="absolute inset-0 bg-black/50 flex items-center justify-center p-4 text-center">
-      <div className="text-white">
-        <h1 className="text-3xl md:text-5xl font-bold drop-shadow-lg">
-          Bienvenue au Département {user?.departmentId ? departmentNames[user.departmentId] : ""}
-        </h1>
-        <p className="mt-3 text-xl md:text-2xl font-light drop-shadow">
-          Gérez votre charge horaire, réunions et commandes.
-        </p>
-      </div>
+<div className="relative rounded-2xl overflow-hidden shadow-lg w-full max-w-6xl mx-auto h-64 mb-6">
+  <img
+    src={departmentImage}
+    alt={departmentNames[user?.departmentId] || "Département"}
+    className="w-full h-full object-cover"
+  />
+  <div className="absolute inset-0 bg-black/50 flex items-center justify-center p-4 text-center">
+    <div className="text-white">
+      <h1 className="text-3xl md:text-5xl font-bold drop-shadow-lg">
+        Bienvenue au Département {user?.departmentId ? departmentNames[user.departmentId] : ""}
+      </h1>
+      <p className="mt-3 text-xl md:text-2xl font-light drop-shadow">
+        Gérez votre charge horaire, réunions et commandes.
+      </p>
     </div>
   </div>
+</div>
 
   {/* Stat Cards below the image */}
   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-6xl mx-auto mb-6">
