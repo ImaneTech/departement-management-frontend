@@ -102,7 +102,7 @@ const EditEnseignant = () => {
           <div>
             <label className="block font-semibold mb-1">Statut</label>
             <div className="space-y-2">
-              {["Permanent", "Vacataire", "Doctorant"].map((val) => (
+              {["Permanent", "Vacataire", "DoctorantMoniteur"].map((val) => (
                 <label key={val} className="flex items-center space-x-2">
                   <input type="radio" name="status" value={val} checked={enseignant.status === val} onChange={handleChange} />
                   <span>{val}</span>

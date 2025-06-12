@@ -146,7 +146,7 @@ const AjouterEnseignant = () => {
                 <input type="radio" name="status" value="Vacataire" checked={enseignant.status === 'Vacataire'} onChange={handleChange} /> Vacataire
               </label><br />
               <label>
-                <input type="radio" name="status" value="Doctorant" checked={enseignant.status === 'Doctorant'} onChange={handleChange} /> Doctorant
+                <input type="radio" name="status" value="DoctorantMoniteur" checked={enseignant.status === 'DoctorantMoniteur'} onChange={handleChange} /> Doctorant Moniteur
               </label>
             </div>
           </div>

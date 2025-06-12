@@ -21,7 +21,7 @@ const CreateMeetingForm = () => {
   const token = localStorage.getItem('access_token');
 
   useEffect(() => {
-    fetch('http://localhost:8080/api/reunions/enseignants', {
+    fetch(`http://localhost:8080/api/reunions/enseignants`, {
       headers: { 'Authorization': `Bearer ${token}` }
     })
       .then((res) => {
