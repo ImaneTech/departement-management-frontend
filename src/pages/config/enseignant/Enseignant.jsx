@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { PlusCircle, Search, Calendar, Filter, ArrowLeft } from "lucide-react";
 
 import { FaPlus, FaFileUpload } from "react-icons/fa";
 import { getAllEnseignants, deleteEnseignant } from "../../../services/enseignantService";
@@ -113,7 +114,7 @@ export default function EnseignantList() {
               onClick={() => navigate("/add-enseignant")}
               className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium flex items-center gap-2"
             >
-              <FaPlus /> Ajouter un Enseignant
+                 <PlusCircle size={18} />Ajouter un Enseignant
             </button>
           </div>
         </div>

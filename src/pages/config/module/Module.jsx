@@ -1,6 +1,7 @@
 import Header from "../../../layouts/Header";
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { PlusCircle } from "lucide-react";
 import { FaPlus, FaFileUpload } from "react-icons/fa";
 import ModuleTable from "../../../components/tables/ModuleTable";
 import PopupMessage from "../../../components/PopupMessage";
@@ -104,7 +105,7 @@ export default function ModuleList() {
                 onClick={() => navigate("/add-module")}
                 className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium flex items-center gap-2"
               >
-                <FaPlus /> Ajouter un module
+                 <PlusCircle size={18} /> Ajouter un module
               </button>
             </div>
           </div>

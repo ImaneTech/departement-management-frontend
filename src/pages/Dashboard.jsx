@@ -9,7 +9,7 @@ import chimieImg from "../assets/chemistry.png";
 import informatiqueImg from "../assets/informatique.jpg";
 import mecaniqueImg from "../assets/mecanique.png";
 import physiqueImg from "../assets/physique.png";
-import terreImg from "../assets/giology.jpg";
+import terreImg from "../assets/terre.jpg";
 import vieImg from "../assets/chimestry.jpg"; 
 import { fetchRecentActivities } from "../services/activityService";
 import { fetchUpcomingMeetings, fetchDashboardCounts } from "../services/meetingService";
@@ -227,7 +227,7 @@ return (
   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-6xl mx-auto">
   {/* Activité Récente */}
   <div className="bg-white p-6 rounded-2xl shadow-lg h-full">
-    <h2 className="text-xl font-semibold mb-4 text-gray-800">Activité Récente</h2>
+    <h2 className="text-xl font-semibold mb-4 text-gray-800">Activités récentes</h2>
     <ul className="space-y-3">
       {recentActivities.length > 0 ? (
         recentActivities.map((activity, index) => (
