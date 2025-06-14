@@ -12,9 +12,8 @@ export default function EnseignantTable({
       <thead className="bg-gray-100 text-gray-700 border-b border-gray-300">
         <tr>
           <th className="px-6 py-4">Nom</th>
-          <th className="px-6 py-4">Prénom</th>
-          <th className="px-6 py-4">Email</th>
-          <th className="px-6 py-4">Téléphone</th>
+          <th className="px-6 py-4 whitespace-nowrap">Prénom</th>
+          <th className="px-6 py-4 whitespace-nowrap">Email</th>
           <th className="px-6 py-4">Status</th>
           <th className="px-6 py-4">Actions</th>
         </tr>
@@ -30,9 +29,8 @@ export default function EnseignantTable({
           enseignants.map((enseignant) => (
             <tr key={enseignant.idEnseignent} className="border-b border-gray-200 hover:bg-gray-50">
               <td className="px-6 py-4">{enseignant.nom}</td>
-              <td className="px-6 py-4">{enseignant.prenom}</td>
-              <td className="px-6 py-4">{enseignant.email}</td>
-              <td className="px-6 py-4">{enseignant.telephone}</td>
+              <td className="px-6 py-4 ">{enseignant.prenom}</td>
+              <td className="px-6 py-4 ">{enseignant.email}</td>
               <td className="px-6 py-4">{enseignant.status}</td>
               <td className="px-6 py-4">
                 <div className="flex justify-center items-center gap-4">

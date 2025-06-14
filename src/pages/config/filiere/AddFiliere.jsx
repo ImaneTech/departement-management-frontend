@@ -99,15 +99,15 @@ function AddFiliereForm() {
           />
         )}
 
-        <div className="flex items-center mb-6">
+        <div className="flex items-center gap-4 mb-6">
           <button
-            onClick={() => navigate("/filiere")}
-            className="mr-4 p-2 hover:bg-gray-100 rounded-full transition-colors"
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300"
+            onClick={() => navigate('/filiere')}
           >
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
+            <ArrowLeft className="w-5 h-5 text-gray-600" />
           </button>
           <h2 className="text-2xl font-bold text-gray-700">
-            Ajouter une Nouvelle Filière
+            Ajouter une Filière
           </h2>
         </div>
 
@@ -122,39 +122,36 @@ function AddFiliereForm() {
               required
             />
           </div>
-<div className="flex flex-col space-y-2">
-  <Label htmlFor="cycle">Cycle / Grade *</Label>
-  <select
-    id="cycle"
-    name="cycle"
-    value={filiere.cycle}
-    onChange={(e) => handleSelectChange("cycle", e.target.value)}
-    className="border rounded px-3 py-2"
-  >
-    <option value="Licence">Licence</option>
-    <option value="Master">Master</option>
-    <option value="Ingénieur">Ingénieur</option>
-    <option value="DEUST">DEUST</option>
-  </select>
-</div>
-
-
-       < div className="flex flex-col space-y-2">
-  <Label htmlFor="etat">État *</Label>
-  <select
-    id="etat"
-    name="etat"
-    value={filiere.etat}
-    onChange={(e) => handleSelectChange("etat", e.target.value)}
-    className="border rounded px-3 py-2"
-  >
-    <option value="">Sélectionner un état</option>
-    <option value="Active">Active</option>
-    <option value="Inactive">Inactive</option>
-    <option value="En cours d'accréditation">En cours d'accréditation</option>
-  </select>
-</div>
-
+          <div className="flex flex-col space-y-2">
+            <Label htmlFor="cycle">Cycle / Grade *</Label>
+            <select
+              id="cycle"
+              name="cycle"
+              value={filiere.cycle}
+              onChange={(e) => handleSelectChange("cycle", e.target.value)}
+              className="border rounded px-3 py-2"
+            >
+              <option value="Licence">Licence</option>
+              <option value="Master">Master</option>
+              <option value="Ingénieur">Ingénieur</option>
+              <option value="DEUST">DEUST</option>
+            </select>
+          </div>
+          <div className="flex flex-col space-y-2">
+            <Label htmlFor="etat">État *</Label>
+            <select
+              id="etat"
+              name="etat"
+              value={filiere.etat}
+              onChange={(e) => handleSelectChange("etat", e.target.value)}
+              className="border rounded px-3 py-2"
+            >
+              <option value="">Sélectionner un état</option>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+              <option value="En cours d'accréditation">En cours d'accréditation</option>
+            </select>
+          </div>
           <div className="flex flex-col space-y-2">
             <Label htmlFor="nombreSemestre">Nombre de Semestres</Label>
             <Input
@@ -166,7 +163,6 @@ function AddFiliereForm() {
               onChange={handleChange}
             />
           </div>
-
           <div className="flex flex-col space-y-2">
             <Label htmlFor="capacite">Capacité</Label>
             <Input
@@ -178,7 +174,6 @@ function AddFiliereForm() {
               onChange={handleChange}
             />
           </div>
-
           <div className="flex flex-col space-y-2">
             <Label htmlFor="niveauAdmission">Niveau d'Admission</Label>
             <Input
@@ -188,7 +183,6 @@ function AddFiliereForm() {
               onChange={handleChange}
             />
           </div>
-
           <div className="flex flex-col space-y-2">
             <Label htmlFor="dateCreation">Date de Création</Label>
             <Input
@@ -199,7 +193,6 @@ function AddFiliereForm() {
               onChange={handleChange}
             />
           </div>
-
           <div className="flex flex-col space-y-2">
             <Label htmlFor="responsable">Responsable</Label>
             <Input
@@ -209,7 +202,6 @@ function AddFiliereForm() {
               onChange={handleChange}
             />
           </div>
-
           <div className="flex flex-col space-y-2 col-span-2">
             <Label htmlFor="description">Description</Label>
             <Textarea
@@ -220,7 +212,6 @@ function AddFiliereForm() {
               onChange={handleChange}
             />
           </div>
-
           <div className="col-span-2 flex justify-end space-x-4 pt-4">
             <button
               type="button"

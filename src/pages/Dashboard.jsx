@@ -27,7 +27,7 @@ const departmentImages = {
   6:vieImg, // department with id=6
   7:terreImg, // department with id=7
   8: electriqueImg,  // department with id=8
-  9:chimieImg, // department with id=9
+  9:terreImg, // department with id=9
 
 };
 const departmentNames = {

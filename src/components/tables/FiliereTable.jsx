@@ -18,7 +18,7 @@ export default function FiliereTable({
                 <th className="px-6 py-4 whitespace-nowrap">Cycle</th>
                 <th className="px-6 py-4 whitespace-nowrap">Responsable</th>
                 <th className="px-6 py-4 whitespace-nowrap">Capacité</th>
-                <th className="px-6 py-4 whitespace-nowrap">Date de création</th>
+                <th className="px-6 py-4 whitespace-nowrap">Niveau d'admission</th>
                 <th className="px-6 py-4 whitespace-nowrap">Actions</th>
               </tr>
             </thead>
@@ -48,11 +48,7 @@ export default function FiliereTable({
                     <td className="px-6 py-4 ">{filiere.cycle}</td>
                     <td className="px-6 py-4 ">{filiere.responsable}</td>
                     <td className="px-6 py-4 ">{filiere.capacite}</td>
-                    <td className="px-6 py-4 ">
-                      {filiere.dateCreation
-                        ? new Date(filiere.dateCreation).toLocaleDateString()
-                        : "-"}
-                    </td>
+                    <td className="px-6 py-4 ">{filiere.niveauAdmission || "-"}</td>
                     <td className="px-6 py-4">
                       <div className="flex justify-center items-center gap-4">
                         <button

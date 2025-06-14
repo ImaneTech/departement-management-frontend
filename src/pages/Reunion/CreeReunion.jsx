@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Toast from "../../components/Toast";
 import PopupMessage from "../../components/PopupMessage";
+import { ArrowLeft } from "lucide-react";
+import { useNavigate } from 'react-router-dom';
 
 const CreateMeetingForm = () => {
   const [formData, setFormData] = useState({
@@ -19,6 +21,7 @@ const CreateMeetingForm = () => {
   const [cancelPopup, setCancelPopup] = useState({ open: false });
   const dropdownRef = useRef(null);
   const token = localStorage.getItem('access_token');
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetch(`http://localhost:8080/api/reunions/enseignants`, {
@@ -144,7 +147,17 @@ const CreateMeetingForm = () => {
         />
       )}
       <div className="flex-1 p-10">
-        <h2 className="text-3xl font-bold mb-8">Créer une réunion</h2>
+        <div className="flex items-center gap-4 mb-6">
+          <button
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300"
+            onClick={() => navigate('/reunions/mes-reunions')}
+          >
+            <ArrowLeft className="w-5 h-5 text-gray-600" />
+          </button>
+          <h2 className="text-2xl font-bold text-gray-700">
+            Créer une réunion
+          </h2>
+        </div>
 
         <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">

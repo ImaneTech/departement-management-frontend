@@ -100,7 +100,7 @@ const GenererGroupesPage1New = () => {
     };
 
     // Optional: show a popup for success before navigating
-    setPopup({ open: true, type: 'success', message: 'Groupes générés avec succès !' });
+    setPopup({ open: true, type: 'success', message: 'Informations enregistrées. Passez à l\'étape suivante.' });
     setTimeout(() => {
       setPopup({ ...popup, open: false });
       navigate('/affectation/modules', {
@@ -136,7 +136,7 @@ const GenererGroupesPage1New = () => {
         >
           <ArrowLeft className="w-5 h-5 text-gray-600" />
         </button>
-        <h1 className="text-2xl font-bold">Génération des Groupes</h1>
+        <h1 className="text-2xl font-bold">Nouvelle Affectation - Étape 1</h1>
       </div>
       <div className="bg-white p-6 rounded shadow mb-8 space-y-4">
         <div className="grid grid-cols-2 gap-6">

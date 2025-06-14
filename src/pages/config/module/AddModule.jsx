@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createModule } from '../../../services/moduleService';
 import { FaSave, FaTimes } from "react-icons/fa";
+import { ArrowLeft } from "lucide-react";
 
 import Toast from '../../../components/Toast';
 import PopupMessage from '../../../components/PopupMessage';
@@ -62,154 +63,161 @@ const AjouterModule = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      {toast.open && (
-        <Toast
-          type={toast.type}
-          message={toast.message}
-          onClose={() => setToast({ ...toast, open: false })}
-        />
-      )}
-      {popup.open && (
-        <PopupMessage
-          type={popup.type}
-          message={popup.message}
-          onClose={() => setPopup({ ...popup, open: false })}
-          onOk={() => setPopup({ ...popup, open: false })}
-        />
-      )}
-      <div className="max-w-4xl mx-auto bg-white rounded-lg shadow-md p-6">
-        <h2 className="text-2xl font-bold mb-6 text-gray-800">Ajouter un Module</h2>
-        
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-2 gap-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Intitulé du module *
-              </label>
-              <input
-                type="text"
-                name="intitule"
-                value={formData.intitule}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Semestre *
-              </label>
-              <select
-                name="semestre"
-                value={formData.semestre}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-                required
-              >
-                <option value="">Sélectionner un semestre</option>
-                <option value="S1">Semestre 1</option>
-                <option value="S2">Semestre 2</option>
-                <option value="S3">Semestre 3</option>
-                <option value="S4">Semestre 4</option>
-                <option value="S5">Semestre 5</option>
-                <option value="S6">Semestre 6</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Heures totales *
-              </label>
-              <input
-                type="number"
-                name="heuresTotales"
-                value={formData.heuresTotales}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-                required
-                min="0"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Heures de cours *
-              </label>
-              <input
-                type="number"
-                name="heuresCours"
-                value={formData.heuresCours}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-                required
-                min="0"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Heures de TD *
-              </label>
-              <input
-                type="number"
-                name="heuresTD"
-                value={formData.heuresTD}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-                required
-                min="0"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Heures de TP *
-              </label>
-              <input
-                type="number"
-                name="heuresTP"
-                value={formData.heuresTP}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-                required
-                min="0"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Type de sortie
-              </label>
-              <select
-                name="sortie"
-                value={formData.sortie}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-              >
-                <option value="sans">Sans sortie</option>
-                <option value="avec">Avec sortie</option>
-              </select>
-            </div>
-
-            {formData.sortie === 'avec' && (
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Heures de sortie *
-                </label>
-                <input
-                  type="number"
-                  name="NbrheurSortie"
-                  value={formData.NbrheurSortie}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-                  required
-                  min="0"
-                />
-              </div>
-            )}
+    <div className="min-h-screen flex bg-gray-50">
+      <div className="flex-1 p-10">
+        <div className="flex items-center gap-4 mb-6">
+          <button
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300"
+            onClick={() => navigate('/module')}
+          >
+            <ArrowLeft className="w-5 h-5 text-gray-600" />
+          </button>
+          <h2 className="text-2xl font-bold text-gray-700">
+            Ajouter un Module
+          </h2>
+        </div>
+        {toast.open && (
+          <Toast
+            type={toast.type}
+            message={toast.message}
+            onClose={() => setToast({ ...toast, open: false })}
+          />
+        )}
+        {popup.open && (
+          <PopupMessage
+            type={popup.type}
+            message={popup.message}
+            onClose={() => setPopup({ ...popup, open: false })}
+            onOk={() => setPopup({ ...popup, open: false })}
+          />
+        )}
+        <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-md p-8 grid grid-cols-1 sm:grid-cols-2 gap-6 w-full">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Intitulé du module *
+            </label>
+            <input
+              type="text"
+              name="intitule"
+              value={formData.intitule}
+              onChange={handleChange}
+              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+              required
+            />
           </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Semestre *
+            </label>
+            <select
+              name="semestre"
+              value={formData.semestre}
+              onChange={handleChange}
+              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+              required
+            >
+              <option value="">Sélectionner un semestre</option>
+              <option value="S1">Semestre 1</option>
+              <option value="S2">Semestre 2</option>
+              <option value="S3">Semestre 3</option>
+              <option value="S4">Semestre 4</option>
+              <option value="S5">Semestre 5</option>
+              <option value="S6">Semestre 6</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Heures totales *
+            </label>
+            <input
+              type="number"
+              name="heuresTotales"
+              value={formData.heuresTotales}
+              onChange={handleChange}
+              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+              required
+              min="0"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Heures de cours *
+            </label>
+            <input
+              type="number"
+              name="heuresCours"
+              value={formData.heuresCours}
+              onChange={handleChange}
+              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+              required
+              min="0"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Heures de TD *
+            </label>
+            <input
+              type="number"
+              name="heuresTD"
+              value={formData.heuresTD}
+              onChange={handleChange}
+              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+              required
+              min="0"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Heures de TP *
+            </label>
+            <input
+              type="number"
+              name="heuresTP"
+              value={formData.heuresTP}
+              onChange={handleChange}
+              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+              required
+              min="0"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Type de sortie
+            </label>
+            <select
+              name="sortie"
+              value={formData.sortie}
+              onChange={handleChange}
+              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+            >
+              <option value="sans">Sans sortie</option>
+              <option value="avec">Avec sortie</option>
+            </select>
+          </div>
+
+          {formData.sortie === 'avec' && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Heures de sortie *
+              </label>
+              <input
+                type="number"
+                name="NbrheurSortie"
+                value={formData.NbrheurSortie}
+                onChange={handleChange}
+                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                required
+                min="0"
+              />
+            </div>
+          )}
 
           <div className="flex justify-end space-x-4 pt-6">
             <button
