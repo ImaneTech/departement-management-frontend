@@ -92,8 +92,8 @@ const FormulaireReunion = () => {
             >
               <ArrowLeft className="w-5 h-5 text-gray-600" />
             </button>
-            <h2 className="text-2xl font-bold text-blue-800">
-              Ajouter une réunion reçue par email
+            <h2 className="text-2xl font-bold text-gray-800">
+              Ajouter une réunion externe
             </h2>
           </div>
 

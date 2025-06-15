@@ -100,7 +100,7 @@ const GenererGroupesPage1New = () => {
     };
 
     // Optional: show a popup for success before navigating
-    setPopup({ open: true, type: 'success', message: 'Groupes générés avec succès !' });
+    setPopup({ open: true, type: 'success', message: 'Informations enregistrées. Passez à l\'étape suivante.' });
     setTimeout(() => {
       setPopup({ ...popup, open: false });
       navigate('/affectation/modules', {
