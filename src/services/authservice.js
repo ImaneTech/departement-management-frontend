@@ -1,4 +1,4 @@
-const API_URL = 'department-management-backend-production.up.railway.app/api';
+const API_URL = 'http://localhost:8080/api';
 
 // Helper function for common headers
 const getHeaders = (includeAuth = true) => {
