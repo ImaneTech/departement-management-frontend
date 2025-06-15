@@ -25,8 +25,8 @@ const GenererGroupesPage1New = () => {
   const programmeToSemesters = {
     DEUST: ["S1", "S2", "S3", "S4"],
     Licence: ["S5", "S6"],
-    Master: ["S7", "S8", "S9", "S10"],
-    Ingénierie: ["S5", "S6", "S7", "S8", "S9", "S10"],
+    Master: ["S1", "S2", "S3", "S4"],
+    Ingénierie: ["S1", "S2", "S3", "S4", "S5", "S6"],
   };
 
   const [filieres, setFilieres] = useState([]);

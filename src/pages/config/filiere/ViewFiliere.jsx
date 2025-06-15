@@ -79,7 +79,7 @@ const ViewFiliere = () => {
 
             <div className="bg-white shadow rounded-xl p-8">
               <dl className="grid grid-cols-2 gap-6">
-                <InfoRow label="Nom" value={filiere.nom} />
+                <InfoRow label="Intitulé" value={filiere.nom} />
                 <InfoRow label="Code" value={filiere.code} />
                 <InfoRow label="Cycle" value={filiere.cycle} />
                 <InfoRow label="Capacité" value={filiere.capacite} />

@@ -6,7 +6,6 @@ import {
   fetchModules,
   fetchEnseignants,
   saveCharges,
-  checkModuleAffectation
 } from '../../services/chargeService';
 import Toast from '../../components/Toast';
 import PopupMessage from '../../components/PopupMessage';
@@ -45,7 +44,6 @@ const GenererGroupesPage2New = () => {
   const [affectations, setAffectations] = useState([]);
   const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
   const [popup, setPopup] = useState({ open: false, type: 'success', message: '' });
-  const [isModuleAffected, setIsModuleAffected] = useState(false);
 
   const moduleOptions = modules.map((mod) => ({
     value: mod.idModule,
@@ -82,33 +80,6 @@ const GenererGroupesPage2New = () => {
     fetchData();
   }, [token]);
 
-  // Vérifier si le module est déjà affecté dans la session
-  useEffect(() => {
-    const checkModule = async () => {
-      if (selectedModule && selectedSession && selectedFiliere?.id) {
-        try {
-          const isAffected = await checkModuleAffectation(token, {
-            moduleId: selectedModule,
-            session: selectedSession,
-            filiereId: selectedFiliere.id
-          });
-          setIsModuleAffected(isAffected);
-          if (isAffected) {
-            setToast({
-              open: true,
-              type: 'error',
-              message: 'Ce module a déjà été affecté dans cette session pour cette filière.'
-            });
-            setSelectedModule('');
-          }
-        } catch (error) {
-          console.error('Erreur lors de la vérification du module:', error);
-        }
-      }
-    };
-    checkModule();
-  }, [selectedModule, selectedSession, selectedFiliere?.id, token]);
-
   const toggleGroupeSelection = (groupe) => {
     setGroupesSelectionnes((prev) =>
       prev.includes(groupe)
@@ -116,6 +87,7 @@ const GenererGroupesPage2New = () => {
         : [...prev, groupe]
     );
   };
+const estCoordinateur = selectedEnseignant === selectedCoordinateur;
 
   const calculerTotalHeures = (enseignantNom) => {
     const module = modules.find((m) => String(m.idModule) === String(selectedModule));
@@ -152,14 +124,20 @@ const GenererGroupesPage2New = () => {
 
   const handleAffecter = (e) => {
     e.preventDefault();
-    if (groupesSelectionnes.length === 0 || !selectedEnseignant) {
-      setToast({ open: true, type: 'error', message: 'Veuillez sélectionner au moins un groupe et un enseignant.' });
-      return;
-    }
-    if (isModuleAffected) {
-      setToast({ open: true, type: 'error', message: 'Ce module a déjà été affecté dans cette session.' });
-      return;
-    }
+    if (!selectedEnseignant) {
+  setToast({ open: true, type: 'error', message: 'Veuillez sélectionner un enseignant.' });
+  return;
+}
+
+const isCoordinateur = selectedEnseignant === selectedCoordinateur;
+
+if (groupesSelectionnes.length === 0 && !isCoordinateur) {
+  setToast({ open: true, type: 'error', message: 'Veuillez sélectionner au moins un groupe ou définir l’enseignant comme coordinateur.' });
+ 
+  return;
+}
+
+    
     const enseignantNom = enseignants.find((e) => String(e.id) === String(selectedEnseignant))?.nom || selectedEnseignant;
     const coordinateurNom = enseignants.find((e) => String(e.id) === String(selectedCoordinateur))?.nom || '';
     const newAffectations = groupesSelectionnes.map((groupe) => ({
@@ -195,10 +173,6 @@ const GenererGroupesPage2New = () => {
     }
     if (!selectedModule) {
       setToast({ open: true, type: 'error', message: 'Veuillez sélectionner un module.' });
-      return;
-    }
-    if (isModuleAffected) {
-      setToast({ open: true, type: 'error', message: 'Ce module a déjà été affecté dans cette session.' });
       return;
     }
     const module = modules.find((m) => String(m.idModule) === String(selectedModule));
@@ -256,8 +230,6 @@ const GenererGroupesPage2New = () => {
       setGroupesSelectionnes([]);
       setSelectedEnseignant('');
       setSelectedCoordinateur('');
-      setSelectedModule('');
-      setIsModuleAffected(true);
     } catch (error) {
       setToast({ open: true, type: 'error', message: "Erreur lors de l'enregistrement des affectations." });
     }
@@ -313,7 +285,6 @@ const GenererGroupesPage2New = () => {
               className="text-sm"
               classNamePrefix="react-select"
               isClearable
-              isDisabled={isModuleAffected}
             />
           </div>
           <div>
@@ -326,7 +297,6 @@ const GenererGroupesPage2New = () => {
               className="text-sm"
               classNamePrefix="react-select"
               isClearable
-              isDisabled={isModuleAffected}
             />
           </div>
           <div>
@@ -358,7 +328,7 @@ const GenererGroupesPage2New = () => {
                       <input
                         type="checkbox"
                         checked={groupesSelectionnes.includes(groupe) || dejaAffecte}
-                        disabled={dejaAffecte || isModuleAffected}
+                        disabled={dejaAffecte}
                         onChange={() => toggleGroupeSelection(groupe)}
                         className="accent-blue-600"
                       />
@@ -382,7 +352,6 @@ const GenererGroupesPage2New = () => {
               className="text-sm"
               classNamePrefix="react-select"
               isClearable
-              isDisabled={isModuleAffected}
             />
           </div>
         </div>
@@ -390,9 +359,10 @@ const GenererGroupesPage2New = () => {
           <button
             type="submit"
             className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
-            disabled={!selectedModule || !selectedEnseignant || groupesSelectionnes.length === 0 || isModuleAffected}
+            disabled={!selectedModule || !selectedEnseignant || (!estCoordinateur && groupesSelectionnes.length === 0)}
+
           >
-            Affecter
+            Affecter 
           </button>
         </div>
       </form>
@@ -475,7 +445,6 @@ const GenererGroupesPage2New = () => {
             <button
               onClick={handleEnregistrer}
               className="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700 font-medium"
-              disabled={isModuleAffected}
             >
               Enregistrer les Affectations
             </button>

@@ -82,7 +82,7 @@ const ReunionExterne = () => {
 
       if (response.ok) {
         setMeetings(meetings.map(meeting => 
-          meeting.id === id ? { ...meeting, status: newStatus } : meeting
+          meeting.id === id ? { ...meeting, etat: newStatus } : meeting
         ));
         setToastMessage("Le statut de la réunion a été mis à jour avec succès.");
         setToastType("success");
