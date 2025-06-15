@@ -68,6 +68,17 @@ const CreateMeetingForm = () => {
     });
   };
 
+  const areAllProfessorsSelected = () => {
+    return professors.length > 0 && formData.invitedProfessors.length === professors.length;
+  };
+
+  const toggleSelectAll = () => {
+    setFormData((prev) => ({
+      ...prev,
+      invitedProfessors: areAllProfessorsSelected() ? [] : professors
+    }));
+  };
+
   const resetForm = () => {
     setFormData({
       subject: '',
@@ -93,7 +104,7 @@ const CreateMeetingForm = () => {
       enseignants: formData.invitedProfessors.map((prof) => ({
         idEnseignent: prof.id
       })),
-      categorie: "INTERNE" 
+      categorie: "INTERNE"
     };
 
     try {
@@ -223,7 +234,19 @@ const CreateMeetingForm = () => {
             </div>
 
             {showDropdown && (
-              <div className="absolute z-10 mt-2 bg-white border border-gray-300 rounded shadow w-full max-h-48 overflow-y-auto">
+              <div className="absolute z-10 mt-2 bg-white border border-gray-300 rounded shadow w-full max-h-60 overflow-y-auto">
+                {/* Checkbox Tout sélectionner */}
+                <label className="flex items-center p-2 hover:bg-gray-100 cursor-pointer border-b border-gray-200">
+                  <input
+                    type="checkbox"
+                    checked={areAllProfessorsSelected()}
+                    onChange={toggleSelectAll}
+                    className="mr-2 accent-blue-600"
+                  />
+                  Tout sélectionner
+                </label>
+
+                {/* Liste des professeurs */}
                 {professors.map((prof) => (
                   <label
                     key={prof.id}
