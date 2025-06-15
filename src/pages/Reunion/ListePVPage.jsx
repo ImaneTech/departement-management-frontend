@@ -24,13 +24,13 @@ const ListePVPage = () => {
         });
 
         if (!response.ok) {
-          throw new Error("Erreur lors du chargement des PVs");
+          throw new Error("Une erreur est survenue lors du chargement des procès-verbaux");
         }
 
         const data = await response.json();
         setPvList(data);
       } catch (error) {
-        setToastMessage("Erreur lors du chargement des procès-verbaux.");
+        setToastMessage("Une erreur est survenue lors du chargement des procès-verbaux. Veuillez réessayer.");
         setToastType("error");
         setShowToast(true);
       } finally {

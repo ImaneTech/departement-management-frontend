@@ -17,7 +17,7 @@ const UploadPVModal = ({ isOpen, onClose, meetingId, onUploadSuccess }) => {
 
   const handleUpload = async () => {
     if (!selectedFile) {
-      setToastMessage("Veuillez sélectionner un fichier.");
+      setToastMessage("Veuillez sélectionner un fichier à télécharger.");
       setToastType("error");
       setShowToast(true);
       return;
@@ -29,7 +29,7 @@ const UploadPVModal = ({ isOpen, onClose, meetingId, onUploadSuccess }) => {
 
     try {
       const response = await fetch(`http://localhost:8080/api/reunions/${meetingId}/upload-pv`, {
-        method: "POST",    method: "POST",
+        method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -38,21 +38,21 @@ const UploadPVModal = ({ isOpen, onClose, meetingId, onUploadSuccess }) => {
 
       if (response.ok) {
         const data = await response.json();
-        setToastMessage("PV téléchargé avec succès !");
+        setToastMessage("Le procès-verbal a été téléchargé avec succès !");
         setToastType("success");
         setShowToast(true);
         setSelectedFile(null);
-        onUploadSuccess(); // Appeler la fonction de succès du parent
+        onUploadSuccess();
         onClose();
       } else {
         const errorText = await response.text();
-        setToastMessage(`Erreur lors de l'upload du PV: ${errorText}`);
+        setToastMessage(`Erreur lors du téléchargement du procès-verbal : ${errorText}`);
         setToastType("error");
         setShowToast(true);
       }
     } catch (error) {
       console.error(error.message);
-      setToastMessage("Erreur lors de l'upload du PV.");
+      setToastMessage("Une erreur est survenue lors du téléchargement du procès-verbal. Veuillez réessayer.");
       setToastType("error");
       setShowToast(true);
     } finally {

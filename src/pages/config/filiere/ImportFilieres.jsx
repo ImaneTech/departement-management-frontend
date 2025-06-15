@@ -23,7 +23,7 @@ const ImportFilieres = () => {
         setFile(selectedFile);
         setError('');
       } else {
-        setToast({ open: true, type: 'error', message: "Veuillez sélectionner un fichier Excel valide" });
+        setToast({ open: true, type: 'error', message: "Veuillez sélectionner un fichier Excel valide (.xlsx ou .xls)" });
       }
     }
   };
@@ -31,7 +31,7 @@ const ImportFilieres = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!file) {
-      setToast({ open: true, type: 'error', message: "Veuillez sélectionner un fichier" });
+      setToast({ open: true, type: 'error', message: "Veuillez sélectionner un fichier Excel à importer." });
       return;
     }
 

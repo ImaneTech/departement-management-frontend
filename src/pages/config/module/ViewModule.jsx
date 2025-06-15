@@ -22,7 +22,7 @@ const ViewModule = () => {
         setModule(data);
       } catch (err) {
         setError(err.message);
-        setToast({ open: true, type: 'error', message: 'Erreur lors du chargement du module' });
+        setToast({ open: true, type: 'error', message: 'Une erreur est survenue lors du chargement des données du module. Veuillez réessayer.' });
       } finally {
         setLoading(false);
       }
@@ -30,9 +30,9 @@ const ViewModule = () => {
     fetchModule();
   }, [id]);
 
-  if (loading) return <div>Chargement...</div>;
-  if (error) return <div>Erreur: {error}</div>;
-  if (!module) return <div>Module non trouvé</div>;
+  if (loading) return <div className="text-gray-600">Chargement en cours...</div>;
+  if (error) return <div className="text-red-600">Une erreur est survenue : {error}</div>;
+  if (!module) return <div className="text-red-600">Aucun module trouvé avec cet identifiant.</div>;
 
   return (
     <div className="min-h-screen flex">

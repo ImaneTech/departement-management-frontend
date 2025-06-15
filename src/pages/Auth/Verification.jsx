@@ -18,7 +18,7 @@ const VerificationCodeStep = () => {
   // Redirect if email is missing
   useEffect(() => {
     if (!email) {
-      setToast({ open: true, type: 'error', message: "Email manquant. Redirection vers l'inscription." });
+      setToast({ open: true, type: 'error', message: "Email manquant. Vous allez être redirigé vers la page d'inscription." });
       setTimeout(() => navigate("/register"), 2000);
     }
   }, [email, navigate]);
@@ -32,13 +32,13 @@ const VerificationCodeStep = () => {
     setLoading(true);
     try {
       const result = await authService.verifyCode(email, code);
-      setPopup({ open: true, type: 'success', message: result.message || "Email vérifié avec succès!" });
+      setPopup({ open: true, type: 'success', message: result.message || "Votre email a été vérifié avec succès !" });
       setTimeout(() => {
         setPopup({ ...popup, open: false });
         navigate("/login");
       }, 2000);
     } catch (error) {
-      setToast({ open: true, type: 'error', message: "Échec de la vérification : " + (error.message || 'Code incorrect') });
+      setToast({ open: true, type: 'error', message: "Échec de la vérification : " + (error.message || 'Code de vérification incorrect. Veuillez réessayer.') });
     } finally {
       setLoading(false);
     }

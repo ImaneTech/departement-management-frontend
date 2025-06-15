@@ -33,11 +33,11 @@ export default function PasswordSetup({ initialData, onNext }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (formData.password !== formData.confirmPassword) {
-      setToast({ open: true, type: 'error', message: 'Les mots de passe ne correspondent pas' });
+      setToast({ open: true, type: 'error', message: 'Les mots de passe ne correspondent pas. Veuillez vérifier votre saisie.' });
       return;
     }
     if (formData.password.length < 8) {
-      setToast({ open: true, type: 'error', message: 'Le mot de passe doit contenir au moins 8 caractères' });
+      setToast({ open: true, type: 'error', message: 'Le mot de passe doit contenir au moins 8 caractères pour assurer la sécurité de votre compte.' });
       return;
     }
     onNext({ password: formData.password, confirmPassword: formData.confirmPassword });

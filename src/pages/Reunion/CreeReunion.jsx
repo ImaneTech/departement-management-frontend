@@ -19,9 +19,14 @@ const CreateMeetingForm = () => {
   const [showDropdown, setShowDropdown] = useState(false);
   const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
   const [cancelPopup, setCancelPopup] = useState({ open: false });
+  const [confirmPopup, setConfirmPopup] = useState({ open: false });
   const dropdownRef = useRef(null);
   const token = localStorage.getItem('access_token');
   const navigate = useNavigate();
+  const [popupMessage, setPopupMessage] = useState('');
+  const [popupType, setPopupType] = useState('');
+  const [popupAction, setPopupAction] = useState('');
+  const [showPopup, setShowPopup] = useState(false);
 
   useEffect(() => {
     fetch(`http://localhost:8080/api/reunions/enseignants`, {
@@ -110,23 +115,44 @@ const CreateMeetingForm = () => {
       });
 
       if (res.ok) {
-        setToast({ open: true, type: 'success', message: 'Réunion créée avec succès !' });
+        setToast({ open: true, type: 'success', message: 'La réunion a été créée avec succès !' });
         resetForm();
+        setTimeout(() => {
+          navigate('/reunions/mes-reunions');
+        }, 1000);
       } else {
-        setToast({ open: true, type: 'error', message: 'Erreur lors de la création de la réunion' });
+        setToast({ open: true, type: 'error', message: 'Une erreur est survenue lors de la création de la réunion. Veuillez réessayer.' });
       }
     } catch (err) {
-      setToast({ open: true, type: 'error', message: 'Erreur serveur' });
+      setToast({ open: true, type: 'error', message: 'Une erreur de connexion est survenue. Veuillez vérifier votre connexion et réessayer.' });
     }
   };
 
-  const handleCancel = () => {
-    setCancelPopup({ open: true });
+  const handleSubmitClick = () => {
+    if (!formData.subject || !formData.date || !formData.time || !formData.location) {
+      setToast({ open: true, type: 'error', message: 'Veuillez remplir tous les champs obligatoires.' });
+      return;
+    }
+    setConfirmPopup({ open: true });
   };
 
-  const confirmCancel = () => {
-    resetForm();
-    setCancelPopup({ open: false });
+  const confirmSubmit = () => {
+    setConfirmPopup({ open: false });
+    handleSubmit(new Event('submit'));
+  };
+
+  const handleCancel = () => {
+    setPopupMessage("Êtes-vous sûr de vouloir annuler ? Toutes les données saisies seront perdues.");
+    setPopupType("warning");
+    setPopupAction("cancel");
+    setShowPopup(true);
+  };
+
+  const handlePopupConfirm = () => {
+    if (popupAction === "cancel") {
+      navigate('/reunions/mes-reunions');
+    }
+    setShowPopup(false);
   };
 
   return (
@@ -138,12 +164,12 @@ const CreateMeetingForm = () => {
           onClose={() => setToast({ ...toast, open: false })}
         />
       )}
-      {cancelPopup.open && (
+      {showPopup && (
         <PopupMessage
-          type="warning"
-          message="Voulez-vous vraiment annuler ? Toutes les données seront perdues."
-          onClose={() => setCancelPopup({ open: false })}
-          onOk={confirmCancel}
+          type={popupType}
+          message={popupMessage}
+          onClose={handlePopupConfirm}
+          onOk={handlePopupConfirm}
         />
       )}
       <div className="flex-1 p-10">
@@ -160,7 +186,7 @@ const CreateMeetingForm = () => {
         </div>
 
         <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block mb-1 font-medium">Sujet</label>
               <input
@@ -174,6 +200,21 @@ const CreateMeetingForm = () => {
               />
             </div>
 
+            <div>
+              <label className="block mb-1 font-medium">Lieu</label>
+              <input
+                type="text"
+                name="location"
+                value={formData.location}
+                onChange={handleChange}
+                placeholder="Lieu de la réunion"
+                className="w-full p-2 rounded bg-gray-100 border border-gray-300"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block mb-1 font-medium">Date</label>
               <input
@@ -197,62 +238,51 @@ const CreateMeetingForm = () => {
                 required
               />
             </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="relative" ref={dropdownRef}>
+              <label className="block mb-1 font-medium">Professeurs invités</label>
+              <div
+                onClick={() => setShowDropdown(!showDropdown)}
+                className="cursor-pointer bg-gray-100 border border-gray-300 p-2 rounded"
+              >
+                {formData.invitedProfessors.length > 0
+                  ? `${formData.invitedProfessors.length} professeur(s) sélectionné(s)`
+                  : 'Choisir des professeurs'}
+              </div>
+
+              {showDropdown && (
+                <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded shadow max-h-48 overflow-y-auto">
+                  {professors.map((prof) => (
+                    <label
+                      key={prof.id}
+                      className="flex items-center p-2 hover:bg-gray-100 cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={formData.invitedProfessors.some((p) => p.id === prof.id)}
+                        onChange={() => toggleProfessor(prof)}
+                        className="mr-2 accent-blue-600"
+                      />
+                      {prof.name}
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
 
             <div>
-              <label className="block mb-1 font-medium">Lieu</label>
-              <input
-                type="text"
-                name="location"
-                value={formData.location}
+              <label className="block mb-1 font-medium">Description</label>
+              <textarea
+                name="description"
+                value={formData.description}
                 onChange={handleChange}
-                placeholder="Lieu de la réunion"
+                placeholder="Description"
+                rows="3"
                 className="w-full p-2 rounded bg-gray-100 border border-gray-300"
-                required
               />
             </div>
-          </div>
-
-          <div>
-            <label className="block mb-1 font-medium">Description</label>
-            <textarea
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              placeholder="Description"
-              rows="3"
-              className="w-full p-2 rounded bg-gray-100 border border-gray-300"
-            />
-          </div>
-
-          <div className="relative" ref={dropdownRef}>
-            <label className="block mb-1 font-medium">Professeurs invités</label>
-            <div
-              onClick={() => setShowDropdown(!showDropdown)}
-              className="cursor-pointer bg-gray-100 border border-gray-300 p-2 rounded"
-            >
-              {formData.invitedProfessors.length > 0
-                ? `${formData.invitedProfessors.length} professeur(s) sélectionné(s)`
-                : 'Choisir des professeurs'}
-            </div>
-
-            {showDropdown && (
-              <div className="absolute z-10 mt-2 bg-white border border-gray-300 rounded shadow w-full max-h-48 overflow-y-auto">
-                {professors.map((prof) => (
-                  <label
-                    key={prof.id}
-                    className="flex items-center p-2 hover:bg-gray-100 cursor-pointer"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={formData.invitedProfessors.some((p) => p.id === prof.id)}
-                      onChange={() => toggleProfessor(prof)}
-                      className="mr-2 accent-blue-600"
-                    />
-                    {prof.name}
-                  </label>
-                ))}
-              </div>
-            )}
           </div>
 
           <div className="flex items-center">
@@ -275,7 +305,8 @@ const CreateMeetingForm = () => {
               Annuler
             </button>
             <button
-              type="submit"
+              type="button"
+              onClick={handleSubmitClick}
               className="px-6 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700"
             >
               Créer la Réunion

@@ -17,7 +17,7 @@ const ViewEnseignant = () => {
         const data = await getEnseignantById(id);
         setEnseignant(data);
       } catch (err) {
-        setToast({ open: true, type: 'error', message: 'Erreur lors du chargement des données' });
+        setToast({ open: true, type: 'error', message: 'Une erreur est survenue lors du chargement des données de l\'enseignant. Veuillez réessayer.' });
       } finally {
         setLoading(false);
       }
@@ -27,13 +27,13 @@ const ViewEnseignant = () => {
 
   if (loading) return (
     <div className="min-h-screen flex items-center justify-center">
-      <div className="text-gray-600">Chargement...</div>
+      <div className="text-gray-600">Chargement en cours...</div>
     </div>
   );
 
   if (!enseignant) return (
     <div className="min-h-screen flex items-center justify-center">
-      <div className="text-red-600">Enseignant non trouvé</div>
+      <div className="text-red-600">Aucun enseignant trouvé avec cet identifiant.</div>
     </div>
   );
 

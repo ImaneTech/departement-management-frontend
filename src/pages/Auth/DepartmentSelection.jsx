@@ -51,14 +51,14 @@ export default function DepartmentSelection({ initialData, onNext }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.departement) {
-      setToast({ open: true, type: 'error', message: "Veuillez sélectionner un département" });
+      setToast({ open: true, type: 'error', message: "Veuillez sélectionner un département pour continuer." });
       return;
     }
     try {
       setIsLoading(true);
       await onNext({ departement: Number(formData.departement) });
     } catch (error) {
-      setToast({ open: true, type: 'error', message: "Erreur lors de l'inscription." });
+      setToast({ open: true, type: 'error', message: "Une erreur est survenue lors de l'inscription. Veuillez réessayer." });
     } finally {
       setIsLoading(false);
     }
