@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:8080/api';
+const API_URL = import.meta.env.VITE_API_URL;
 
 const handleResponse = async (response) => {
   if (!response.ok) {
@@ -146,7 +146,7 @@ export const fetchEnseignants = async (token) => {
 };
 
 export const saveCharges = async ( token,payload) => {
-  const response = await fetch('http://localhost:8080/api/charges', {
+  const response = await fetch(`${API_URL}/charges`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
