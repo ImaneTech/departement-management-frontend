@@ -1,5 +1,5 @@
 // const API_URL = 'http://localhost:8080/api';
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL =  process.env.REACT_APP_API_URL;
 
 // Helper function for common headers
 const getHeaders = (includeAuth = true) => {
