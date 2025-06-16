@@ -6,20 +6,17 @@ import Toast from '../../components/Toast';
 
 const API_URL = process.env.REACT_APP_API_URL;
 export default function DepartmentSelection({ initialData, onNext }) {
-  const [formData, setFormData] = useState({ departement: "" });
+  const [selectedDepartment, setSelectedDepartment] = useState(null);
   const [departments, setDepartments] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingDepartments, setLoadingDepartments] = useState(true);
   const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
-  const [selectedDepartment, setSelectedDepartment] = useState(null);
 
   useEffect(() => {
     async function fetchDepartments() {
       try {
-const response = await fetch(`${API_URL}/departements`);
-        if (!response.ok) {
-          throw new Error("Impossible de charger les départements");
-        }
+        const response = await fetch(`${API_URL}/departements`);
+        if (!response.ok) throw new Error("Impossible de charger les départements");
         const data = await response.json();
         setDepartments(data);
       } catch (error) {
@@ -32,68 +29,51 @@ const response = await fetch(`${API_URL}/departements`);
   }, []);
 
   useEffect(() => {
-    if (initialData && initialData.departement?.id) {
+    if (initialData?.departement?.id && departments.length > 0) {
       const dept = departments.find(d => d.id === initialData.departement.id);
       if (dept) {
         setSelectedDepartment({ value: dept.id, label: dept.name });
-        setFormData(prev => ({
-          ...prev,
-          departement: { id: dept.id }
-        }));
       }
     }
   }, [initialData, departments]);
 
   const handleChange = (selectedOption) => {
-    console.log("Selected department:", selectedOption);
-  
-    const updatedValue = selectedOption ? selectedOption.value : null; 
-  
     setSelectedDepartment(selectedOption);
-  
-    setFormData(prev => ({
-      ...prev,
-      departement: { id: updatedValue } 
-    }));
   };
-  
+
   const handleSubmit = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  if (!selectedDepartment || !selectedDepartment.value) {
-    setToast({
-      open: true,
-      type: "error",
-      message: "Veuillez sélectionner un département.",
-    });
-    return;
-  }
+    if (!selectedDepartment || !selectedDepartment.value) {
+      setToast({
+        open: true,
+        type: "error",
+        message: "Veuillez sélectionner un département.",
+      });
+      return;
+    }
 
-  const payload = {
-    firstName: formData.firstName,  // si tu as ces champs
-    lastName: formData.lastName,
-    email: formData.email,
-    password: formData.password,
-    departement: { id: selectedDepartment.value },
+    // Construire le payload complet avec les données reçues + departement sélectionné
+    const payload = {
+      ...initialData, // contient firstName, lastName, email, password...
+      departement: { id: selectedDepartment.value },
+    };
+
+    console.log("Payload envoyé au backend :", payload);
+
+    try {
+      setIsLoading(true);
+      await onNext(payload);
+    } catch (error) {
+      setToast({
+        open: true,
+        type: "error",
+        message: "Erreur lors de l'envoi du formulaire",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
-
-  console.log("Payload envoyé au backend :", payload);
-
-  try {
-    setIsLoading(true);
-    await onNext(payload);
-  } catch (error) {
-    setToast({
-      open: true,
-      type: "error",
-      message: "Erreur lors de l'envoi du formulaire",
-    });
-  } finally {
-    setIsLoading(false);
-  }
-};
-
-  
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-blue-100 flex flex-col items-center justify-center p-4">
       {toast.open && (
