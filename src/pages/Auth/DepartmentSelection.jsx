@@ -38,12 +38,10 @@ const response = await fetch(`${API_URL}/departements`);
         setSelectedDepartment({ value: dept.id, label: dept.name });
         setFormData(prev => ({
           ...prev,
-          departement: { id: updatedValue } 
+          departement: { id: dept.id }
         }));
-
       }
     }
-
   }, [initialData, departments]);
 
   const handleChange = (selectedOption) => {
