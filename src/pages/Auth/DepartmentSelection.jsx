@@ -58,34 +58,41 @@ const response = await fetch(`${API_URL}/departements`);
   };
   
   const handleSubmit = async (e) => {
-    e.preventDefault();
-  
-    if (!selectedDepartment || selectedDepartment.value === null || typeof selectedDepartment.value === 'undefined') {
-      setToast({
-        open: true,
-        type: "error",
-        message: "Veuillez sélectionner un département pour continuer.",
-      });
-      return;
-    }
-  
-    const departementId = selectedDepartment.value;
-  
-    try {
-      setIsLoading(true);
-      // ✅ Correction ici : respecter la structure attendue par le backend
-      await onNext({ departement: { id: departementId } });
-  
-    } catch (error) {
-      setToast({
-        open: true,
-        type: "error",
-        message: "Erreur lors de l'envoi du formulaire",
-      });
-    } finally {
-      setIsLoading(false);
-    }
+  e.preventDefault();
+
+  if (!selectedDepartment || !selectedDepartment.value) {
+    setToast({
+      open: true,
+      type: "error",
+      message: "Veuillez sélectionner un département.",
+    });
+    return;
+  }
+
+  const payload = {
+    firstName: formData.firstName,  // si tu as ces champs
+    lastName: formData.lastName,
+    email: formData.email,
+    password: formData.password,
+    departement: { id: selectedDepartment.value },
   };
+
+  console.log("Payload envoyé au backend :", payload);
+
+  try {
+    setIsLoading(true);
+    await onNext(payload);
+  } catch (error) {
+    setToast({
+      open: true,
+      type: "error",
+      message: "Erreur lors de l'envoi du formulaire",
+    });
+  } finally {
+    setIsLoading(false);
+  }
+};
+
   
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-blue-100 flex flex-col items-center justify-center p-4">
