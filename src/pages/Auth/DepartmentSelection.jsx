@@ -69,7 +69,8 @@ const response = await fetch(`${API_URL}/departements`);
     try {
       console.log(">> Envoi au backend:", { departement: departementId });
       setIsLoading(true);
-    await onNext({ departement: selectedValue.toString() });
+      await onNext({ departement: selectedDepartment.value.toString() });
+
 
     } catch (error) {
       setToast({
