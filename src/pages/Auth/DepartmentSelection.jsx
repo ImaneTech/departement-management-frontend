@@ -1,33 +1,29 @@
 import { useState, useEffect } from "react";
-import { BookOpen, CheckCircle, Circle } from "lucide-react";
+import { BookOpen, ChevronDown, CheckCircle, Circle } from "lucide-react";
 import logoFst from "../../assets/logo_fst.png";
-import Select from "react-select";
-import Toast from "../../components/Toast";
+import Select from 'react-select';
+import Toast from '../../components/Toast';
 
 const API_URL = process.env.REACT_APP_API_URL;
-
 export default function DepartmentSelection({ initialData, onNext }) {
+  const [formData, setFormData] = useState({ departement: "" });
   const [departments, setDepartments] = useState([]);
-  const [selectedDepartment, setSelectedDepartment] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingDepartments, setLoadingDepartments] = useState(true);
-  const [toast, setToast] = useState({ open: false, type: "error", message: "" });
+  const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
+  const [selectedDepartment, setSelectedDepartment] = useState(null);
 
   useEffect(() => {
     async function fetchDepartments() {
       try {
-        const response = await fetch(`${API_URL}/departements`);
+const response = await fetch(`${API_URL}/departements`);
         if (!response.ok) {
           throw new Error("Impossible de charger les départements");
         }
         const data = await response.json();
         setDepartments(data);
       } catch (error) {
-        setToast({
-          open: true,
-          type: "error",
-          message: error.message || "Erreur lors du chargement des départements",
-        });
+        setToast({ open: true, type: 'error', message: error.message || "Impossible de charger les départements" });
       } finally {
         setLoadingDepartments(false);
       }
@@ -36,22 +32,30 @@ export default function DepartmentSelection({ initialData, onNext }) {
   }, []);
 
   useEffect(() => {
-    if (initialData && initialData.departement?.id && departments.length > 0) {
-      const matched = departments.find((d) => d.id === initialData.departement.id);
-      if (matched) {
-        setSelectedDepartment({ value: matched.id, label: matched.name });
+    if (initialData && initialData.departement?.id) {
+      const dept = departments.find(d => d.id === initialData.departement.id);
+      if (dept) {
+        setSelectedDepartment({ value: dept.id, label: dept.name });
+        setFormData({ departement: dept.id.toString() });
       }
     }
   }, [initialData, departments]);
 
-  const handleChange = (option) => {
-    setSelectedDepartment(option);
+  const handleChange = (selectedOption) => {
+    console.log("Selected department:", selectedOption);
+    const updatedValue = selectedOption ? selectedOption.value.toString() : "";
+    console.log("formData.departement to be set as:", updatedValue);
+  
+    setSelectedDepartment(selectedOption);
+    setFormData(prev => ({
+      ...prev,
+      departement: updatedValue
+    }));
   };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if (!selectedDepartment) {
+  
+    if (!selectedDepartment || typeof selectedDepartment.value === 'undefined') {
       setToast({
         open: true,
         type: "error",
@@ -59,16 +63,18 @@ export default function DepartmentSelection({ initialData, onNext }) {
       });
       return;
     }
-
+  
+    const departementId = parseInt(selectedDepartment.value, 10);
+  
     try {
-      setToast({ open: false, type: "", message: "" });
+      console.log(">> Envoi au backend:", { departement: departementId });
       setIsLoading(true);
-      await onNext({ departement: Number(selectedDepartment.value) });
+      await onNext({ departement: departementId });
     } catch (error) {
       setToast({
         open: true,
         type: "error",
-        message: "Une erreur est survenue. Veuillez réessayer.",
+        message: "Erreur lors de l'envoi du formulaire",
       });
     } finally {
       setIsLoading(false);
@@ -86,14 +92,22 @@ export default function DepartmentSelection({ initialData, onNext }) {
       )}
       <div className="max-w-md w-full bg-white p-6 rounded-lg shadow-xl border border-blue-100">
         <div className="text-center mb-4">
-          <img src={logoFst} alt="Faculté des Sciences et Techniques" className="h-16 mx-auto mb-4" />
+          <div className="flex justify-center mb-4">
+            <img
+              src={logoFst}
+              alt="Faculté des Sciences et Techniques"
+              className="h-16"
+            />
+          </div>
           <h2 className="text-xl font-semibold text-gray-700 mb-2">Inscription</h2>
           <p className="text-gray-500 mb-4 text-sm">Choisissez votre département</p>
         </div>
-
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label
+              htmlFor="departement"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
               Nom de Département
             </label>
             <div className="relative">
@@ -101,19 +115,17 @@ export default function DepartmentSelection({ initialData, onNext }) {
                 <BookOpen size={16} className="text-gray-400" />
               </div>
               <Select
-                options={departments.map((dept) => ({
-                  value: dept.id,
-                  label: dept.name,
-                }))}
+                options={departments.map(dept => ({ value: dept.id, label: dept.name }))}
                 value={selectedDepartment}
                 onChange={handleChange}
                 placeholder="Sélectionner un département"
-                isDisabled={isLoading || loadingDepartments}
-                className="pl-8"
+                menuPlacement="bottom"
+                isDisabled={isLoading}
+                className="react-select-container"
+                classNamePrefix="react-select"
               />
             </div>
           </div>
-
           <div className="mt-4">
             <button
               type="submit"
@@ -126,15 +138,14 @@ export default function DepartmentSelection({ initialData, onNext }) {
             </button>
           </div>
         </form>
-
         <div className="text-center mt-4 text-xs text-blue-600">
           Vous avez déjà un compte ?
-          <a href="/login" className="ml-1 font-medium hover:text-blue-800">
+          <a href="/login" className="ml-1 text-blue-600 hover:text-blue-800 font-medium">
             Connectez-vous
           </a>
         </div>
       </div>
-
+      {/* Step Indicator */}
       <div className="flex justify-center mt-6 space-x-6 text-sm">
         <div className="flex items-center space-x-1 text-blue-600">
           <CheckCircle size={18} />
