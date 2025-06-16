@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createModule } from '../../../services/moduleService';
+import { getAllFilieres } from '../../../services/filiereService'; // ✅ Import corrigé
 import { FaSave, FaTimes } from "react-icons/fa";
 import { ArrowLeft } from "lucide-react";
 
@@ -9,6 +10,7 @@ import PopupMessage from '../../../components/PopupMessage';
 
 const AjouterModule = () => {
   const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     intitule: '',
     heuresTotales: '',
@@ -18,10 +20,27 @@ const AjouterModule = () => {
     NbrheurSortie: '',
     semestre: '',
     sortie: '',
+    filiereId: '',
   });
+
+  const [filieres, setFilieres] = useState([]);
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
   const [popup, setPopup] = useState({ open: false, type: 'success', message: '' });
+
+  useEffect(() => {
+    const fetchFilieres = async () => {
+      try {
+        const data = await getAllFilieres(); // ✅ Fonction corrigée
+        setFilieres(data);
+      } catch (error) {
+        console.error('Erreur lors du chargement des filières:', error);
+        setToast({ open: true, type: 'error', message: 'Échec du chargement des filières.' });
+      }
+    };
+
+    fetchFilieres();
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -37,6 +56,7 @@ const AjouterModule = () => {
 
     try {
       const payload = {
+        module: {
         intitule: formData.intitule,
         heuresTotales: parseInt(formData.heuresTotales) || 0,
         heuresCours: parseInt(formData.heuresCours) || 0,
@@ -44,10 +64,9 @@ const AjouterModule = () => {
         heuresTP: parseInt(formData.heuresTP) || 0,
         NbrheurSortie: formData.sortie === 'avec' ? parseInt(formData.NbrheurSortie) || 0 : 0,
         semestre: formData.semestre,
-        avecSortie: formData.sortie === 'avec'
+        avecSortie: formData.sortie === 'avec',},
+        filiereId: formData.filiereId,
       };
-
-      console.log('Payload envoyé:', payload);
 
       await createModule(payload);
       setPopup({ open: true, type: 'success', message: 'Module ajouté avec succès' });
@@ -76,6 +95,7 @@ const AjouterModule = () => {
             Ajouter un Module
           </h2>
         </div>
+
         {toast.open && (
           <Toast
             type={toast.type}
@@ -91,6 +111,7 @@ const AjouterModule = () => {
             onOk={() => setPopup({ ...popup, open: false })}
           />
         )}
+
         <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-md p-8 grid grid-cols-1 sm:grid-cols-2 gap-6 w-full">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -101,9 +122,29 @@ const AjouterModule = () => {
               name="intitule"
               value={formData.intitule}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
               required
+              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
             />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Filière *
+            </label>
+            <select
+              name="filiereId"
+              value={formData.filiereId}
+              onChange={handleChange}
+              required
+              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+            >
+              <option value="">Sélectionner une filière</option>
+              {filieres.map((filiere) => (
+                <option key={filiere.id} value={filiere.id}>
+                  {filiere.nom}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>
@@ -114,8 +155,8 @@ const AjouterModule = () => {
               name="semestre"
               value={formData.semestre}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
               required
+              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
             >
               <option value="">Sélectionner un semestre</option>
               <option value="S1">Semestre 1</option>
@@ -136,9 +177,9 @@ const AjouterModule = () => {
               name="heuresTotales"
               value={formData.heuresTotales}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
               required
               min="0"
+              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
             />
           </div>
 
@@ -151,9 +192,9 @@ const AjouterModule = () => {
               name="heuresCours"
               value={formData.heuresCours}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
               required
               min="0"
+              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
             />
           </div>
 
@@ -166,9 +207,9 @@ const AjouterModule = () => {
               name="heuresTD"
               value={formData.heuresTD}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
               required
               min="0"
+              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
             />
           </div>
 
@@ -181,9 +222,9 @@ const AjouterModule = () => {
               name="heuresTP"
               value={formData.heuresTP}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
               required
               min="0"
+              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
             />
           </div>
 
@@ -212,14 +253,14 @@ const AjouterModule = () => {
                 name="NbrheurSortie"
                 value={formData.NbrheurSortie}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
                 required
                 min="0"
+                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
               />
             </div>
           )}
 
-          <div className="flex justify-end space-x-4 pt-6">
+          <div className="flex justify-end space-x-4 pt-6 col-span-2">
             <button
               type="button"
               onClick={() => navigate('/module')}
