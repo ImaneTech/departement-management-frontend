@@ -43,22 +43,28 @@ const response = await fetch(`${API_URL}/departements`);
 
   const handleChange = (selectedOption) => {
     console.log("Selected department:", selectedOption);
+    const updatedValue = selectedOption ? selectedOption.value.toString() : "";
+    console.log("formData.departement to be set as:", updatedValue);
+  
     setSelectedDepartment(selectedOption);
     setFormData(prev => ({
       ...prev,
-      departement: selectedOption ? selectedOption.value.toString() : ""
+      departement: updatedValue
     }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.departement) {
+    const selectedValue = selectedDepartment?.value;
+  
+    if (!selectedValue) {
       setToast({ open: true, type: 'error', message: "Veuillez sélectionner un département pour continuer." });
       return;
     }
+  
     try {
       setIsLoading(true);
-      await onNext({ departement: Number(formData.departement) });
+      await onNext({ departement: Number(selectedValue) });
     } catch (error) {
       setToast({ open: true, type: 'error', message: "Une erreur est survenue lors de l'inscription. Veuillez réessayer." });
     } finally {
