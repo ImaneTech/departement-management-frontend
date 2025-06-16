@@ -47,15 +47,17 @@ const response = await fetch(`${API_URL}/departements`);
 
   const handleChange = (selectedOption) => {
     console.log("Selected department:", selectedOption);
-    const updatedValue = selectedOption ? selectedOption.value.toString() : "";
-    console.log("formData.departement to be set as:", updatedValue);
+  
+    const updatedValue = selectedOption ? selectedOption.value : ""; 
   
     setSelectedDepartment(selectedOption);
+  
     setFormData(prev => ({
       ...prev,
-      departement: updatedValue
+      departement: { id: updatedValue } 
     }));
   };
+  
   const handleSubmit = async (e) => {
     e.preventDefault();
   
