@@ -1,6 +1,5 @@
 // const API_URL = 'http://localhost:8080/api';
-const API_URL = "https://department-management-backend-production.up.railway.app/api";
-
+const API_URL = process.env.REACT_APP_API_URL;
 console.log('API_URL:', API_URL);
 
 // Helper function for common headers
