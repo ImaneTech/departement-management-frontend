@@ -36,7 +36,8 @@ const response = await fetch(`${API_URL}/departements`);
       const dept = departments.find(d => d.id === initialData.departement.id);
       if (dept) {
         setSelectedDepartment({ value: dept.id, label: dept.name });
-        setFormData({ departement: dept.id.toString() });
+        setFormData({ departementId: dept.id });
+
       }
     }
   }, [initialData, departments]);
@@ -67,11 +68,10 @@ const response = await fetch(`${API_URL}/departements`);
     const departementId = parseInt(selectedDepartment.value, 10);
   
     try {
-      console.log(">> Envoi au backend:", { departement: departementId });
       setIsLoading(true);
-      await onNext({ departement: selectedDepartment.value.toString() });
-
-
+      // ✅ Correction ici : respecter la structure attendue par le backend
+      await onNext({ departement: { id: departementId } });
+  
     } catch (error) {
       setToast({
         open: true,
@@ -82,7 +82,7 @@ const response = await fetch(`${API_URL}/departements`);
       setIsLoading(false);
     }
   };
-
+  
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-blue-100 flex flex-col items-center justify-center p-4">
       {toast.open && (
