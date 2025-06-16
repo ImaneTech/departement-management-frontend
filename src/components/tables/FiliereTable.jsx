@@ -9,23 +9,23 @@ export default function FiliereTable({
 }) {
   return (
     <div className="border border-gray-300 rounded-lg">
-      <div className="relative h-[calc(100vh-200px)]">
+      <div className="relative">
         <div className="overflow-auto">
           <table className="w-full border-collapse table-auto text-center">
             <thead className="bg-gray-100 text-gray-700 sticky top-0">
               <tr>
-                <th className="px-6 py-4 whitespace-nowrap">Nom</th>
-                <th className="px-6 py-4 whitespace-nowrap">Cycle</th>
-                <th className="px-6 py-4 whitespace-nowrap">Responsable</th>
-                <th className="px-6 py-4 whitespace-nowrap">Capacité</th>
-                <th className="px-6 py-4 whitespace-nowrap">Niveau d'admission</th>
-                <th className="px-6 py-4 whitespace-nowrap">Actions</th>
+                <th className="px-3 py-3 text-center">Nom</th>
+                <th className="px-3 py-3 text-center">Cycle</th>
+                <th className="px-3 py-3 text-center">Responsable</th>
+                <th className="px-3 py-3 text-center">Capacité</th>
+                <th className="px-3 py-3 text-center">Niveau d'admission</th>
+                <th className="px-3 py-3 text-center">Actions</th>
               </tr>
             </thead>
             <tbody>
               {filieres.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className="px-6 py-6 text-center text-gray-500">
+                  <td colSpan="6" className="px-3 py-3 text-center text-gray-500">
                     Aucune filière trouvée.
                   </td>
                 </tr>
@@ -41,16 +41,16 @@ export default function FiliereTable({
                   >
                     <td
                       onClick={() => onView(filiere.id)}
-                      className="px-6 py-4 "
+                      className="px-3 py-3 text-center"
                     >
                       {filiere.nom}
                     </td>
-                    <td className="px-6 py-4 ">{filiere.cycle}</td>
-                    <td className="px-6 py-4 ">{filiere.responsable}</td>
-                    <td className="px-6 py-4 ">{filiere.capacite}</td>
-                    <td className="px-6 py-4 ">{filiere.niveauAdmission || "-"}</td>
-                    <td className="px-6 py-4">
-                      <div className="flex justify-center items-center gap-4">
+                    <td className="px-3 py-3 text-center">{filiere.cycle}</td>
+                    <td className="px-3 py-3 text-center">{filiere.responsable}</td>
+                    <td className="px-3 py-3 text-center">{filiere.capacite}</td>
+                    <td className="px-3 py-3 text-center">{filiere.niveauAdmission || "-"}</td>
+                    <td className="px-3 py-3 text-center">
+                      <div className="flex justify-center items-center gap-2">
                         <button
                           onClick={() => onView(filiere.id)}
                           className="text-green-600 hover:text-green-800"

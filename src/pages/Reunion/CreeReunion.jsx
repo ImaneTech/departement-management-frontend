@@ -76,6 +76,17 @@ const CreateMeetingForm = () => {
     });
   };
 
+  const areAllProfessorsSelected = () => {
+    return professors.length > 0 && formData.invitedProfessors.length === professors.length;
+  };
+
+  const toggleSelectAll = () => {
+    setFormData((prev) => ({
+      ...prev,
+      invitedProfessors: areAllProfessorsSelected() ? [] : professors
+    }));
+  };
+
   const resetForm = () => {
     setFormData({
       subject: '',
@@ -88,8 +99,24 @@ const CreateMeetingForm = () => {
     });
   };
 
+  const handleSubmitClick = () => {
+    console.log("Submit clicked");
+    if (!formData.subject || !formData.date || !formData.time || !formData.location) {
+      setToast({ open: true, type: 'error', message: 'Veuillez remplir tous les champs obligatoires.' });
+      return;
+    }
+    setConfirmPopup({ open: true });
+  };
+
+  const confirmSubmit = () => {
+    console.log("Confirm submit");
+    setConfirmPopup({ open: false });
+    handleSubmit(new Event('submit'));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    console.log("Form submitted", formData);
 
     const payload = {
       sujet: formData.subject,
@@ -101,8 +128,10 @@ const CreateMeetingForm = () => {
       enseignants: formData.invitedProfessors.map((prof) => ({
         idEnseignent: prof.id
       })),
-      categorie: "INTERNE" 
+      categorie: "INTERNE"
     };
+
+    console.log("Sending payload:", payload);
 
     try {
       const res = await fetch('http://localhost:8080/api/reunions', {
@@ -114,31 +143,23 @@ const CreateMeetingForm = () => {
         body: JSON.stringify(payload)
       });
 
+      console.log("Response status:", res.status);
+      const responseData = await res.json();
+      console.log("Response data:", responseData);
+
       if (res.ok) {
         setToast({ open: true, type: 'success', message: 'La réunion a été créée avec succès !' });
         resetForm();
         setTimeout(() => {
-          navigate('/reunions/mes-reunions');
+          navigate('/Reunion');
         }, 1000);
       } else {
         setToast({ open: true, type: 'error', message: 'Une erreur est survenue lors de la création de la réunion. Veuillez réessayer.' });
       }
     } catch (err) {
+      console.error("Error submitting form:", err);
       setToast({ open: true, type: 'error', message: 'Une erreur de connexion est survenue. Veuillez vérifier votre connexion et réessayer.' });
     }
-  };
-
-  const handleSubmitClick = () => {
-    if (!formData.subject || !formData.date || !formData.time || !formData.location) {
-      setToast({ open: true, type: 'error', message: 'Veuillez remplir tous les champs obligatoires.' });
-      return;
-    }
-    setConfirmPopup({ open: true });
-  };
-
-  const confirmSubmit = () => {
-    setConfirmPopup({ open: false });
-    handleSubmit(new Event('submit'));
   };
 
   const handleCancel = () => {
@@ -150,7 +171,7 @@ const CreateMeetingForm = () => {
 
   const handlePopupConfirm = () => {
     if (popupAction === "cancel") {
-      navigate('/reunions/mes-reunions');
+      navigate('/Reunion');
     }
     setShowPopup(false);
   };
@@ -172,11 +193,20 @@ const CreateMeetingForm = () => {
           onOk={handlePopupConfirm}
         />
       )}
+      {confirmPopup.open && (
+        <PopupMessage
+          type="success"
+          message="Voulez-vous créer cette réunion ?"
+          onClose={() => setConfirmPopup({ open: false })}
+          onOk={confirmSubmit}
+        />
+      )}
       <div className="flex-1 p-10">
         <div className="flex items-center gap-4 mb-6">
           <button
+            type="button"
             className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300"
-            onClick={() => navigate('/reunions/mes-reunions')}
+            onClick={() => navigate('/Reunion')}
           >
             <ArrowLeft className="w-5 h-5 text-gray-600" />
           </button>
@@ -254,6 +284,17 @@ const CreateMeetingForm = () => {
 
               {showDropdown && (
                 <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded shadow max-h-48 overflow-y-auto">
+                  <label
+                    className="flex items-center p-2 hover:bg-gray-100 cursor-pointer border-b border-gray-200"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={areAllProfessorsSelected()}
+                      onChange={toggleSelectAll}
+                      className="mr-2 accent-blue-600"
+                    />
+                    Tout sélectionner
+                  </label>
                   {professors.map((prof) => (
                     <label
                       key={prof.id}

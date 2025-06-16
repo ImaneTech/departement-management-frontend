@@ -1,14 +1,16 @@
 import React, { useEffect, useState, useRef } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, FileText, FileType } from 'lucide-react';
 import Toast from "../../components/Toast";
 import PopupMessage from "../../components/PopupMessage";
 
 const CreePV = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const token = localStorage.getItem("access_token");
 
   const [reunion, setReunion] = useState({
+    id: null,
     sujet: "",
     date: "",
     heure: "",
@@ -47,7 +49,7 @@ const CreePV = () => {
       headers,
     })
       .then((res) => res.json())
-      .then((data) => setReunion(data))
+      .then((data) => setReunion({ ...data, id: data.id }))
       .catch((err) => console.error("Erreur réunion:", err));
 
     fetch(`http://localhost:8080/api/reunions/enseignants`, {
@@ -202,7 +204,7 @@ const CreePV = () => {
       setToastMessage("PV enregistré avec succès !");
       setToastType("success");
       setShowToast(true);
-      setShowExportPopup(true);
+      navigate(-1, { state: { pvCreated: true, reunionId: reunion.id } });
     } catch (err) {
       console.error("Erreur lors de l'enregistrement :", err);
       setToastMessage("Erreur lors de l'enregistrement du PV.");
@@ -258,7 +260,7 @@ const CreePV = () => {
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-4">
               <button
-                onClick={() => window.history.back()}
+                onClick={() => navigate(-1)}
                 className="w-10 h-10 flex items-center justify-center rounded-full bg-white/80 hover:bg-white shadow-md transition-all duration-200 hover:shadow-lg border border-gray-200"
                 title="Retour"
               >
@@ -271,46 +273,48 @@ const CreePV = () => {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <div className="space-y-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Sujet</label>
-                <input type="text" value={reunion.sujet} disabled className="w-full p-3 border border-gray-300 rounded-lg bg-white/80" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
-                <input type="text" value={reunion.date} disabled className="w-full p-3 border border-gray-300 rounded-lg bg-white/80" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Heure</label>
-                <input type="text" value={reunion.heure} disabled className="w-full p-3 border border-gray-300 rounded-lg bg-white/80" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Lieu</label>
-                <input type="text" value={reunion.lieu} disabled className="w-full p-3 border border-gray-300 rounded-lg bg-white/80" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Ordre du jour</label>
-                <textarea name="ordreDuJour" onChange={handleChange} className="w-full p-3 border border-gray-300 rounded-lg bg-white/80 focus:ring-2 focus:ring-purple-500 focus:border-purple-500" rows="3" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Date prochaine réunion</label>
-                <input type="date" name="dateProchaine" onChange={handleChange} className="w-full p-3 border border-gray-300 rounded-lg bg-white/80 focus:ring-2 focus:ring-purple-500 focus:border-purple-500" />
-              </div>
+            {/* Row 1: Subject and Location */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Sujet</label>
+              <input type="text" value={reunion.sujet} disabled className="w-full p-3 border border-gray-300 rounded-lg bg-white/80" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Lieu</label>
+              <input type="text" value={reunion.lieu} disabled className="w-full p-3 border border-gray-300 rounded-lg bg-white/80" />
             </div>
 
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 gap-6">
-                {renderDropdown("personnesPresentes", showPresentDropdown, setShowPresentDropdown, presentRef)}
-                {renderDropdown("personnesAbsentes", showAbsentDropdown, setShowAbsentDropdown, absentRef)}
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Décisions prises</label>
-                <textarea name="decisions" onChange={handleChange} className="w-full p-3 border border-gray-300 rounded-lg bg-white/80 focus:ring-2 focus:ring-purple-500 focus:border-purple-500" rows="3" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Remarques</label>
-                <textarea name="remarques" onChange={handleChange} className="w-full p-3 border border-gray-300 rounded-lg bg-white/80 focus:ring-2 focus:ring-purple-500 focus:border-purple-500" rows="3" />
-              </div>
+            {/* Row 2: Date and Time */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
+              <input type="text" value={reunion.date} disabled className="w-full p-3 border border-gray-300 rounded-lg bg-white/80" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Heure</label>
+              <input type="text" value={reunion.heure} disabled className="w-full p-3 border border-gray-300 rounded-lg bg-white/80" />
+            </div>
+
+            {/* Row 3: Present and Absent Professors */}
+            {renderDropdown("personnesPresentes", showPresentDropdown, setShowPresentDropdown, presentRef)}
+            {renderDropdown("personnesAbsentes", showAbsentDropdown, setShowAbsentDropdown, absentRef)}
+
+            {/* Row 4: Agenda and Decisions */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Ordre du jour</label>
+              <textarea name="ordreDuJour" onChange={handleChange} className="w-full p-3 border border-gray-300 rounded-lg bg-white/80 focus:ring-2 focus:ring-purple-500 focus:border-purple-500" rows="3" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Décisions prises</label>
+              <textarea name="decisions" onChange={handleChange} className="w-full p-3 border border-gray-300 rounded-lg bg-white/80 focus:ring-2 focus:ring-purple-500 focus:border-purple-500" rows="3" />
+            </div>
+
+            {/* Row 5: Next Meeting Date and Remarks */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Date prochaine réunion</label>
+              <input type="date" name="dateProchaine" onChange={handleChange} className="w-full p-3 border border-gray-300 rounded-lg bg-white/80 focus:ring-2 focus:ring-purple-500 focus:border-purple-500" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Remarques</label>
+              <textarea name="remarques" onChange={handleChange} className="w-full p-3 border border-gray-300 rounded-lg bg-white/80 focus:ring-2 focus:ring-purple-500 focus:border-purple-500" rows="3" />
             </div>
           </div>
 
