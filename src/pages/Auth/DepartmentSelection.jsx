@@ -36,7 +36,10 @@ const response = await fetch(`${API_URL}/departements`);
       const dept = departments.find(d => d.id === initialData.departement.id);
       if (dept) {
         setSelectedDepartment({ value: dept.id, label: dept.name });
-        setFormData({ departementId: dept.id });
+        setFormData(prev => ({
+          ...prev,
+          departement: { id: updatedValue } 
+        }));
 
       }
     }
