@@ -79,10 +79,14 @@ const ReunionExterne = () => {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ etat: newStatus })
+        body: JSON.stringify({
+          etat: newStatus,
+          id: id
+        })
       });
 
       if (response.ok) {
+        const updatedMeeting = await response.json();
         setMeetings(meetings.map(meeting => 
           meeting.id === id ? { ...meeting, etat: newStatus } : meeting
         ));
@@ -90,11 +94,13 @@ const ReunionExterne = () => {
         setToastType("success");
         setShowToast(true);
       } else {
-        setToastMessage("Une erreur est survenue lors de la mise à jour du statut. Veuillez réessayer.");
+        const errorData = await response.json().catch(() => null);
+        setToastMessage(errorData?.message || "Une erreur est survenue lors de la mise à jour du statut. Veuillez réessayer.");
         setToastType("error");
         setShowToast(true);
       }
     } catch (error) {
+      console.error('Erreur lors du changement de statut:', error);
       setToastMessage("Une erreur de connexion est survenue. Veuillez vérifier votre connexion et réessayer.");
       setToastType("error");
       setShowToast(true);
