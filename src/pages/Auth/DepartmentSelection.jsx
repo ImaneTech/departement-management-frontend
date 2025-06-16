@@ -42,6 +42,7 @@ const response = await fetch(`${API_URL}/departements`);
   }, [initialData, departments]);
 
   const handleChange = (selectedOption) => {
+    console.log("Selected department:", selectedOption);
     setSelectedDepartment(selectedOption);
     setFormData(prev => ({
       ...prev,
