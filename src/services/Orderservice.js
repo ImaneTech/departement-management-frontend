@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:8080/api/orders";
+const API_BASE = process.env.REACT_APP_API_URL + "/orders";
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem("access_token");
