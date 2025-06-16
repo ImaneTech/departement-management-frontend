@@ -4,6 +4,7 @@ import logoFst from "../../assets/logo_fst.png";
 import Select from 'react-select';
 import Toast from '../../components/Toast';
 
+const API_URL = process.env.REACT_APP_API_URL;
 export default function DepartmentSelection({ initialData, onNext }) {
   const [formData, setFormData] = useState({ departement: "" });
   const [departments, setDepartments] = useState([]);
@@ -11,7 +12,7 @@ export default function DepartmentSelection({ initialData, onNext }) {
   const [loadingDepartments, setLoadingDepartments] = useState(true);
   const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
   const [selectedDepartment, setSelectedDepartment] = useState(null);
-const API_URL = process.env.REACT_APP_API_URL;
+
   useEffect(() => {
     async function fetchDepartments() {
       try {
