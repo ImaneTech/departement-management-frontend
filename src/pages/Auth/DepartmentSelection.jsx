@@ -4,6 +4,7 @@ import logoFst from "../../assets/logo_fst.png";
 import Select from 'react-select';
 import Toast from '../../components/Toast';
 
+const API_URL = process.env.REACT_APP_API_URL;
 export default function DepartmentSelection({ initialData, onNext }) {
   const [formData, setFormData] = useState({ departement: "" });
   const [departments, setDepartments] = useState([]);
@@ -15,7 +16,7 @@ export default function DepartmentSelection({ initialData, onNext }) {
   useEffect(() => {
     async function fetchDepartments() {
       try {
-        const response = await fetch("http://localhost:8080/api/departements");
+const response = await fetch(`${API_URL}/departements`);
         if (!response.ok) {
           throw new Error("Impossible de charger les départements");
         }
@@ -35,35 +36,57 @@ export default function DepartmentSelection({ initialData, onNext }) {
       const dept = departments.find(d => d.id === initialData.departement.id);
       if (dept) {
         setSelectedDepartment({ value: dept.id, label: dept.name });
-        setFormData({ departement: dept.id.toString() });
+        setFormData(prev => ({
+          ...prev,
+          departement: { id: dept.id }
+        }));
       }
     }
   }, [initialData, departments]);
 
   const handleChange = (selectedOption) => {
+    console.log("Selected department:", selectedOption);
+  
+    const updatedValue = selectedOption ? selectedOption.value : null; 
+  
     setSelectedDepartment(selectedOption);
+  
     setFormData(prev => ({
       ...prev,
-      departement: selectedOption ? selectedOption.value.toString() : ""
+      departement: { id: updatedValue } 
     }));
   };
-
+  
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.departement) {
-      setToast({ open: true, type: 'error', message: "Veuillez sélectionner un département" });
+  
+    if (!selectedDepartment || selectedDepartment.value === null || typeof selectedDepartment.value === 'undefined') {
+      setToast({
+        open: true,
+        type: "error",
+        message: "Veuillez sélectionner un département pour continuer.",
+      });
       return;
     }
+  
+    const departementId = selectedDepartment.value;
+  
     try {
       setIsLoading(true);
-      await onNext({ departement: Number(formData.departement) });
+      // ✅ Correction ici : respecter la structure attendue par le backend
+      await onNext({ departement: { id: departementId } });
+  
     } catch (error) {
-      setToast({ open: true, type: 'error', message: "Erreur lors de l'inscription." });
+      setToast({
+        open: true,
+        type: "error",
+        message: "Erreur lors de l'envoi du formulaire",
+      });
     } finally {
       setIsLoading(false);
     }
   };
-
+  
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-blue-100 flex flex-col items-center justify-center p-4">
       {toast.open && (

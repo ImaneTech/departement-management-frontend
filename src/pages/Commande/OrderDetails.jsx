@@ -24,7 +24,7 @@ export default function OrderDetails() {
         setToast({ 
           open: true, 
           type: 'error', 
-          message: error.message || "Erreur de chargement des détails de la commande" 
+          message: error.message || "Une erreur est survenue lors du chargement des détails de la commande. Veuillez réessayer." 
         });
       })
       .finally(() => setLoading(false));
@@ -37,7 +37,7 @@ export default function OrderDetails() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-600">Chargement...</p>
+        <p className="text-gray-600">Chargement des détails de la commande...</p>
       </div>
     );
   }
@@ -45,7 +45,7 @@ export default function OrderDetails() {
   if (!order) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-600">Commande non trouvée</p>
+        <p className="text-red-600">Aucune commande trouvée avec cet identifiant.</p>
       </div>
     );
   }

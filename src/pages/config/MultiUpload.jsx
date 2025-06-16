@@ -100,21 +100,21 @@ export default function MultiUpload() {
       let errorMessage;
       // Handle specific error cases
       if (data.includes("Failed to upload filiere")) {
-        errorMessage = "Échec de l'importation. Vérifiez que:\n" +
+        errorMessage = "Échec de l'importation. Veuillez vérifier que :\n" +
           "1. Le fichier Excel respecte le format attendu\n" +
           "2. Les colonnes sont dans le bon ordre\n" +
           "3. Les données sont du bon type (texte/nombre/date)\n" +
           "4. Aucune colonne obligatoire n'est vide";
       } else if (data.includes("Cannot get a STRING value from a NUMERIC cell")) {
-        errorMessage = "Format incorrect: Assurez-vous que:\n" +
+        errorMessage = "Format incorrect : Veuillez vérifier que :\n" +
           "- Les colonnes numériques (Nombre de semestres, Capacité) contiennent uniquement des nombres\n" +
           "- Les colonnes texte (Nom, Cycle) contiennent du texte\n" +
-          "- La date de création est au format date";
+          "- La date de création est au format date (AAAA-MM-JJ)";
       } else if (response.status === 500) {
         errorMessage = "Une erreur s'est produite lors de l'importation.\n" +
-          "Téléchargez le modèle Excel et vérifiez que votre fichier correspond au format attendu.";
+          "Veuillez télécharger le modèle Excel et vérifier que votre fichier correspond au format attendu.";
       } else {
-        errorMessage = data || "Erreur lors de l'importation du fichier";
+        errorMessage = data || "Une erreur est survenue lors de l'importation du fichier. Veuillez réessayer.";
       }
 
       setToast({ open: true, type: 'error', message: errorMessage });

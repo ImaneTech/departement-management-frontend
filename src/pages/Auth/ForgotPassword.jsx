@@ -16,9 +16,9 @@ export default function ForgotPassword() {
     setLoading(true);
     try {
       await authService.forgotPassword(email);
-      setToast({ open: true, type: 'success', message: 'Instructions de réinitialisation envoyées à votre email.' });
+      setToast({ open: true, type: 'success', message: 'Les instructions de réinitialisation ont été envoyées à votre adresse email.' });
     } catch (error) {
-      setToast({ open: true, type: 'error', message: error.message || 'Une erreur est survenue' });
+      setToast({ open: true, type: 'error', message: error.message || 'Une erreur est survenue lors de l\'envoi des instructions. Veuillez vérifier votre adresse email et réessayer.' });
     } finally {
       setLoading(false);
     }

@@ -52,7 +52,7 @@ const DetailReunion = ({ id, onClose, isOpen }) => {
 
   if (loading) {
     return (
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50" style={{ top: '64px', bottom: '64px' }}>
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" style={{ top: '64px', bottom: '64px' }}>
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
     );
@@ -60,7 +60,7 @@ const DetailReunion = ({ id, onClose, isOpen }) => {
 
   if (!reunion) {
     return (
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50" style={{ top: '64px', bottom: '64px' }}>
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" style={{ top: '64px', bottom: '64px' }}>
         <div className="text-center">
           <p className="text-gray-600">Réunion non trouvée</p>
           <button
@@ -75,7 +75,7 @@ const DetailReunion = ({ id, onClose, isOpen }) => {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50" style={{ top: '64px', bottom: '64px' }}>
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" style={{ top: '64px', bottom: '64px' }}>
       {showToast && (
         <Toast
           type={toastType}

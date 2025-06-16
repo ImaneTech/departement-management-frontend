@@ -25,7 +25,7 @@ export default function ModuleList() {
         setFilteredModules(data);
       } catch (error) {
         console.error(error);
-        setPopup({ open: true, type: 'error', message: "Erreur lors du chargement des modules" });
+        setPopup({ open: true, type: 'error', message: "Une erreur est survenue lors du chargement des modules. Veuillez réessayer." });
       }
     }
     fetchModules();
@@ -49,10 +49,10 @@ export default function ModuleList() {
       await deleteModule(deletePopup.id);
       setModules((prev) => prev.filter((m) => m.idModule !== deletePopup.id));
       setFilteredModules((prev) => prev.filter((m) => m.idModule !== deletePopup.id));
-      setToast({ open: true, type: 'success', message: 'Module supprimé avec succès' });
+      setToast({ open: true, type: 'success', message: 'Le module a été supprimé avec succès.' });
     } catch (error) {
       console.error(error);
-      setToast({ open: true, type: 'error', message: 'Échec de la suppression' });
+      setToast({ open: true, type: 'error', message: 'Une erreur est survenue lors de la suppression du module. Veuillez réessayer.' });
     } finally {
       setDeletePopup({ open: false, id: null });
     }
@@ -84,7 +84,7 @@ export default function ModuleList() {
             onOk={confirmDelete}
           />
         )}
-        <main className="flex-1 p-10 bg-gray-50">
+        <main className="flex-1 p-6 bg-gray-50 min-w-0">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-8 gap-4">
             <input
               type="search"
@@ -110,14 +110,12 @@ export default function ModuleList() {
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-lg border border-gray-300">
-            <ModuleTable
-              modules={filteredModules}
-              onView={(id) => navigate(`/module/${id}`)}
-              onEdit={(id) => navigate(`/edit-module/${id}`)}
-              onDelete={handleDelete}
-            />
-          </div>
+          <ModuleTable
+            modules={filteredModules}
+            onView={(id) => navigate(`/module/${id}`)}
+            onEdit={(id) => navigate(`/edit-module/${id}`)}
+            onDelete={handleDelete}
+          />
         </main>
       </div>
   

@@ -21,6 +21,11 @@ const ReunionExterne = () => {
   const [selectedMeetingForUpload, setSelectedMeetingForUpload] = useState(null);
   const [selectedReunionId, setSelectedReunionId] = useState(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const [showPopup, setShowPopup] = useState(false);
+  const [popupMessage, setPopupMessage] = useState("");
+  const [popupType, setPopupType] = useState("warning");
+  const [selectedMeetingId, setSelectedMeetingId] = useState(null);
+  const [popupAction, setPopupAction] = useState(null);
 
   const token = localStorage.getItem("access_token");
 
@@ -79,16 +84,16 @@ const ReunionExterne = () => {
         setMeetings(meetings.map(meeting => 
           meeting.id === id ? { ...meeting, etat: newStatus } : meeting
         ));
-        setToastMessage("Statut mis à jour avec succès");
+        setToastMessage("Le statut de la réunion a été mis à jour avec succès.");
         setToastType("success");
         setShowToast(true);
       } else {
-        setToastMessage("Erreur lors de la mise à jour du statut de la réunion.");
+        setToastMessage("Une erreur est survenue lors de la mise à jour du statut. Veuillez réessayer.");
         setToastType("error");
         setShowToast(true);
       }
     } catch (error) {
-      setToastMessage("Erreur lors de la mise à jour du statut de la réunion.");
+      setToastMessage("Une erreur de connexion est survenue. Veuillez vérifier votre connexion et réessayer.");
       setToastType("error");
       setShowToast(true);
     }
@@ -100,6 +105,22 @@ const ReunionExterne = () => {
   };
 
   const handleAddMeeting = () => navigate("/AddReunion");
+
+  const handleCancel = () => {
+    setPopupMessage("Êtes-vous sûr de vouloir annuler ? Toutes les données saisies seront perdues.");
+    setPopupType("warning");
+    setPopupAction("cancel");
+    setShowPopup(true);
+  };
+
+  const handlePopupConfirm = () => {
+    if (popupAction === "cancel") {
+      navigate('/reunions/externes');
+    } else if (popupAction === "delete") {
+      confirmDelete();
+    }
+    setShowPopup(false);
+  };
 
   const handleFileChange = (e, meetingId) => {
     setSelectedFiles((prev) => ({ ...prev, [meetingId]: e.target.files[0] }));
@@ -145,6 +166,40 @@ const ReunionExterne = () => {
     }
   };
 
+  const handleDeleteClick = (id) => {
+    setSelectedMeetingId(id);
+    setPopupMessage("Êtes-vous sûr de vouloir supprimer cette réunion ? Cette action est irréversible.");
+    setPopupType("warning");
+    setShowPopup(true);
+  };
+
+  const confirmDelete = async () => {
+    try {
+      const response = await fetch(`http://localhost:8080/api/reunions/${selectedMeetingId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (response.ok) {
+        setMeetings(meetings.filter(meeting => meeting.id !== selectedMeetingId));
+        setToastMessage("La réunion a été supprimée avec succès.");
+        setToastType("success");
+        setShowToast(true);
+      } else {
+        setToastMessage("Une erreur est survenue lors de la suppression de la réunion. Veuillez réessayer.");
+        setToastType("error");
+        setShowToast(true);
+      }
+    } catch (error) {
+      setToastMessage("Une erreur de connexion est survenue. Veuillez vérifier votre connexion et réessayer.");
+      setToastType("error");
+      setShowToast(true);
+    }
+    setShowPopup(false);
+  };
+
   const filteredMeetings = meetings
     .filter((m) => (activeTab === "toutes" ? true : (m.etat ?? "").toLowerCase() === activeTab))
     .filter((m) => (searchDate ? m.date === searchDate : true))
@@ -162,6 +217,14 @@ const ReunionExterne = () => {
           type={toastType}
           message={toastMessage}
           onClose={() => setShowToast(false)}
+        />
+      )}
+      {showPopup && (
+        <PopupMessage
+          type={popupType}
+          message={popupMessage}
+          onClose={handlePopupConfirm}
+          onOk={handlePopupConfirm}
         />
       )}
       {isDetailOpen && (

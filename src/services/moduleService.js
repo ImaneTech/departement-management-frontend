@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:8080/api/modules";
+const API_URL = process.env.REACT_APP_API_URL + "/modules";
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem('access_token');

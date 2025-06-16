@@ -18,7 +18,7 @@ function ResetPassword() {
     e.preventDefault();
 
     if (password !== confirmPassword) {
-      setToast({ open: true, type: 'error', message: 'Les mots de passe ne correspondent pas' });
+      setToast({ open: true, type: 'error', message: 'Les mots de passe ne correspondent pas. Veuillez vérifier votre saisie.' });
       return;
     }
 
@@ -32,16 +32,16 @@ function ResetPassword() {
       const data = await response.json();
 
       if (response.ok) {
-        setPopup({ open: true, type: 'success', message: 'Mot de passe réinitialisé avec succès. Redirection vers la page de connexion...' });
+        setPopup({ open: true, type: 'success', message: 'Votre mot de passe a été réinitialisé avec succès. Vous allez être redirigé vers la page de connexion...' });
         setTimeout(() => {
           setPopup({ ...popup, open: false });
           navigate('/login');
         }, 2000);
       } else {
-        setToast({ open: true, type: 'error', message: data.message || 'Échec de la réinitialisation du mot de passe' });
+        setToast({ open: true, type: 'error', message: data.message || 'La réinitialisation du mot de passe a échoué. Veuillez réessayer.' });
       }
     } catch (err) {
-      setToast({ open: true, type: 'error', message: "Une erreur s'est produite. Veuillez réessayer." });
+      setToast({ open: true, type: 'error', message: "Une erreur s'est produite lors de la réinitialisation. Veuillez réessayer ultérieurement." });
     }
   };
 

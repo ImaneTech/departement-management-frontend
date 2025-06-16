@@ -23,7 +23,7 @@ export default function OrderList({ onSelectOrder, onEditOrder, onCreateNew }) {
       const data = await fetchOrders();
       setOrders(data);
     } catch (err) {
-      setToast({ open: true, type: 'error', message: err.message || "Erreur lors du chargement" });
+      setToast({ open: true, type: 'error', message: err.message || "Une erreur est survenue lors du chargement des commandes. Veuillez réessayer." });
       if (err.message.includes('authentication') || err.message.includes('Session expired')) {
         navigate('/login');
       }
@@ -43,9 +43,9 @@ export default function OrderList({ onSelectOrder, onEditOrder, onCreateNew }) {
     try {
       await deleteOrder(deletePopup.id);
       setOrders((prev) => prev.filter((order) => order.id !== deletePopup.id));
-      setToast({ open: true, type: 'success', message: "Commande supprimée avec succès" });
+      setToast({ open: true, type: 'success', message: "La commande a été supprimée avec succès." });
     } catch (error) {
-      setToast({ open: true, type: 'error', message: "Échec de suppression de la commande" });
+      setToast({ open: true, type: 'error', message: "Une erreur est survenue lors de la suppression de la commande. Veuillez réessayer." });
     } finally {
       setDeletePopup({ open: false, id: null });
     }

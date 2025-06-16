@@ -3,9 +3,9 @@ import { FaEdit, FaTrash, FaEye } from 'react-icons/fa';
 
 const FiliereTable = ({ filieres, onView, onEdit, onDelete }) => {
   return (
-    <div className="bg-white shadow-md rounded-lg overflow-hidden">
-      <table className="min-w-full divide-y divide-gray-200">
-        <thead className="bg-gray-50">
+    <div className="rounded-lg overflow-hidden border border-gray-300 shadow-md max-h-[600px] overflow-y-auto overflow-x-auto">
+    <table className="w-[1500px] border-collapse table-auto">
+      <thead className="bg-gray-100 text-gray-700 border-b border-gray-300 sticky top-0 z-10">
           <tr>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
              Intitulé
