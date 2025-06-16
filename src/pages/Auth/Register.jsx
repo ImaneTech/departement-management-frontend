@@ -37,9 +37,8 @@ export default function Register() {
     const updatedData = {
       ...registrationData,
       ...dataFromStep,
-      departement: dataFromStep.departement
-        ? { id: Number(dataFromStep.departement) }
-        : registrationData.departement,
+      departementId: dataFromStep.departement?.id ?? registrationData.departement?.id,
+
     };
 
     // Step 1: Personal Info (validate email)
