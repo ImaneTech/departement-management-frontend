@@ -11,11 +11,11 @@ export default function DepartmentSelection({ initialData, onNext }) {
   const [loadingDepartments, setLoadingDepartments] = useState(true);
   const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
   const [selectedDepartment, setSelectedDepartment] = useState(null);
-
+const API_URL = process.env.REACT_APP_API_URL;
   useEffect(() => {
     async function fetchDepartments() {
       try {
-        const response = await fetch("http://localhost:8080/api/departements");
+const response = await fetch(`${API_URL}/departements`);
         if (!response.ok) {
           throw new Error("Impossible de charger les départements");
         }
