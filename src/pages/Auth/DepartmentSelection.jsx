@@ -47,7 +47,7 @@ const response = await fetch(`${API_URL}/departements`);
   const handleChange = (selectedOption) => {
     console.log("Selected department:", selectedOption);
   
-    const updatedValue = selectedOption ? selectedOption.value : ""; 
+    const updatedValue = selectedOption ? selectedOption.value : null; 
   
     setSelectedDepartment(selectedOption);
   
@@ -60,7 +60,7 @@ const response = await fetch(`${API_URL}/departements`);
   const handleSubmit = async (e) => {
     e.preventDefault();
   
-    if (!selectedDepartment || typeof selectedDepartment.value === 'undefined') {
+    if (!selectedDepartment || selectedDepartment.value === null || typeof selectedDepartment.value === 'undefined') {
       setToast({
         open: true,
         type: "error",
@@ -69,7 +69,7 @@ const response = await fetch(`${API_URL}/departements`);
       return;
     }
   
-    const departementId = parseInt(selectedDepartment.value, 10);
+    const departementId = selectedDepartment.value;
   
     try {
       setIsLoading(true);
