@@ -4,6 +4,8 @@ import { ArrowLeft, FileText, FileType } from 'lucide-react';
 import Toast from "../../components/Toast";
 import PopupMessage from "../../components/PopupMessage";
 
+const API_URL = process.env.REACT_APP_API_URL;
+
 const CreePV = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -44,7 +46,7 @@ const CreePV = () => {
       Authorization: `Bearer ${token}`,
     };
 
-    fetch(`http://localhost:8080/api/reunions/${id}`, {
+    fetch(`${API_URL}/reunions/${id}`, {
       method: "GET",
       headers,
     })
@@ -52,7 +54,7 @@ const CreePV = () => {
       .then((data) => setReunion({ ...data, id: data.id }))
       .catch((err) => console.error("Erreur réunion:", err));
 
-    fetch(`http://localhost:8080/api/reunions/enseignants`, {
+    fetch(`${API_URL}/reunions/enseignants`, {
       method: "GET",
       headers,
     })
@@ -189,7 +191,7 @@ const CreePV = () => {
     };
 
     try {
-      const res = await fetch(`http://localhost:8080/api/pv`, {
+      const res = await fetch(`${API_URL}/pv`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -326,11 +328,11 @@ const CreePV = () => {
 
           {pvId && (
             <div className="flex items-center gap-4 mt-4">
-              <button onClick={() => downloadFile(`http://localhost:8080/api/pv/pdf/${pvId}`, `pv_${pvId}.pdf`)} className="flex items-center gap-3 px-6 py-3 bg-red-100 hover:bg-red-200 text-red-700 font-medium rounded-lg shadow-sm hover:shadow transition-all duration-200 text-lg">
+              <button onClick={() => downloadFile(`${API_URL}/pv/pdf/${pvId}`, `pv_${pvId}.pdf`)} className="flex items-center gap-3 px-6 py-3 bg-red-100 hover:bg-red-200 text-red-700 font-medium rounded-lg shadow-sm hover:shadow transition-all duration-200 text-lg">
                 <FileText className="w-6 h-6" />
                 PDF
               </button>
-              <button onClick={() => downloadFile(`http://localhost:8080/api/pv/word/${pvId}`, `pv_${pvId}.docx`)} className="flex items-center gap-3 px-6 py-3 bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium rounded-lg shadow-sm hover:shadow transition-all duration-200 text-lg">
+              <button onClick={() => downloadFile(`${API_URL}/pv/word/${pvId}`, `pv_${pvId}.docx`)} className="flex items-center gap-3 px-6 py-3 bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium rounded-lg shadow-sm hover:shadow transition-all duration-200 text-lg">
                 <FileType className="w-6 h-6" />
                 Word
               </button>

@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { User, Lock, LogOut, Save } from 'lucide-react';
 import Toast from '../../components/Toast';
 
+const API_URL = process.env.REACT_APP_API_URL;
+
 const Profile = () => {
   const navigate = useNavigate();
   const [user, setUser] = useState({
@@ -29,7 +31,7 @@ const Profile = () => {
   const fetchUserProfile = async () => {
     try {
       const token = localStorage.getItem('access_token');
-      const response = await fetch('http://localhost:8080/api/users/profile', {
+      const response = await fetch(`${API_URL}/users/profile`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -70,7 +72,7 @@ const Profile = () => {
     e.preventDefault();
     try {
       const token = localStorage.getItem('access_token');
-      const response = await fetch('http://localhost:8080/api/users/profile', {
+      const response = await fetch(`${API_URL}/users/profile`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -113,7 +115,7 @@ const Profile = () => {
 
     try {
       const token = localStorage.getItem('access_token');
-      const response = await fetch('http://localhost:8080/api/users/change-password', {
+      const response = await fetch(`${API_URL}/users/change-password`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -17,6 +17,7 @@ import { fetchOrdersCount } from "../services/Orderservice";
 import { fetchTeachersCount } from "../services/enseignantService";
 import { fetchFilieresCount } from "../services/filiereService";
 
+const API_URL = process.env.REACT_APP_API_URL;
 
 const departmentImages = {
   1:physiqueImg, // department with id=1
@@ -63,7 +64,7 @@ export default function Dashboard() {
           throw new Error("No token found");
         }
 
-        const response = await fetch(`http://localhost:8080/api/me`, {
+        const response = await fetch(`${API_URL}/me`, {
           method: "GET",
           headers: {
             Authorization: `Bearer ${token}`,

@@ -7,6 +7,8 @@ import * as XLSX from 'xlsx';
 import Toast from '../../../components/Toast';
 import PopupMessage from '../../../components/PopupMessage';
 
+const API_URL = process.env.REACT_APP_API_URL;
+
 const ImportFilieres = () => {
   const navigate = useNavigate();
   const [file, setFile] = useState(null);
@@ -60,7 +62,7 @@ const ImportFilieres = () => {
           }));
 
           // Envoyer les données au serveur
-          const response = await fetch('http://localhost:8080/api/filieres/import', {
+          const response = await fetch(`${API_URL}/filieres/import`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',

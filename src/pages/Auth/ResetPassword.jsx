@@ -4,6 +4,8 @@ import logoFst from "../../assets/logo_fst.png";
 import PopupMessage from '../../components/PopupMessage';
 import Toast from '../../components/Toast';
 
+const API_URL = process.env.REACT_APP_API_URL;
+
 function ResetPassword() {
   const query = new URLSearchParams(useLocation().search);
   const token = query.get("access_token");
@@ -23,7 +25,7 @@ function ResetPassword() {
     }
 
     try {
-      const response = await fetch("http://localhost:8080/api/reset-password", {
+      const response = await fetch(`${API_URL}/reset-password`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, newPassword: password }),

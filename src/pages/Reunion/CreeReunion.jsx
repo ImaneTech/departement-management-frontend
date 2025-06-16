@@ -4,6 +4,8 @@ import PopupMessage from "../../components/PopupMessage";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from 'react-router-dom';
 
+const API_URL = process.env.REACT_APP_API_URL;
+
 const CreateMeetingForm = () => {
   const [formData, setFormData] = useState({
     subject: '',
@@ -29,7 +31,7 @@ const CreateMeetingForm = () => {
   const [showPopup, setShowPopup] = useState(false);
 
   useEffect(() => {
-    fetch(`http://localhost:8080/api/reunions/enseignants`, {
+    fetch(`${API_URL}/reunions/enseignants`, {
       headers: { 'Authorization': `Bearer ${token}` }
     })
       .then((res) => {
@@ -134,7 +136,7 @@ const CreateMeetingForm = () => {
     console.log("Sending payload:", payload);
 
     try {
-      const res = await fetch('http://localhost:8080/api/reunions', {
+      const res = await fetch(`${API_URL}/reunions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

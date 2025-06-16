@@ -6,6 +6,8 @@ import PopupMessage from "../../components/PopupMessage";
 import UploadPVModal from "./UploadPVModal";
 import DetailReunion from "./listeDetailReunion";
 
+const API_URL = process.env.REACT_APP_API_URL;
+
 const ReunionExterne = () => {
   const [activeTab, setActiveTab] = useState(() => localStorage.getItem("activeTabExterne") || "avenir");
   const [meetings, setMeetings] = useState([]);
@@ -35,7 +37,7 @@ const ReunionExterne = () => {
 
   const fetchMeetings = useCallback(async () => {
     try {
-      const response = await fetch(`http://localhost:8080/api/reunions`, {
+      const response = await fetch(`${API_URL}/reunions`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -71,7 +73,7 @@ const ReunionExterne = () => {
 
   const handleStatusChange = async (id, newStatus) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/reunions/${id}`, {
+      const response = await fetch(`${API_URL}/reunions/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -138,7 +140,7 @@ const ReunionExterne = () => {
 
   const handleViewPV = async (meetingId) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/reunions/${meetingId}/pv-file`, {
+      const response = await fetch(`${API_URL}/reunions/${meetingId}/pv-file`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -175,7 +177,7 @@ const ReunionExterne = () => {
 
   const confirmDelete = async () => {
     try {
-      const response = await fetch(`http://localhost:8080/api/reunions/${selectedMeetingId}`, {
+      const response = await fetch(`${API_URL}/reunions/${selectedMeetingId}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`
