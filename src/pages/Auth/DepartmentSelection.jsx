@@ -43,6 +43,7 @@ const response = await fetch(`${API_URL}/departements`);
 
       }
     }
+
   }, [initialData, departments]);
 
   const handleChange = (selectedOption) => {
