@@ -60,7 +60,7 @@ const ImportEnseignants = () => {
               'Content-Type': 'application/json',
               'Authorization': `Bearer ${localStorage.getItem('access_token')}`
             },
-            credentials: 'include',
+          
             body: JSON.stringify(formattedData)
           });
 

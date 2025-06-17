@@ -126,7 +126,7 @@ setDepartmentImage(deptId ? departmentImages[deptId] : defaultImg);
     const loadMeetingsCount = async () => {
       try {
         const data = await fetchDashboardCounts();
-        setMeetingsCount(data || 0);
+        setMeetingsCount(data.meetingsCount || 0);
       } catch (err) {
         console.error('Erreur lors du chargement du nombre de réunions:', err);
         setMeetingsCount(0);
