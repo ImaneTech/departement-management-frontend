@@ -1,3 +1,6 @@
+
+
+
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fetchFilieres } from '../../services/chargeService';
@@ -90,15 +93,18 @@ const GenererGroupesPage1New = () => {
     const nbTP = groupes.filter((g) => g.startsWith('Groupe-TP')).length;
 
     const payload = {
-      generatedGroupes: groupes,
-      selectedFiliere: selectedFiliereObject,
-      selectedSession: selectedSession.value,
-      selectedProgramme: selectedProgramme.value,
-      selectedSemester: selectedSemester.value,
-      nbr_de_groupe_td: nbTD,
-      nbr_de_groupe_tp: nbTP,
-    };
+  generatedGroupes: groupes,
+  selectedFiliere: selectedFiliereObject, // Ceci contient l'objet filière complet
+  selectedSession: selectedSession.value,
+  selectedProgramme: selectedProgramme.value,
+  selectedSemester: selectedSemester.value,
+  nbr_de_groupe_td: nbTD,
+  nbr_de_groupe_tp: nbTP,
+};
 
+navigate('/affectation/modules', {
+  state: payload,
+});
     // Optional: show a popup for success before navigating
     setPopup({ open: true, type: 'success', message: 'Informations enregistrées. Passez à l\'étape suivante.' });
     setTimeout(() => {

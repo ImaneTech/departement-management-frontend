@@ -55,18 +55,22 @@ const AjouterModule = () => {
     setLoading(true);
 
     try {
+
       const payload = {
-        module: {
-        intitule: formData.intitule,
-        heuresTotales: parseInt(formData.heuresTotales) || 0,
+  module: {
+    intitule: formData.intitule,
+    // ... autres champs du module
+     heuresTotales: parseInt(formData.heuresTotales) || 0,
         heuresCours: parseInt(formData.heuresCours) || 0,
         heuresTD: parseInt(formData.heuresTD) || 0,
         heuresTP: parseInt(formData.heuresTP) || 0,
         NbrheurSortie: formData.sortie === 'avec' ? parseInt(formData.NbrheurSortie) || 0 : 0,
         semestre: formData.semestre,
-        avecSortie: formData.sortie === 'avec',},
-        filiereId: formData.filiereId,
-      };
+        avecSortie: formData.sortie === 'avec',
+  },
+  filiereId: formData.filiereId // Ceci doit être l'ID de la filière
+};
+      
 
       await createModule(payload);
       setPopup({ open: true, type: 'success', message: 'Module ajouté avec succès' });

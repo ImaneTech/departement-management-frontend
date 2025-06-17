@@ -121,20 +121,6 @@ const DetailReunion = ({ id, onClose, isOpen }) => {
               </div>
             </div>
 
-            <div className="space-y-4">
-              <label className="block text-sm font-medium text-gray-500 mb-1">Participants</label>
-              <div className="space-y-2">
-                {reunion.enseignants && reunion.enseignants.length > 0 ? (
-                  reunion.enseignants.map((enseignant) => (
-                    <div key={enseignant.idEnseignent} className="text-gray-800">
-                      Pr. {enseignant.nom} {enseignant.prenom}
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-gray-500">Aucun participant</p>
-                )}
-              </div>
-            </div>
           </div>
         </div>
       </div>

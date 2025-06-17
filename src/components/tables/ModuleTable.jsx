@@ -13,6 +13,7 @@ export default function ModuleTable({
         <thead className="bg-gray-100 text-gray-700 border-b border-gray-300 sticky top-0 z-10">
           <tr>
             <th className="px-6 py-4 whitespace-nowrap text-left">Intitulé</th>
+            <th className="px-6 py-4 whitespace-nowrap text-left">Filière</th>
             <th className="px-6 py-4 whitespace-nowrap text-left">Semestre</th>
             <th className="px-6 py-4 whitespace-nowrap text-left">Heures Totales</th>
             <th className="px-6 py-4 whitespace-nowrap text-left">Heures Cours</th>
@@ -25,7 +26,7 @@ export default function ModuleTable({
         <tbody>
           {modules.length === 0 ? (
             <tr>
-              <td colSpan="8" className="px-6 py-6 text-center text-gray-500">
+              <td colSpan="9" className="px-6 py-6 text-center text-gray-500">
                 Aucun module trouvé.
               </td>
             </tr>
@@ -37,6 +38,13 @@ export default function ModuleTable({
               >
                 <td className="px-6 py-4 whitespace-nowrap text-left">
                   {module.intitule}
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-left">
+                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                    module.filiere ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'
+                  }`}>
+                    {module.filiere?.nom || 'Non attribuée'}
+                  </span>
                 </td>
                 <td className="px-6 py-4 text-left">{module.semestre}</td>
                 <td className="px-6 py-4 text-left">{module.heuresTotales}</td>
