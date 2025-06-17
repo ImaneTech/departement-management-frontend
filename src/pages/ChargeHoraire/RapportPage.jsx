@@ -15,7 +15,7 @@ const RapportsPage = () => {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      credentials: "include",
+
     });
     const blob = await res.blob();
     const url = window.URL.createObjectURL(blob);
@@ -32,7 +32,7 @@ const RapportsPage = () => {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      credentials: "include",
+
     });
     const blob = await res.blob();
     const url = window.URL.createObjectURL(blob);
