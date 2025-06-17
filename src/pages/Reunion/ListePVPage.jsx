@@ -4,6 +4,8 @@ import { ArrowLeft, Search, FileText } from 'lucide-react';
 import Toast from "../../components/Toast";
 import PopupMessage from "../../components/PopupMessage";
 
+const API_URL = process.env.REACT_APP_API_URL;
+
 const ListePVPage = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
@@ -17,7 +19,7 @@ const ListePVPage = () => {
     const fetchPVs = async () => {
       try {
         const token = localStorage.getItem("access_token");
-        const response = await fetch(`http://localhost:8080/api/reunions`, {
+        const response = await fetch(`${API_URL}/reunions`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -110,7 +112,7 @@ const ListePVPage = () => {
 
                     <div className="flex gap-3">
                       <a
-                        href={`http://localhost:8080/api/pv/pdf/${pv.id}`}
+                        href={`${API_URL}/pv/pdf/${pv.id}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors duration-200"
@@ -118,7 +120,7 @@ const ListePVPage = () => {
                         Voir PDF
                       </a>
                       <a
-                        href={`http://localhost:8080/api/pv/word/${pv.id}`}
+                        href={`${API_URL}/pv/word/${pv.id}`}
                         download
                         className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors duration-200"
                       >

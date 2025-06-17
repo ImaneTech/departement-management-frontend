@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { X, Upload } from 'lucide-react';
 import Toast from "../../components/Toast";
 
+const API_URL = process.env.REACT_APP_API_URL;
+
 const UploadPVModal = ({ isOpen, onClose, meetingId, onUploadSuccess }) => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -28,7 +30,7 @@ const UploadPVModal = ({ isOpen, onClose, meetingId, onUploadSuccess }) => {
     formData.append("file", selectedFile);
 
     try {
-      const response = await fetch(`http://localhost:8080/api/reunions/${meetingId}/upload-pv`, {
+      const response = await fetch(`${API_URL}/reunions/${meetingId}/upload-pv`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,

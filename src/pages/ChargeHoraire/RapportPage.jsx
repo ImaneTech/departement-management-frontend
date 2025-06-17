@@ -3,18 +3,19 @@ import { FileDown, ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 const token = localStorage.getItem("access_token");
+const API_URL = process.env.REACT_APP_API_URL;
 
 const RapportsPage = () => {
   const navigate = useNavigate();
 
   const handleExportBilan = async () => {
-    const res = await fetch(`http://localhost:8080/api/export/bilan-global`, {
+    const res = await fetch(`${API_URL}/export/bilan-global`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      credentials: "include",
+
     });
     const blob = await res.blob();
     const url = window.URL.createObjectURL(blob);
@@ -25,13 +26,13 @@ const RapportsPage = () => {
   };
 
   const handleExportAdmin = async () => {
-    const res = await fetch(`http://localhost:8080/api/export/bilan-admin`, {
+    const res = await fetch(`${API_URL}/export/bilan-admin`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      credentials: "include",
+
     });
     const blob = await res.blob();
     const url = window.URL.createObjectURL(blob);

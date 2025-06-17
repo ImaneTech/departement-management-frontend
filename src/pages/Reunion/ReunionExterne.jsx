@@ -6,6 +6,8 @@ import PopupMessage from "../../components/PopupMessage";
 import UploadPVModal from "./UploadPVModal";
 import DetailReunion from "./listeDetailReunion";
 
+const API_URL = process.env.REACT_APP_API_URL;
+
 const ReunionExterne = () => {
   const [activeTab, setActiveTab] = useState(() => localStorage.getItem("activeTabExterne") || "avenir");
   const [meetings, setMeetings] = useState([]);
@@ -35,7 +37,7 @@ const ReunionExterne = () => {
 
   const fetchMeetings = useCallback(async () => {
     try {
-      const response = await fetch(`http://localhost:8080/api/reunions`, {
+      const response = await fetch(`${API_URL}/reunions`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -71,7 +73,7 @@ const ReunionExterne = () => {
 
   const handleStatusChange = async (id, newStatus) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/reunions/${id}`, {
+      const response = await fetch(`${API_URL}/reunions/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -88,12 +90,12 @@ const ReunionExterne = () => {
         setToastType("success");
         setShowToast(true);
       } else {
-        setToastMessage("Une erreur est survenue lors de la mise à jour du statut. Veuillez réessayer.");
+        setToastMessage("Erreur lors de la mise à jour du statut de la réunion.");
         setToastType("error");
         setShowToast(true);
       }
     } catch (error) {
-      setToastMessage("Une erreur de connexion est survenue. Veuillez vérifier votre connexion et réessayer.");
+      setToastMessage("Erreur lors de la mise à jour du statut de la réunion.");
       setToastType("error");
       setShowToast(true);
     }
@@ -136,9 +138,9 @@ const ReunionExterne = () => {
     fetchMeetings(); // Recharger la liste des réunions après l'upload
   };
 
-  const handleViewPV = async (meetingId) => {
+  const handleViewPV = async (meetingId, format) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/reunions/${meetingId}/pv-file`, {
+      const response = await fetch(`${API_URL}/reunions/${meetingId}/pv-file?format=${format}`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -175,7 +177,7 @@ const ReunionExterne = () => {
 
   const confirmDelete = async () => {
     try {
-      const response = await fetch(`http://localhost:8080/api/reunions/${selectedMeetingId}`, {
+      const response = await fetch(`${API_URL}/reunions/${selectedMeetingId}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -394,7 +396,7 @@ const ReunionExterne = () => {
                           <>
                             {meeting.pvAvailable ? (
                               <button
-                                onClick={() => handleViewPV(meeting.id)}
+                                onClick={() => handleViewPV(meeting.id, "pdf")}
                                 className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200"
                               >
                                 Voir PV

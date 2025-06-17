@@ -4,6 +4,8 @@ import { ArrowLeft } from "lucide-react";
 import Toast from "../../components/Toast";
 import PopupMessage from "../../components/PopupMessage";
 
+const API_URL = process.env.REACT_APP_API_URL;
+
 const FormulaireReunion = () => {
   const navigate = useNavigate();
   const [date, setDate] = useState("");
@@ -34,7 +36,7 @@ const FormulaireReunion = () => {
     const token = localStorage.getItem("access_token");
 
     try {
-      const response = await fetch(`http://localhost:8080/api/reunions`, {
+      const response = await fetch(`${API_URL}/reunions`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

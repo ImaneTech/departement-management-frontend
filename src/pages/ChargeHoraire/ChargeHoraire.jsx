@@ -7,6 +7,8 @@ import { getAllEnseignants } from "../../services/enseignantService";
 import Toast from "../../components/Toast";
 import PopupMessage from "../../components/PopupMessage";
 
+const API_URL = process.env.REACT_APP_API_URL;
+
 export default function ChargeHoraireAccueil() {
   const [search, setSearch] = useState("");
   const [charges, setCharges] = useState([]);
@@ -81,7 +83,7 @@ export default function ChargeHoraireAccueil() {
     if (chargeToDelete) {
       try {
         const token = localStorage.getItem("access_token");
-        const response = await fetch(`http://localhost:8080/api/charges/${chargeToDelete}`, {
+        const response = await fetch(`${API_URL}/charges/${chargeToDelete}`, {
           method: "DELETE",
           headers: {
             Authorization: `Bearer ${token}`,

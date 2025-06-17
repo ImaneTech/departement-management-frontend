@@ -6,6 +6,8 @@ import * as XLSX from 'xlsx';
 import Toast from '../../../components/Toast';
 import PopupMessage from '../../../components/PopupMessage';
 
+const API_URL = process.env.REACT_APP_API_URL;
+
 const ImportEnseignants = () => {
   const navigate = useNavigate();
   const [file, setFile] = useState(null);
@@ -52,7 +54,7 @@ const ImportEnseignants = () => {
             status: row.status || 'Permanent'
           }));
 
-          const response = await fetch('http://localhost:8080/api/enseignant/import', {
+          const response = await fetch(`${API_URL}/enseignant/import`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',

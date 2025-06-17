@@ -7,6 +7,8 @@ import * as XLSX from 'xlsx';
 import Toast from '../../../components/Toast';
 import PopupMessage from '../../../components/PopupMessage';
 
+const API_URL = process.env.REACT_APP_API_URL;
+
 const ImportModules = () => {
   const navigate = useNavigate();
   const [file, setFile] = useState(null);
@@ -55,7 +57,7 @@ const formattedData = jsonData.map((row) => ({
 }));
 
 
-          const response = await fetch(`http://localhost:8080/api/modules/import`, {
+          const response = await fetch(`${API_URL}/modules/import`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',

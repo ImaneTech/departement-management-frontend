@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { X } from "lucide-react";
 import Toast from "../../components/Toast";
 
+const API_URL = process.env.REACT_APP_API_URL;
+
 const DetailReunion = ({ id, onClose, isOpen }) => {
   const navigate = useNavigate();
   const [reunion, setReunion] = useState(null);
@@ -17,7 +19,7 @@ const DetailReunion = ({ id, onClose, isOpen }) => {
     const fetchReunion = async () => {
       try {
         const token = localStorage.getItem("access_token");
-        const response = await fetch(`http://localhost:8080/api/reunions/${id}`, {
+        const response = await fetch(`${API_URL}/reunions/${id}`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },

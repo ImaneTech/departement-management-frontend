@@ -17,6 +17,7 @@ import { fetchOrdersCount } from "../services/Orderservice";
 import { fetchTeachersCount } from "../services/enseignantService";
 import { fetchFilieresCount } from "../services/filiereService";
 
+const API_URL = process.env.REACT_APP_API_URL;
 
 const departmentImages = {
   1:physiqueImg, // department with id=1
@@ -63,7 +64,7 @@ export default function Dashboard() {
           throw new Error("No token found");
         }
 
-        const response = await fetch(`http://localhost:8080/api/me`, {
+        const response = await fetch(`${API_URL}/me`, {
           method: "GET",
           headers: {
             Authorization: `Bearer ${token}`,
@@ -174,102 +175,101 @@ setDepartmentImage(deptId ? departmentImages[deptId] : defaultImg);
     loadFilieresCount();
   }, []);
 
-return (
-<div className="min-h-screen p-4 bg-gray-50">
-  {/* Department Image and Welcome Section at the very top */}
-<div className="relative rounded-2xl overflow-hidden shadow-lg w-full max-w-6xl mx-auto h-64 mb-6">
-  <img
-    src={departmentImage}
-    alt={departmentNames[user?.departmentId] || "Département"}
-    className="w-full h-full object-cover"
-  />
-  <div className="absolute inset-0 bg-black/50 flex items-center justify-center p-4 text-center">
-    <div className="text-white">
-      <h1 className="text-3xl md:text-5xl font-bold drop-shadow-lg">
-        Bienvenue au Département {user?.departmentId ? departmentNames[user.departmentId] : ""}
-      </h1>
-      <p className="mt-3 text-xl md:text-2xl font-light drop-shadow">
-        Gérez votre charge horaire, réunions et commandes.
-      </p>
+  return (
+    <div className="min-h-screen p-4 bg-gray-50">
+      {/* Department Image and Welcome Section at the very top */}
+      <div className="relative rounded-2xl overflow-hidden shadow-lg w-full max-w-6xl mx-auto h-64 mb-6">
+        <img
+          src={departmentImage}
+          alt={departmentNames[user?.departmentId] || "Département"}
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-black/50 flex items-center justify-center p-4 text-center">
+          <div className="text-white">
+            <h1 className="text-3xl md:text-5xl font-bold drop-shadow-lg">
+              Bienvenue au Département {user?.departmentId ? departmentNames[user.departmentId] : ""}
+            </h1>
+            <p className="mt-3 text-xl md:text-2xl font-light drop-shadow">
+              Gérez votre charge horaire, réunions et commandes.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Stat Cards below the image */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-6xl mx-auto mb-6">
+        <StatCard
+          title="Commandes en cours"
+          value={ordersCount}
+          icon={<ClipboardList className="w-5 h-5 text-purple-600" />}
+          iconBg="bg-purple-100"
+        />
+        <StatCard
+          title="Réunions à Venir"
+          value={meetingsCount}
+          icon={<CalendarDays className="w-5 h-5 text-orange-600" />}
+          iconBg="bg-orange-100"
+        />
+        <StatCard
+          title="Enseignants"
+          value={teachersCount}
+          icon={<Users className="w-5 h-5 text-blue-600" />}
+          iconBg="bg-blue-100"
+        />
+        <StatCard
+          title="Filières"
+          value={filieresCount}
+          icon={<BookOpen className="w-5 h-5 text-green-600" />}
+          iconBg="bg-green-100"
+        />
+      </div>
+
+      {/* Two-column layout for Recent Activity and Quick Status/Upcoming Events */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-6xl mx-auto">
+      {/* Activité Récente */}
+      <div className="bg-white p-6 rounded-2xl shadow-lg h-full">
+        <h2 className="text-xl font-semibold mb-4 text-gray-800">Activités récentes</h2>
+        <ul className="space-y-3">
+          {recentActivities.length > 0 ? (
+            recentActivities.map((activity, index) => (
+              <ActivityItem
+                key={index}
+                description={activity.description}
+                time={activity.time}
+              />
+            ))
+          ) : (
+            <li className="text-gray-500 text-center py-4">Aucune activité récente</li>
+          )}
+        </ul>
+      </div>
+
+      {/* Réunions à Venir */}
+      <div className="bg-white p-6 rounded-2xl shadow-lg h-full">
+        <h2 className="text-xl font-semibold mb-4 text-gray-800">Réunions à Venir</h2>
+        <ul className="space-y-3">
+          {upcomingMeetings.length > 0 ? (
+            upcomingMeetings.map((meeting, index) => (
+              <MeetingItem
+                key={index}
+                title={meeting.sujet}
+                date={new Date(meeting.date).toLocaleDateString('fr-FR', {
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric'
+                })}
+                time={meeting.heure}
+                location={meeting.lieu}
+              />
+            ))
+          ) : (
+            <li className="text-gray-500 text-center py-4">Aucune réunion prévue</li>
+          )}
+        </ul>
+      </div>
     </div>
-  </div>
-</div>
-
-  {/* Stat Cards below the image */}
-  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-6xl mx-auto mb-6">
-    <StatCard
-      title="Commandes en cours"
-      value={ordersCount}
-      icon={<ClipboardList className="w-5 h-5 text-purple-600" />}
-      iconBg="bg-purple-100"
-    />
-    <StatCard
-      title="Réunions à Venir"
-      value={meetingsCount}
-      icon={<CalendarDays className="w-5 h-5 text-orange-600" />}
-      iconBg="bg-orange-100"
-    />
-    <StatCard
-      title="Enseignants"
-      value={teachersCount}
-      icon={<Users className="w-5 h-5 text-blue-600" />}
-      iconBg="bg-blue-100"
-    />
-    <StatCard
-      title="Filières"
-      value={filieresCount}
-      icon={<BookOpen className="w-5 h-5 text-green-600" />}
-      iconBg="bg-green-100"
-    />
-  </div>
-
-  {/* Two-column layout for Recent Activity and Quick Status/Upcoming Events */}
-  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-6xl mx-auto">
-  {/* Activité Récente */}
-  <div className="bg-white p-6 rounded-2xl shadow-lg h-full">
-    <h2 className="text-xl font-semibold mb-4 text-gray-800">Activités récentes</h2>
-    <ul className="space-y-3">
-      {recentActivities.length > 0 ? (
-        recentActivities.map((activity, index) => (
-          <ActivityItem
-            key={index}
-            description={activity.description}
-            time={activity.time}
-          />
-        ))
-      ) : (
-        <li className="text-gray-500 text-center py-4">Aucune activité récente</li>
-      )}
-    </ul>
-  </div>
-
-  {/* Réunions à Venir */}
-  <div className="bg-white p-6 rounded-2xl shadow-lg h-full">
-    <h2 className="text-xl font-semibold mb-4 text-gray-800">Réunions à Venir</h2>
-    <ul className="space-y-3">
-      {upcomingMeetings.length > 0 ? (
-        upcomingMeetings.map((meeting, index) => (
-          <MeetingItem
-            key={index}
-            title={meeting.sujet}
-            date={new Date(meeting.date).toLocaleDateString('fr-FR', {
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric'
-            })}
-            time={meeting.heure}
-            location={meeting.lieu}
-          />
-        ))
-      ) : (
-        <li className="text-gray-500 text-center py-4">Aucune réunion prévue</li>
-      )}
-    </ul>
-  </div>
-</div>
-</div>
-);
-
+    </div>
+  );
 }
 
 function StatCard({ title, value, icon, iconBg }) {

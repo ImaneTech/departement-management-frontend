@@ -119,7 +119,7 @@ const chargeService = {
 
 const token = localStorage.getItem('access_token');
 export const fetchFilieres = async () => {
-  const response = await fetch('http://localhost:8080/api/filieres',{
+  const response = await fetch(`${API_URL}/filieres`,{
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${localStorage.getItem('access_token')}`,
@@ -130,7 +130,7 @@ export const fetchFilieres = async () => {
 };
 /*
 export const fetchModules = async (token) => {
-  const response = await fetch('http://localhost:8080/api/modules', {
+  const response = await fetch(`${API_URL}/modules`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!response.ok) throw new Error('Failed to fetch modules');
@@ -151,7 +151,7 @@ export const fetchModules = async (token) => {
 };
 //**************************** */
 export const fetchEnseignants = async (token) => {
-  const response = await fetch('http://localhost:8080/api/enseignant', {
+  const response = await fetch(`${API_URL}/enseignant`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!response.ok) throw new Error('Failed to fetch enseignants');

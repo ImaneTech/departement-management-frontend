@@ -4,6 +4,8 @@ import { FileText, AlertCircle, HelpCircle } from 'lucide-react';
 import Toast from '../../components/Toast';
 import PopupMessage from '../../components/PopupMessage';
 
+const API_URL = process.env.REACT_APP_API_URL;
+
 export default function MultiUpload() {
   const [file, setFile] = useState(null);
   const [section, setSection] = useState("filiere");
@@ -80,7 +82,7 @@ export default function MultiUpload() {
     formData.append("file", file);
 
     try {
-      const response = await fetch(`http://localhost:8080/api/upload/${section}`, {
+      const response = await fetch(`${API_URL}/upload/${section}`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,

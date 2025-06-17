@@ -4,6 +4,8 @@ import PopupMessage from "../../components/PopupMessage";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from 'react-router-dom';
 
+const API_URL = process.env.REACT_APP_API_URL;
+
 const CreateMeetingForm = () => {
   const [formData, setFormData] = useState({
     subject: '',
@@ -29,7 +31,7 @@ const CreateMeetingForm = () => {
   const [showPopup, setShowPopup] = useState(false);
 
   useEffect(() => {
-    fetch(`http://localhost:8080/api/reunions/enseignants`, {
+    fetch(`${API_URL}/reunions/enseignants`, {
       headers: { 'Authorization': `Bearer ${token}` }
     })
       .then((res) => {
@@ -131,10 +133,8 @@ const CreateMeetingForm = () => {
       categorie: "INTERNE"
     };
 
-    console.log("Sending payload:", payload);
-
     try {
-      const res = await fetch('http://localhost:8080/api/reunions', {
+      const res = await fetch(`${API_URL}/reunions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -143,22 +143,24 @@ const CreateMeetingForm = () => {
         body: JSON.stringify(payload)
       });
 
-      console.log("Response status:", res.status);
-      const responseData = await res.json();
-      console.log("Response data:", responseData);
-
       if (res.ok) {
-        setToast({ open: true, type: 'success', message: 'La réunion a été créée avec succès !' });
+        setPopupMessage('La réunion a été créée avec succès !');
+        setPopupType('success');
+        setShowPopup(true);
         resetForm();
         setTimeout(() => {
-          navigate('/Reunion');
-        }, 1000);
+          navigate('/reunions/mes-reunions');
+        }, 1500);
       } else {
-        setToast({ open: true, type: 'error', message: 'Une erreur est survenue lors de la création de la réunion. Veuillez réessayer.' });
+        setPopupMessage('Une erreur est survenue lors de la création de la réunion. Veuillez réessayer.');
+        setPopupType('error');
+        setShowPopup(true);
       }
     } catch (err) {
       console.error("Error submitting form:", err);
-      setToast({ open: true, type: 'error', message: 'Une erreur de connexion est survenue. Veuillez vérifier votre connexion et réessayer.' });
+      setPopupMessage('Une erreur de connexion est survenue. Veuillez vérifier votre connexion et réessayer.');
+      setPopupType('error');
+      setShowPopup(true);
     }
   };
 
