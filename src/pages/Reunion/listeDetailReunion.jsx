@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X } from "lucide-react";
+import { X, CalendarDays, Clock, MapPin, FileText } from "lucide-react";
 import Toast from "../../components/Toast";
 
 const API_URL = process.env.REACT_APP_API_URL;
@@ -30,7 +30,6 @@ const DetailReunion = ({ id, onClose, isOpen }) => {
         }
 
         const data = await response.json();
-        console.log("Données réunion :", data); // <-- Ajout ici
         setReunion(data);
       } catch (error) {
         setToastMessage("Erreur lors du chargement des détails de la réunion.");
@@ -76,6 +75,16 @@ const DetailReunion = ({ id, onClose, isOpen }) => {
     );
   }
 
+  const InfoItem = ({ label, value, icon }) => (
+    <div className="flex items-start gap-3">
+      {icon}
+      <div>
+        <div className="text-sm text-gray-500">{label}</div>
+        <div className="text-base text-gray-800 font-medium">{value || "—"}</div>
+      </div>
+    </div>
+  );
+
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" style={{ top: '64px', bottom: '64px' }}>
       {showToast && (
@@ -86,9 +95,10 @@ const DetailReunion = ({ id, onClose, isOpen }) => {
         />
       )}
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[calc(100vh-128px)] overflow-y-auto">
-        <div className="p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-gray-800">Détails de la Réunion</h2>
+        <div className="p-6 space-y-6">
+          {/* Header */}
+          <div className="flex items-center justify-between border-b pb-4 mb-4">
+            <h2 className="text-2xl font-bold text-gray-800">🗓️ Détails de la Réunion</h2>
             <button
               onClick={handleClose}
               className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition-all duration-200"
@@ -97,30 +107,24 @@ const DetailReunion = ({ id, onClose, isOpen }) => {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-500 mb-1">Sujet</label>
-                <p className="text-gray-800">{reunion.sujet}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-500 mb-1">Date</label>
-                <p className="text-gray-800">{reunion.date}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-500 mb-1">Heure</label>
-                <p className="text-gray-800">{reunion.heure}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-500 mb-1">Lieu</label>
-                <p className="text-gray-800">{reunion.lieu}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-500 mb-1">Description</label>
-                <p className="text-gray-800 whitespace-pre-wrap">{reunion.description}</p>
-              </div>
-            </div>
+          {/* Sujet + Date */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <InfoItem icon={<FileText className="text-blue-500" />} label="Sujet" value={reunion.sujet} />
+            <InfoItem icon={<CalendarDays className="text-blue-500" />} label="Date" value={reunion.date} />
+          </div>
 
+          {/* Lieu + Heure */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <InfoItem icon={<MapPin className="text-blue-500" />} label="Lieu" value={reunion.lieu} />
+            <InfoItem icon={<Clock className="text-blue-500" />} label="Heure" value={reunion.heure} />
+          </div>
+
+          {/* Description */}
+          <div>
+            <label className="block text-sm font-medium text-gray-500 mb-1">📝 Description</label>
+            <div className="p-4 border border-blue-100 rounded-lg bg-gray-50 whitespace-pre-wrap text-gray-800">
+              {reunion.description || "Aucune description fournie."}
+            </div>
           </div>
         </div>
       </div>

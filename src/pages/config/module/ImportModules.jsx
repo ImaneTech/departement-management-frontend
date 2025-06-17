@@ -45,8 +45,19 @@ const ImportModules = () => {
           const worksheet = workbook.Sheets[workbook.SheetNames[0]];
           const jsonData = XLSX.utils.sheet_to_json(worksheet);
 
+// const formattedData = jsonData.map((row) => ({
+//   intitule: row.intitule|| "", 
+//   semestre: row.semestre || "",
+//   heuresTotales: parseInt(row.NbrHeuresTotal) || 0,
+//   heuresCours: parseInt(row.NbrHeuresCours) || 0,
+//   heuresTD: parseInt(row.NbrHeuresTD) || 0,
+//   heuresTP: parseInt(row.NbrHeuresTP) || 0,
+//   avecSortie: row.avecSortie === 'true' || row.avecSortie === true,
+//   nbrHeurSortie: parseInt(row.NbrHeuresSortie) || 0,
+// }));
+
 const formattedData = jsonData.map((row) => ({
-  intitule: row.intitule|| "", 
+  intitule: row.intitule || "", 
   semestre: row.semestre || "",
   heuresTotales: parseInt(row.NbrHeuresTotal) || 0,
   heuresCours: parseInt(row.NbrHeuresCours) || 0,
@@ -54,6 +65,9 @@ const formattedData = jsonData.map((row) => ({
   heuresTP: parseInt(row.NbrHeuresTP) || 0,
   avecSortie: row.avecSortie === 'true' || row.avecSortie === true,
   nbrHeurSortie: parseInt(row.NbrHeuresSortie) || 0,
+  filiere: {
+    nom: row.filiere || ""  // Add filière data
+  }
 }));
 
 
@@ -87,26 +101,48 @@ const formattedData = jsonData.map((row) => ({
     }
   };
 
-  const downloadTemplate = () => {
-    const template = [
-      {
-        intitule: "Exemple de module",
-        semestre: "1",
-        NbrHeuresTotal:"60",
-        NbrHeuresCours:"20",
-        NbrHeuresTD:"20",
-        NbrHeuresTP:"20",
-        avecSortie:true,
-        NbrHeuresSortie:"20"
+  // const downloadTemplate = () => {
+  //   const template = [
+  //     {
+  //       intitule: "Exemple de module",
+  //       semestre: "1",
+  //       NbrHeuresTotal:"60",
+  //       NbrHeuresCours:"20",
+  //       NbrHeuresTD:"20",
+  //       NbrHeuresTP:"20",
+  //       avecSortie:true,
+  //       NbrHeuresSortie:"20"
       
-      }
-    ];
+  //     }
+  //   ];
 
-    const ws = XLSX.utils.json_to_sheet(template);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Template");
-    XLSX.writeFile(wb, "template_import_modules.xlsx");
-  };
+  //   const ws = XLSX.utils.json_to_sheet(template);
+  //   const wb = XLSX.utils.book_new();
+  //   XLSX.utils.book_append_sheet(wb, ws, "Template");
+  //   XLSX.writeFile(wb, "template_import_modules.xlsx");
+  // };
+
+
+  const downloadTemplate = () => {
+  const template = [
+    {
+      intitule: "Exemple de module",
+      semestre: "1",
+      NbrHeuresTotal: "60",
+      NbrHeuresCours: "20",
+      NbrHeuresTD: "20",
+      NbrHeuresTP: "20",
+      avecSortie: true,
+      NbrHeuresSortie: "20",
+      filiere: "Nom de la filière"  // Add filière to template
+    }
+  ];
+
+  const ws = XLSX.utils.json_to_sheet(template);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Template");
+  XLSX.writeFile(wb, "template_import_modules.xlsx");
+};
 
   return (
     <div className="min-h-screen flex">
