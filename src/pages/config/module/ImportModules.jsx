@@ -63,7 +63,7 @@ const formattedData = jsonData.map((row) => ({
               'Content-Type': 'application/json',
               'Authorization': `Bearer ${localStorage.getItem('access_token')}`
             },
-            credentials: 'include',
+   
             body: JSON.stringify(formattedData)
           });
 
