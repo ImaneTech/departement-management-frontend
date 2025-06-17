@@ -149,7 +149,7 @@ const CreateMeetingForm = () => {
         setShowPopup(true);
         resetForm();
         setTimeout(() => {
-          navigate('/reunions');
+          navigate('/reunions/mes-reunions');
         }, 1500);
       } else {
         setPopupMessage('Une erreur est survenue lors de la création de la réunion. Veuillez réessayer.');
