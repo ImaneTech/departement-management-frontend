@@ -1,3 +1,5 @@
+
+
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from "lucide-react";
@@ -26,8 +28,6 @@ const GenererGroupesPage2New = () => {
     nbr_de_groupe_tp
   } = location.state || {};
 
-  // Debug: log state received from navigation
-  // console.log('Received state from navigation:', location.state);
   useEffect(() => {
     if (!generatedGroupes?.length) {
       navigate('/affectation/modules');
@@ -45,9 +45,19 @@ const GenererGroupesPage2New = () => {
   const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
   const [popup, setPopup] = useState({ open: false, type: 'success', message: '' });
 
-  const moduleOptions = modules.map((mod) => ({
+  // Filtrer les modules par filière sélectionnée
+ // Remplacer la partie de filtrage des modules par :
+const moduleOptions = modules
+  .filter(module => {
+    // Si une filière est sélectionnée et que le module a une filière associée
+    if (selectedFiliere?.id && module.filiere?.id) {
+      return module.filiere.id === selectedFiliere.id;
+    }
+    return false; // Ne montre aucun module si aucune filière n'est sélectionnée
+  })
+  .map((mod) => ({
     value: mod.idModule,
-    label: mod.nom || mod.intitule,
+    label: mod.intitule, // Utilisez le champ correct pour le nom du module
   }));
 
   const enseignantOptions = enseignants.map((ens) => ({
@@ -66,6 +76,10 @@ const GenererGroupesPage2New = () => {
           fetchModules(token),
           fetchEnseignants(token),
         ]);
+        
+        // Vérifiez la structure des données modulesData
+        console.log('Modules data:', modulesData);
+        
         setModules(modulesData);
         setEnseignants(
           enseignantsData.map((e) => ({
@@ -87,7 +101,8 @@ const GenererGroupesPage2New = () => {
         : [...prev, groupe]
     );
   };
-const estCoordinateur = selectedEnseignant === selectedCoordinateur;
+
+  const estCoordinateur = selectedEnseignant === selectedCoordinateur;
 
   const calculerTotalHeures = (enseignantNom) => {
     const module = modules.find((m) => String(m.idModule) === String(selectedModule));
@@ -99,10 +114,8 @@ const estCoordinateur = selectedEnseignant === selectedCoordinateur;
     const nbTP = groupesEns.filter((g) => g.groupe.startsWith('Groupe-TP')).length;
     const nbSortie = groupesEns.filter((g) => g.groupe.startsWith('Groupe-Sortie')).length;
     
-    // Vérifier si l'enseignant est le coordinateur
     const isCoordinateur = enseignantNom === (enseignants.find((e) => String(e.id) === String(selectedCoordinateur))?.nom || '');
     
-    // Les heures CM sont à 0 si l'enseignant n'est pas coordinateur
     const nbHeuresCM = isCoordinateur ? Number(module.heuresCours || 0) : 0;
     const nbHeuresTD = Number(module.heuresTD || 0);
     const nbHeuresTP = Number(module.heuresTP || 0);
@@ -125,18 +138,16 @@ const estCoordinateur = selectedEnseignant === selectedCoordinateur;
   const handleAffecter = (e) => {
     e.preventDefault();
     if (!selectedEnseignant) {
-  setToast({ open: true, type: 'error', message: 'Veuillez sélectionner un enseignant.' });
-  return;
-}
+      setToast({ open: true, type: 'error', message: 'Veuillez sélectionner un enseignant.' });
+      return;
+    }
 
-const isCoordinateur = selectedEnseignant === selectedCoordinateur;
+    const isCoordinateur = selectedEnseignant === selectedCoordinateur;
 
-if (groupesSelectionnes.length === 0 && !isCoordinateur) {
-  setToast({ open: true, type: 'error', message: 'Veuillez sélectionner au moins un groupe ou définir l’enseignant comme coordinateur.' });
- 
-  return;
-}
-
+    if (groupesSelectionnes.length === 0 && !isCoordinateur) {
+      setToast({ open: true, type: 'error', message: 'Veuillez sélectionner au moins un groupe ou définir lnseignant comme coordinateur.' });
+      return;
+    }
     
     const enseignantNom = enseignants.find((e) => String(e.id) === String(selectedEnseignant))?.nom || selectedEnseignant;
     const coordinateurNom = enseignants.find((e) => String(e.id) === String(selectedCoordinateur))?.nom || '';
@@ -148,6 +159,19 @@ if (groupesSelectionnes.length === 0 && !isCoordinateur) {
       coordinateurId: selectedCoordinateur,
       totalHeures: '0h',
     }));
+    
+    // Si c'est un coordinateur, ajouter une entrée spéciale pour les heures CM
+    if (isCoordinateur) {
+      newAffectations.push({
+        groupe: 'Coordinateur (Heures CM)',
+        enseignant: enseignantNom,
+        enseignantId: selectedEnseignant,
+        coordinateur: coordinateurNom,
+        coordinateurId: selectedCoordinateur,
+        totalHeures: '0h',
+      });
+    }
+    
     setAffectations([...affectations, ...newAffectations]);
     setGroupesSelectionnes([]);
     setSelectedEnseignant('');
@@ -175,11 +199,13 @@ if (groupesSelectionnes.length === 0 && !isCoordinateur) {
       setToast({ open: true, type: 'error', message: 'Veuillez sélectionner un module.' });
       return;
     }
+    
     const module = modules.find((m) => String(m.idModule) === String(selectedModule));
     if (!module) {
       setToast({ open: true, type: 'error', message: 'Module invalide. Veuillez sélectionner un module.' });
       return;
     }
+    
     const chargesPayload = Object.entries(affectationsParEnseignant).map(
       ([enseignantNom, data]) => {
         const enseignant = enseignants.find(e => String(e.id) === String(data.enseignantId));
@@ -187,21 +213,19 @@ if (groupesSelectionnes.length === 0 && !isCoordinateur) {
         if (!enseignant) {
           return null;
         }
+        
         const nbTD = data.groupes.filter((g) => g.startsWith('Groupe-TD')).length;
         const nbTP = data.groupes.filter((g) => g.startsWith('Groupe-TP')).length;
         const nbSortie = data.groupes.filter((g) => g.startsWith('Groupe-Sortie')).length;
-        
-        // Vérifier si l'enseignant est le coordinateur
         const isCoordinateur = data.enseignantId === data.coordinateurId;
         
-        // Les heures CM sont à 0 si l'enseignant n'est pas coordinateur
         const heuresCM = isCoordinateur ? Number(module.heuresCours || 0) : 0;
         const heuresTD = Number(module.heuresTD || 0) * nbTD;
         const heuresTP = Number(module.heuresTP || 0) * nbTP;
         const heuresSortie = Number(module.NbrheurSortie || 0) * nbSortie;
         const totalHeures = heuresCM + heuresTD + heuresTP + heuresSortie;
 
-        const payload = {
+        return {
           enseignantId: Number(enseignant.id),
           coordinateurId: coordinateur ? Number(coordinateur.id) : null,
           session: selectedSession || '',
@@ -220,9 +244,9 @@ if (groupesSelectionnes.length === 0 && !isCoordinateur) {
             idModule: Number(module.idModule)
           }
         };
-        return payload;
       }
     ).filter(Boolean);
+    
     try {
       await saveCharges(token, chargesPayload);
       setPopup({ open: true, type: 'success', message: 'Affectations enregistrées avec succès !' });
@@ -270,7 +294,10 @@ if (groupesSelectionnes.length === 0 && !isCoordinateur) {
           <span>Semestre: {selectedSemester}</span>
           <span className="mx-2">|</span>
           <span>Filière: {selectedFiliere?.nom}</span>
-
+          <span className="mx-2">|</span>
+          <span>Groupes TD: {nbr_de_groupe_td}</span>
+          <span className="mx-2">|</span>
+          <span>Groupes TP: {nbr_de_groupe_tp}</span>
         </div>
       </div>
       <form onSubmit={handleAffecter} className="bg-white p-6 rounded shadow space-y-6">
@@ -360,7 +387,6 @@ if (groupesSelectionnes.length === 0 && !isCoordinateur) {
             type="submit"
             className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
             disabled={!selectedModule || !selectedEnseignant || (!estCoordinateur && groupesSelectionnes.length === 0)}
-
           >
             Affecter 
           </button>
@@ -402,7 +428,9 @@ if (groupesSelectionnes.length === 0 && !isCoordinateur) {
                                       ? 'bg-green-100 text-green-800'
                                       : groupe.startsWith('Groupe-TP')
                                         ? 'bg-blue-100 text-blue-800'
-                                        : 'bg-orange-100 text-orange-800'
+                                        : groupe.startsWith('Coordinateur')
+                                          ? 'bg-purple-100 text-purple-800'
+                                          : 'bg-orange-100 text-orange-800'
                                     }`}
                                 >
                                   {groupe}
