@@ -79,14 +79,10 @@ const ReunionExterne = () => {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({
-          etat: newStatus,
-          id: id
-        })
+        body: JSON.stringify({ etat: newStatus })
       });
 
       if (response.ok) {
-        const updatedMeeting = await response.json();
         setMeetings(meetings.map(meeting => 
           meeting.id === id ? { ...meeting, etat: newStatus } : meeting
         ));
@@ -94,14 +90,12 @@ const ReunionExterne = () => {
         setToastType("success");
         setShowToast(true);
       } else {
-        const errorData = await response.json().catch(() => null);
-        setToastMessage(errorData?.message || "Une erreur est survenue lors de la mise à jour du statut. Veuillez réessayer.");
+        setToastMessage("Erreur lors de la mise à jour du statut de la réunion.");
         setToastType("error");
         setShowToast(true);
       }
     } catch (error) {
-      console.error('Erreur lors du changement de statut:', error);
-      setToastMessage("Une erreur de connexion est survenue. Veuillez vérifier votre connexion et réessayer.");
+      setToastMessage("Erreur lors de la mise à jour du statut de la réunion.");
       setToastType("error");
       setShowToast(true);
     }
@@ -144,9 +138,9 @@ const ReunionExterne = () => {
     fetchMeetings(); // Recharger la liste des réunions après l'upload
   };
 
-  const handleViewPV = async (meetingId) => {
+  const handleViewPV = async (meetingId, format) => {
     try {
-      const response = await fetch(`${API_URL}/reunions/${meetingId}/pv-file`, {
+      const response = await fetch(`${API_URL}/reunions/${meetingId}/pv-file?format=${format}`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -402,7 +396,7 @@ const ReunionExterne = () => {
                           <>
                             {meeting.pvAvailable ? (
                               <button
-                                onClick={() => handleViewPV(meeting.id)}
+                                onClick={() => handleViewPV(meeting.id, "pdf")}
                                 className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200"
                               >
                                 Voir PV

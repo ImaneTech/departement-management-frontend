@@ -122,58 +122,22 @@ setDepartmentImage(deptId ? departmentImages[deptId] : defaultImg);
     loadUpcomingMeetings();
   }, []);
 
-  useEffect(() => {
-    const loadMeetingsCount = async () => {
-      try {
-        const data = await fetchDashboardCounts();
-        setMeetingsCount(data || 0);
-      } catch (err) {
-        console.error('Erreur lors du chargement du nombre de réunions:', err);
-        setMeetingsCount(0);
-      }
-    };
+ useEffect(() => {
+  const loadCounts = async () => {
+    try {
+      const data = await fetchDashboardCounts();
+      setMeetingsCount(data.meetingsCount || 0);
+      setOrdersCount(data.ordersCount || 0);
+      setTeachersCount(data.teachersCount || 0);
+      setFilieresCount(data.filieresCount || 0);
+    } catch (err) {
+      console.error("Erreur lors du chargement des statistiques :", err);
+    }
+  };
 
-    loadMeetingsCount();
-  }, []);
+  loadCounts();
+}, []);
 
-  useEffect(() => {
-    const loadOrdersCount = async () => {
-      try {
-        const count = await fetchOrdersCount();
-        setOrdersCount(count);
-      } catch (err) {
-        console.error('Erreur lors du chargement du nombre de commandes:', err);
-        setOrdersCount(0); 
-      }
-    };
-    loadOrdersCount();
-  }, []);
-
-  useEffect(() => {
-    const loadTeachersCount = async () => {
-      try {
-        const count = await fetchTeachersCount();
-        setTeachersCount(count);
-      } catch (err) {
-        console.error('Erreur lors du chargement du nombre d\'enseignants:', err);
-        setTeachersCount(0);
-      }
-    };
-    loadTeachersCount();
-  }, []);
-
-  useEffect(() => {
-    const loadFilieresCount = async () => {
-      try {
-        const count = await fetchFilieresCount();
-        setFilieresCount(count);
-      } catch (err) {
-        console.error('Erreur lors du chargement du nombre de filières:', err);
-        setFilieresCount(0);
-      }
-    };
-    loadFilieresCount();
-  }, []);
 
 return (
 <div className="min-h-screen p-4 bg-gray-50">

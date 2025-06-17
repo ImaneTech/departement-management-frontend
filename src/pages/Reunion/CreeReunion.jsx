@@ -133,8 +133,6 @@ const CreateMeetingForm = () => {
       categorie: "INTERNE"
     };
 
-    console.log("Sending payload:", payload);
-
     try {
       const res = await fetch(`${API_URL}/reunions`, {
         method: 'POST',
@@ -145,22 +143,24 @@ const CreateMeetingForm = () => {
         body: JSON.stringify(payload)
       });
 
-      console.log("Response status:", res.status);
-      const responseData = await res.json();
-      console.log("Response data:", responseData);
-
       if (res.ok) {
-        setToast({ open: true, type: 'success', message: 'La réunion a été créée avec succès !' });
+        setPopupMessage('La réunion a été créée avec succès !');
+        setPopupType('success');
+        setShowPopup(true);
         resetForm();
         setTimeout(() => {
-          navigate('/Reunion');
-        }, 1000);
+          navigate('/reunions');
+        }, 1500);
       } else {
-        setToast({ open: true, type: 'error', message: 'Une erreur est survenue lors de la création de la réunion. Veuillez réessayer.' });
+        setPopupMessage('Une erreur est survenue lors de la création de la réunion. Veuillez réessayer.');
+        setPopupType('error');
+        setShowPopup(true);
       }
     } catch (err) {
       console.error("Error submitting form:", err);
-      setToast({ open: true, type: 'error', message: 'Une erreur de connexion est survenue. Veuillez vérifier votre connexion et réessayer.' });
+      setPopupMessage('Une erreur de connexion est survenue. Veuillez vérifier votre connexion et réessayer.');
+      setPopupType('error');
+      setShowPopup(true);
     }
   };
 
