@@ -182,7 +182,7 @@ const formattedData = jsonData.map((row) => ({
                 <div className="flex justify-end space-x-4">
                   <button
                     type="button"
-                    onClick={() => navigate('/modules')}
+                    onClick={() => navigate('/module')}
                     className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                   >
                     Annuler
