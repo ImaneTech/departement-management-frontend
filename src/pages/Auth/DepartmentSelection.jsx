@@ -52,10 +52,8 @@ export default function DepartmentSelection({ initialData, onNext }) {
       });
       return;
     }
-
-    // Construire le payload complet avec les données reçues + departement sélectionné
     const payload = {
-      ...initialData, // contient firstName, lastName, email, password...
+      ...initialData, // contient firstName, lastName, email, password
       departement: { id: selectedDepartment.value },
     };
 

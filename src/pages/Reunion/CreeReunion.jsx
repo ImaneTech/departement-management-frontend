@@ -148,16 +148,14 @@ const CreateMeetingForm = () => {
         setPopupType('success');
         setShowPopup(true);
         resetForm();
-        setTimeout(() => {
-          navigate('/reunions/mes-reunions');
-        }, 1500);
+        navigate('/reunions/mes-reunions');
       } else {
         setPopupMessage('Une erreur est survenue lors de la création de la réunion. Veuillez réessayer.');
         setPopupType('error');
         setShowPopup(true);
       }
     } catch (err) {
-      console.error("Error submitting form:", err);
+      console.error("Erreur lors de la soumission du formulaire:", err);
       setPopupMessage('Une erreur de connexion est survenue. Veuillez vérifier votre connexion et réessayer.');
       setPopupType('error');
       setShowPopup(true);

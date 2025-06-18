@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { getEnseignantById, updateEnseignant } from "../../../services/enseignantService";
 import Toast from '../../../components/Toast';
 import PopupMessage from '../../../components/PopupMessage';
+import { FaArrowLeft, FaEdit } from 'react-icons/fa';
 
 const EditEnseignant = () => {
   const { id } = useParams();
@@ -76,8 +77,18 @@ const EditEnseignant = () => {
           onOk={() => setPopup({ ...popup, open: false })}
         />
       )}
-      <div className="w-full max-w-4xl bg-white rounded-lg shadow-md p-8">
-        <h2 className="text-2xl font-bold text-gray-700 mb-6">Modifier Enseignant</h2>
+      <div className="w-full bg-white shadow-md p-8 border border-blue-100">
+        <div className="flex items-center gap-4 mb-8">
+          <button
+            onClick={() => navigate("/enseignant")}
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300"
+          >
+            <FaArrowLeft className="w-5 h-5 text-gray-600" />
+          </button>
+          <h2 className="text-2xl font-bold text-gray-700">
+            Modifier Enseignant
+          </h2>
+        </div>
 
         <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <InputField label="Nom" name="nom" value={enseignant.nom} onChange={handleChange} />

@@ -75,12 +75,6 @@ export default function FiliereList() {
     navigate(`/filiere/${id}`);
   };
 
-  // const handleFileChange = (e) => setFile(e.target.files[0]);
-  // const handleFileImport = () => {
-  //   if (!file) return alert("Sélectionnez un fichier.");
-  //   alert(`Import de : ${file.name} (fonction à implémenter)`);
-  // };
-
   return (
     <div className="min-h-screen flex">
       {toast.open && (

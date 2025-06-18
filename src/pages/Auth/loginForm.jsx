@@ -58,7 +58,7 @@ const handleSubmit = async (e) => {
 
       navigate('/dashboard');
     } else {
-      setToast({ open: true, type: 'error', message: response.message || 'Login failed: Unknown error' });
+      setToast({ open: true, type: 'error', message: response.message || 'Échec de la connexion : Erreur inconnue' });
     }
   } catch (error) {
     setToast({ open: true, type: 'error', message: error.response?.data?.message || error.message });

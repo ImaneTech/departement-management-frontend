@@ -14,18 +14,19 @@ const UploadPVModal = ({ isOpen, onClose, meetingId, onUploadSuccess }) => {
   const token = localStorage.getItem("access_token");
 
   const handleFileChange = (e) => {
-    setSelectedFile(e.target.files[0]);
+    if (e.target.files?.[0]) {
+      setSelectedFile(e.target.files[0]);
+    }
   };
 
   const handleUpload = async () => {
     if (!selectedFile) {
-      setToastMessage("Veuillez sélectionner un fichier à télécharger.");
-      setToastType("error");
-      setShowToast(true);
+      showErrorToast("Veuillez sélectionner un fichier à télécharger.");
       return;
     }
 
     setUploading(true);
+
     const formData = new FormData();
     formData.append("file", selectedFile);
 
@@ -38,34 +39,41 @@ const UploadPVModal = ({ isOpen, onClose, meetingId, onUploadSuccess }) => {
         body: formData,
       });
 
-      if (response.ok) {
-        const data = await response.json();
-        setToastMessage("Le procès-verbal a été téléchargé avec succès !");
-        setToastType("success");
-        setShowToast(true);
-        setSelectedFile(null);
-        onUploadSuccess();
-        onClose();
-      } else {
+      if (!response.ok) {
         const errorText = await response.text();
-        setToastMessage(`Erreur lors du téléchargement du procès-verbal : ${errorText}`);
-        setToastType("error");
-        setShowToast(true);
+        throw new Error(errorText || "Erreur inconnue");
       }
+
+      await response.json();
+      showSuccessToast("Le procès-verbal a été téléchargé avec succès !");
+      setSelectedFile(null);
+      onUploadSuccess();
+      onClose();
+
     } catch (error) {
-      console.error(error.message);
-      setToastMessage("Une erreur est survenue lors du téléchargement du procès-verbal. Veuillez réessayer.");
-      setToastType("error");
-      setShowToast(true);
+      console.error("Erreur lors du téléchargement :", error);
+      showErrorToast(`Erreur lors du téléchargement du procès-verbal : ${error.message}`);
     } finally {
       setUploading(false);
     }
   };
 
+  const showSuccessToast = (message) => {
+    setToastMessage(message);
+    setToastType("success");
+    setShowToast(true);
+  };
+
+  const showErrorToast = (message) => {
+    setToastMessage(message);
+    setToastType("error");
+    setShowToast(true);
+  };
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50" style={{ top: '64px', bottom: '64px' }}>
+    <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-30">
       {showToast && (
         <Toast
           type={toastType}
@@ -73,17 +81,15 @@ const UploadPVModal = ({ isOpen, onClose, meetingId, onUploadSuccess }) => {
           onClose={() => setShowToast(false)}
         />
       )}
+
       <div className="bg-white rounded-xl shadow-2xl p-6 w-full max-w-sm max-h-[calc(100vh-128px)] overflow-y-auto">
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-bold text-gray-800">Upload PV</h2>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-all duration-200"
-          >
-            <X className="w-5 h-5 text-gray-600" />
+          <h2 className="text-xl font-bold text-gray-800">Télécharger le PV</h2>
+          <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+            <X className="w-6 h-6" />
           </button>
         </div>
-        
+
         <input
           type="file"
           onChange={handleFileChange}
@@ -92,26 +98,29 @@ const UploadPVModal = ({ isOpen, onClose, meetingId, onUploadSuccess }) => {
             file:rounded-full file:border-0
             file:text-sm file:font-semibold
             file:bg-blue-50 file:text-blue-700
-            hover:file:bg-blue-100
-          "
+            hover:file:bg-blue-100"
         />
-        
+
         {selectedFile && (
-          <p className="mt-2 text-sm text-gray-700">Fichier sélectionné: {selectedFile.name}</p>
+          <p className="mt-2 text-sm text-gray-700">
+            Fichier sélectionné : <strong>{selectedFile.name}</strong>
+          </p>
         )}
 
         <div className="mt-6 flex justify-end">
           <button
             onClick={handleUpload}
             disabled={uploading || !selectedFile}
-            className={`px-6 py-2 rounded-lg flex items-center gap-2 shadow-md transition-all duration-200 ${uploading || !selectedFile ? 'bg-gray-400' : 'bg-blue-600 hover:bg-blue-700'} text-white font-medium`}
+            className={`px-6 py-2 rounded-lg flex items-center gap-2 shadow-md transition-all duration-200 
+              ${uploading || !selectedFile ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'} 
+              text-white font-medium`}
           >
             {uploading ? (
-              'Uploading...'
+              'Téléchargement...'
             ) : (
               <>
                 <Upload size={20} />
-                Uploader
+                Télécharger
               </>
             )}
           </button>
@@ -121,4 +130,4 @@ const UploadPVModal = ({ isOpen, onClose, meetingId, onUploadSuccess }) => {
   );
 };
 
-export default UploadPVModal; 
+export default UploadPVModal;

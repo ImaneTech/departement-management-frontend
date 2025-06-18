@@ -4,7 +4,7 @@ export const fetchRecentActivities = async () => {
   try {
     const token = localStorage.getItem('access_token');
     if (!token) {
-      throw new Error('No token found');
+      throw new Error('Aucun token trouvé');
     }
 
     const response = await fetch(`${API_URL}/activity/recent`, {
@@ -21,7 +21,7 @@ export const fetchRecentActivities = async () => {
     }
 
     const data = await response.json();
-    console.log('Activités récentes (fetch):', data); // Pour le débogage
+    console.log('Activités récentes (fetch):', data);
     return data;
   } catch (error) {
     console.error('Erreur lors de la récupération des activités récentes:', error);

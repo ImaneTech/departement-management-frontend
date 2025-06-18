@@ -8,7 +8,7 @@ import ModifyOrderForm from "../../pages/Commande/modifyOrder";
 export default function OrdersPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [view, setView] = useState("list"); // 'list', 'create', 'edit', 'details'
+  const [view, setView] = useState("list");
   const [selectedOrderId, setSelectedOrderId] = useState(null);
 
   // Gérer la navigation basée sur l'URL
@@ -31,17 +31,15 @@ export default function OrdersPage() {
     }
   }, [location]);
 
-  // Affiche les détails d'une commande
+
   const handleViewOrder = (id) => {
     navigate(`/order-details/${id}`);
   };
 
-  // Lance la création d'une nouvelle commande
   const handleCreateNew = () => {
     navigate("/create-commande");
   };
 
-  // Lance l'édition d'une commande
   const handleEditOrder = (id) => {
     navigate(`/modify-order/${id}`);
   };

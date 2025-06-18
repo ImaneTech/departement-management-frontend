@@ -42,7 +42,7 @@ export default function ForgotPassword() {
         <div className="text-center">
           <h2 className="text-xl font-semibold text-gray-700 mb-2">Réinitialisation du mot de passe</h2>
           <p className="text-sm text-gray-500">
-            Veuillez entrer un nouveau mot de passe sécurisé pour votre compte.
+            Entrez votre adresse email pour recevoir les instructions de réinitialisation de votre mot de passe.
           </p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">

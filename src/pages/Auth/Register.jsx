@@ -66,10 +66,10 @@ export default function Register() {
     if (step < 3) {
       setStep(step + 1);
     } else {
-      // Final step - submit to database
+      // Final step
       try {
         const response = await authService.registerUser(updatedData);
-        // Check if registration was successful
+        //verification
         if (
           response &&
           (response.success || response.message?.includes("successfully"))
@@ -82,9 +82,8 @@ export default function Register() {
         } else if (response.message && response.message.toLowerCase().includes('existe')) {
           setToast({ open: true, type: 'error', message: "L'utilisateur existe déjà avec cet email." });
         } else {
-          // Handle unexpected response format
           throw new Error(
-            response.message || "Registration failed with unknown error"
+            response.message || "Échec de l'inscription avec une erreur inconnue"
           );
         }
       } catch (error) {

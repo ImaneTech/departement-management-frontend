@@ -1,5 +1,3 @@
-
-
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from "lucide-react";
@@ -17,7 +15,6 @@ const GenererGroupesPage2New = () => {
   const location = useLocation();
   const token = localStorage.getItem('access_token');
 
-  // Extract selectedSemester from location.state
   const {
     generatedGroupes = [],
     selectedFiliere,
@@ -45,19 +42,16 @@ const GenererGroupesPage2New = () => {
   const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
   const [popup, setPopup] = useState({ open: false, type: 'success', message: '' });
 
-  // Filtrer les modules par filière sélectionnée
- // Remplacer la partie de filtrage des modules par :
 const moduleOptions = modules
   .filter(module => {
-    // Si une filière est sélectionnée et que le module a une filière associée
     if (selectedFiliere?.id && module.filiere?.id) {
       return module.filiere.id === selectedFiliere.id;
     }
-    return false; // Ne montre aucun module si aucune filière n'est sélectionnée
+    return false; 
   })
   .map((mod) => ({
     value: mod.idModule,
-    label: mod.intitule, // Utilisez le champ correct pour le nom du module
+    label: mod.intitule,
   }));
 
   const enseignantOptions = enseignants.map((ens) => ({
@@ -75,11 +69,7 @@ const moduleOptions = modules
         const [modulesData, enseignantsData] = await Promise.all([
           fetchModules(token),
           fetchEnseignants(token),
-        ]);
-        
-        // Vérifiez la structure des données modulesData
-        console.log('Modules data:', modulesData);
-        
+        ]);  
         setModules(modulesData);
         setEnseignants(
           enseignantsData.map((e) => ({
@@ -145,7 +135,7 @@ const moduleOptions = modules
     const isCoordinateur = selectedEnseignant === selectedCoordinateur;
 
     if (groupesSelectionnes.length === 0 && !isCoordinateur) {
-      setToast({ open: true, type: 'error', message: 'Veuillez sélectionner au moins un groupe ou définir lnseignant comme coordinateur.' });
+      setToast({ open: true, type: 'error', message: 'Veuillez sélectionner au moins un groupe ou définir l\'enseignant comme coordinateur.' });
       return;
     }
     
@@ -160,7 +150,7 @@ const moduleOptions = modules
       totalHeures: '0h',
     }));
     
-    // Si c'est un coordinateur, ajouter une entrée spéciale pour les heures CM
+    // Si c'est un coordinateur,on ajoute une ligne de charge de cours
     if (isCoordinateur) {
       newAffectations.push({
         groupe: 'Coordinateur (Heures CM)',

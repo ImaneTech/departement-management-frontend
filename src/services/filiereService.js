@@ -99,11 +99,11 @@ export const updateFiliere = async (id, filiereData) => {
     throw error;
   }
 };
-// services/filiereService.js
+
 
 export const getFilieres = async () => {
   try {
-    const response = await fetch('/api/filieres'); // ⚠️ Adapte l'URL à ton backend
+    const response = await fetch('/api/filieres'); 
     if (!response.ok) {
       throw new Error(`Erreur serveur: ${response.status}`);
     }
@@ -111,7 +111,7 @@ export const getFilieres = async () => {
     return data;
   } catch (error) {
     console.error("Erreur lors de la récupération des filières:", error);
-    throw error; // Pour être attrapé par le composant appelant
+    throw error; 
   }
 };
 

@@ -12,14 +12,14 @@ export default function ModuleTable({
       <table className="w-[1500px] border-collapse table-auto">
         <thead className="bg-gray-100 text-gray-700 border-b border-gray-300 sticky top-0 z-10">
           <tr>
-            <th className="px-6 py-4 whitespace-nowrap text-left">Intitulé</th>
-            <th className="px-6 py-4 whitespace-nowrap text-left">Filière</th>
-            <th className="px-6 py-4 whitespace-nowrap text-left">Semestre</th>
-            <th className="px-6 py-4 whitespace-nowrap text-left">Heures Totales</th>
-            <th className="px-6 py-4 whitespace-nowrap text-left">Heures Cours</th>
-            <th className="px-6 py-4 whitespace-nowrap text-left">Heures TD</th>
-            <th className="px-6 py-4 whitespace-nowrap text-left">Heures TP</th>
-            <th className="px-6 py-4 whitespace-nowrap text-left">Heures Sortie</th>
+            <th className="px-6 py-4 whitespace-nowrap text-center">Intitulé</th>
+            <th className="px-6 py-4 whitespace-nowrap text-center">Filière</th>
+            <th className="px-6 py-4 whitespace-nowrap text-center">Semestre</th>
+            <th className="px-6 py-4 whitespace-nowrap text-center">Heures Totales</th>
+            <th className="px-6 py-4 whitespace-nowrap text-center">Heures Cours</th>
+            <th className="px-6 py-4 whitespace-nowrap text-center">Heures TD</th>
+            <th className="px-6 py-4 whitespace-nowrap text-center">Heures TP</th>
+            <th className="px-6 py-4 whitespace-nowrap text-center">Heures Sortie</th>
             <th className="px-6 py-4 whitespace-nowrap text-center">Actions</th>
           </tr>
         </thead>
@@ -36,22 +36,22 @@ export default function ModuleTable({
                 key={module.idModule}
                 className="bg-white border-gray-300 border-b hover:bg-gray-50 cursor-pointer transition-shadow shadow-sm hover:shadow-md"
               >
-                <td className="px-6 py-4 whitespace-nowrap text-left">
+                <td className="px-6 py-4 whitespace-nowrap text-center">
                   {module.intitule}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-left">
+                <td className="px-6 py-4 whitespace-nowrap text-center">
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                     module.filiere ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'
                   }`}>
                     {module.filiere?.nom || 'Non attribuée'}
                   </span>
                 </td>
-                <td className="px-6 py-4 text-left">{module.semestre}</td>
-                <td className="px-6 py-4 text-left">{module.heuresTotales}</td>
-                <td className="px-6 py-4 text-left">{module.heuresCours}</td>
-                <td className="px-6 py-4 text-left">{module.heuresTD}</td>
-                <td className="px-6 py-4 text-left">{module.heuresTP}</td>
-                <td className="px-6 py-4 text-left">{module.NbrheurSortie}</td>
+                <td className="px-6 py-4 text-center">{module.semestre}</td>
+                <td className="px-6 py-4 text-center">{module.heuresTotales}</td>
+                <td className="px-6 py-4 text-center">{module.heuresCours}</td>
+                <td className="px-6 py-4 text-center">{module.heuresTD}</td>
+                <td className="px-6 py-4 text-center">{module.heuresTP}</td>
+                <td className="px-6 py-4 text-center">{module.NbrheurSortie}</td>
                 <td className="px-6 py-4 text-center">
                   <div className="flex justify-center items-center gap-4">
                     <button

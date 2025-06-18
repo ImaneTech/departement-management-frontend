@@ -1,38 +1,31 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { X, CalendarDays, Clock, MapPin, FileText } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { X } from "lucide-react";
 import Toast from "../../components/Toast";
 
 const API_URL = process.env.REACT_APP_API_URL;
 
-const DetailReunion = ({ id, onClose, isOpen }) => {
-  const navigate = useNavigate();
+const DetailReunion = ({ id, isOpen, onClose }) => {
   const [reunion, setReunion] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
-  const [toastType, setToastType] = useState("success");
+  const [toastType, setToastType] = useState("error");
 
   useEffect(() => {
-    if (!isOpen || !id) return;
-
     const fetchReunion = async () => {
       try {
         const token = localStorage.getItem("access_token");
         const response = await fetch(`${API_URL}/reunions/${id}`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: { Authorization: `Bearer ${token}` },
         });
 
-        if (!response.ok) {
-          throw new Error("Erreur lors du chargement des détails");
-        }
-
+        if (!response.ok) throw new Error("Erreur lors du chargement des données");
         const data = await response.json();
         setReunion(data);
-      } catch (error) {
-        setToastMessage("Erreur lors du chargement des détails de la réunion.");
+      } catch (err) {
+        setError(err.message);
+        setToastMessage("Erreur lors du chargement des données de la réunion.");
         setToastType("error");
         setShowToast(true);
       } finally {
@@ -40,93 +33,79 @@ const DetailReunion = ({ id, onClose, isOpen }) => {
       }
     };
 
-    fetchReunion();
-  }, [id, isOpen]);
-
-  const handleClose = () => {
-    setReunion(null);
-    setLoading(true);
-    onClose();
-  };
+    if (id) fetchReunion();
+  }, [id]);
 
   if (!isOpen) return null;
 
-  if (loading) {
-    return (
-      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" style={{ top: '64px', bottom: '64px' }}>
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-      </div>
-    );
-  }
-
-  if (!reunion) {
-    return (
-      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" style={{ top: '64px', bottom: '64px' }}>
-        <div className="text-center">
-          <p className="text-gray-600">Réunion non trouvée</p>
-          <button
-            onClick={handleClose}
-            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
-          >
-            Retour
+  return (
+    <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-30">
+      <div className="bg-white rounded-xl p-6 w-full max-w-xl max-h-[85vh] overflow-y-auto shadow-xl">
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-2xl font-bold text-gray-800">Détails de la Réunion</h2>
+          <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+            <X className="w-6 h-6" />
           </button>
         </div>
-      </div>
-    );
-  }
 
-  const InfoItem = ({ label, value, icon }) => (
-    <div className="flex items-start gap-3">
-      {icon}
-      <div>
-        <div className="text-sm text-gray-500">{label}</div>
-        <div className="text-base text-gray-800 font-medium">{value || "—"}</div>
-      </div>
-    </div>
-  );
+        {showToast && (
+          <Toast
+            type={toastType}
+            message={toastMessage}
+            onClose={() => setShowToast(false)}
+          />
+        )}
 
-  return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" style={{ top: '64px', bottom: '64px' }}>
-      {showToast && (
-        <Toast
-          type={toastType}
-          message={toastMessage}
-          onClose={() => setShowToast(false)}
-        />
-      )}
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[calc(100vh-128px)] overflow-y-auto">
-        <div className="p-6 space-y-6">
-          {/* Header */}
-          <div className="flex items-center justify-between border-b pb-4 mb-4">
-            <h2 className="text-2xl font-bold text-gray-800">🗓️ Détails de la Réunion</h2>
-            <button
-              onClick={handleClose}
-              className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition-all duration-200"
-            >
-              <X className="w-6 h-6 text-gray-600" />
-            </button>
+        {loading ? (
+          <p className="text-center text-sm text-gray-600">Chargement...</p>
+        ) : error ? (
+          <p className="text-center text-sm text-red-500">{error}</p>
+        ) : reunion ? (
+          <div className="space-y-4">
+            {[
+              { label: "Sujet", value: reunion.sujet },
+              { label: "Date", value: reunion.date },
+              { label: "Heure", value: reunion.heure },
+              { label: "Lieu", value: reunion.lieu },
+              {
+                label: "Statut",
+                value: reunion.etat === "terminee"
+                  ? "Terminée"
+                  : reunion.etat === "avenir"
+                  ? "À venir"
+                  : reunion.etat,
+                isStatus: true,
+              },
+              ...(reunion.description ? [{
+                label: "Description",
+                value: reunion.description,
+                isDescription: true,
+              }] : []),
+            ].map((item, index) => (
+              <div
+                key={index}
+                className="flex flex-col sm:flex-row justify-between items-center bg-gray-100 border border-gray-200 rounded-lg px-4 py-2 shadow-sm"
+              >
+                <span className="text-gray-600 font-medium text-base sm:w-1/3 w-full text-center sm:text-left mb-1 sm:mb-0">{item.label}</span>
+                {item.isStatus ? (
+                  <div className="flex-1 flex justify-center">
+                    <span className="inline-flex items-center justify-center min-w-[100px] px-4 py-1 rounded-full font-semibold text-green-800 bg-green-100">
+                      {item.value}
+                    </span>
+                  </div>
+                ) : item.isDescription ? (
+                  <div className="flex-1 flex justify-center">
+                    <p className="text-gray-800 text-sm whitespace-pre-wrap text-center">{item.value}</p>
+                  </div>
+                ) : (
+                  <span className="text-gray-900 font-semibold text-base flex-1 text-center">{item.value}</span>
+                )}
+              </div>
+            ))}
           </div>
-
-          {/* Sujet + Date */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <InfoItem icon={<FileText className="text-blue-500" />} label="Sujet" value={reunion.sujet} />
-            <InfoItem icon={<CalendarDays className="text-blue-500" />} label="Date" value={reunion.date} />
-          </div>
-
-          {/* Lieu + Heure */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <InfoItem icon={<MapPin className="text-blue-500" />} label="Lieu" value={reunion.lieu} />
-            <InfoItem icon={<Clock className="text-blue-500" />} label="Heure" value={reunion.heure} />
-          </div>
-
-          {/* Description */}
-          <div>
-            <label className="block text-sm font-medium text-gray-500 mb-1">📝 Description</label>
-            <div className="p-4 border border-blue-100 rounded-lg bg-gray-50 whitespace-pre-wrap text-gray-800">
-              {reunion.description || "Aucune description fournie."}
-            </div>
-          </div>
-        </div>
+        ) : (
+          <p className="text-center text-sm text-gray-500">Aucune information disponible</p>
+        )}
       </div>
     </div>
   );

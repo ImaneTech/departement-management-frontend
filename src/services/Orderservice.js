@@ -56,17 +56,17 @@ export async function fetchOrderById(id) {
     }
 
     if (res.status === 404) {
-      throw new Error("Order not found");
+      throw new Error("Commande non trouvée");
     }
 
     if (!res.ok) {
       const error = await res.text();
-      throw new Error(error || "Failed to fetch order");
+      throw new Error(error || "Erreur lors de la récupération de la commande");
     }
 
     return await res.json();
   } catch (error) {
-    console.error(`Fetch order ${id} error:`, error);
+    console.error(`Erreur lors de la récupération de la commande ${id}:`, error);
     throw error;
   }
 }
@@ -181,10 +181,10 @@ export const fetchOrdersCount = async () => {
         }
 
         const data = await response.json();
-        return data; // Le backend doit retourner un nombre
+        return data; 
     } catch (error) {
         console.error('Erreur lors de la récupération du nombre de commandes:', error);
-        return 0; // Retourne 0 en cas d'erreur
+        return 0;
     }
 };
 

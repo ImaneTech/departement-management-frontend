@@ -31,7 +31,7 @@ const AjouterModule = () => {
   useEffect(() => {
     const fetchFilieres = async () => {
       try {
-        const data = await getAllFilieres(); // ✅ Fonction corrigée
+        const data = await getAllFilieres();
         setFilieres(data);
       } catch (error) {
         console.error('Erreur lors du chargement des filières:', error);
@@ -59,7 +59,6 @@ const AjouterModule = () => {
       const payload = {
   module: {
     intitule: formData.intitule,
-    // ... autres champs du module
      heuresTotales: parseInt(formData.heuresTotales) || 0,
         heuresCours: parseInt(formData.heuresCours) || 0,
         heuresTD: parseInt(formData.heuresTD) || 0,
@@ -68,7 +67,7 @@ const AjouterModule = () => {
         semestre: formData.semestre,
         avecSortie: formData.sortie === 'avec',
   },
-  filiereId: formData.filiereId // Ceci doit être l'ID de la filière
+  filiereId: formData.filiereId
 };
       
 

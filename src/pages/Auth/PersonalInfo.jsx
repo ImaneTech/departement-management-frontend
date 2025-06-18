@@ -10,8 +10,6 @@ export default function PersonalInfo({ initialData, onNext }) {
     email: '',
   });
   const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
-
-  // Populate form with initialData when component mounts or updates
   useEffect(() => {
     if (initialData) {
       setFormData({
@@ -32,7 +30,6 @@ export default function PersonalInfo({ initialData, onNext }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Example: check for empty fields
     if (!formData.lastName || !formData.firstName || !formData.email) {
       setToast({ open: true, type: 'error', message: 'Tous les champs sont obligatoires.' });
       return;

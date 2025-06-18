@@ -5,12 +5,12 @@ import defaultImg from "../assets/default.jpg";
 import electriqueImg from  "../assets/couv-electronique.jpg";
 import  mathsImg from "../assets/maths.jpg";
 import langueImg from "../assets/couverture-langue.jpg";
-import chimieImg from "../assets/chemistry.png";
+import chimieImg from "../assets/couverture-chimie.jpg";
 import informatiqueImg from "../assets/informatique.jpg";
 import mecaniqueImg from "../assets/mecanique.png";
 import physiqueImg from "../assets/physique.png";
 import terreImg from "../assets/terre.jpg";
-import vieImg from "../assets/chimestry.jpg"; 
+import vieImg from "../assets/cou-vie.jpg"; 
 import { fetchRecentActivities } from "../services/activityService";
 import { fetchUpcomingMeetings, fetchDashboardCounts } from "../services/meetingService";
 import { fetchOrdersCount } from "../services/Orderservice";
@@ -25,9 +25,9 @@ const departmentImages = {
   3:mathsImg, // department with id=3
   4:langueImg, // department with id=4
   5:mecaniqueImg, // department with id=5
-  6:vieImg, // department with id=6
-  7:terreImg, // department with id=7
-  8: electriqueImg,  // department with id=8
+  6:chimieImg, // department with id=6
+  7:vieImg, // department with id=7
+  8:electriqueImg,  // department with id=8
   9:terreImg, // department with id=9
 
 };
@@ -61,7 +61,7 @@ export default function Dashboard() {
         const token = localStorage.getItem("access_token");
 
         if (!token) {
-          throw new Error("No token found");
+          throw new Error("Aucun token trouvé");
         }
 
         const response = await fetch(`${API_URL}/me`, {
@@ -75,13 +75,12 @@ export default function Dashboard() {
 
 
         if (!response.ok) {
-          throw new Error(`Failed to fetch user: ${response.status} ${response.statusText}`);
+          throw new Error(`Erreur lors de la récupération de l'utilisateur: ${response.status} ${response.statusText}`);
         }
 
         const data = await response.json();
         setUser(data);
 
-        // Set department image if available
        const deptId = data.departmentId;
 setDepartmentImage(deptId ? departmentImages[deptId] : defaultImg);
 
@@ -126,13 +125,13 @@ setDepartmentImage(deptId ? departmentImages[deptId] : defaultImg);
     const loadMeetingsCount = async () => {
       try {
         const data = await fetchDashboardCounts();
-        setMeetingsCount(data.meetingsCount || 0);
+        setMeetingsCount(data);
       } catch (err) {
         console.error('Erreur lors du chargement du nombre de réunions:', err);
         setMeetingsCount(0);
       }
     };
-
+  
     loadMeetingsCount();
   }, []);
 
@@ -177,7 +176,7 @@ setDepartmentImage(deptId ? departmentImages[deptId] : defaultImg);
 
   return (
     <div className="min-h-screen p-4 bg-gray-50">
-      {/* Department Image and Welcome Section at the very top */}
+      {/* Department Image and Welcome Section*/}
       <div className="relative rounded-2xl overflow-hidden shadow-lg w-full max-w-6xl mx-auto h-64 mb-6">
         <img
           src={departmentImage}
@@ -196,7 +195,7 @@ setDepartmentImage(deptId ? departmentImages[deptId] : defaultImg);
         </div>
       </div>
 
-      {/* Stat Cards below the image */}
+      {/* Stat Cards*/}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-6xl mx-auto mb-6">
         <StatCard
           title="Commandes en cours"
@@ -224,7 +223,6 @@ setDepartmentImage(deptId ? departmentImages[deptId] : defaultImg);
         />
       </div>
 
-      {/* Two-column layout for Recent Activity and Quick Status/Upcoming Events */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-6xl mx-auto">
       {/* Activité Récente */}
       <div className="bg-white p-6 rounded-2xl shadow-lg h-full">
@@ -340,9 +338,7 @@ function ActivityItem({ description, time }) {
     return <ClipboardList className="w-5 h-5 text-gray-500" />;
   };
 
-  // Fonction pour formater la date
   const formatDate = (dateString) => {
-    // Vérification de sécurité pour dateString
     if (!dateString) {
       return "Date inconnue";
     }
@@ -397,7 +393,7 @@ function StatusItem({ label, value, color }) {
   );
 }
 
-// Nouveau composant pour les réunions
+
 function MeetingItem({ title, date, time, location }) {
   return (
     <li className="flex items-start space-x-3 py-2 border-b border-gray-200 last:border-b-0 min-h-[60px]">

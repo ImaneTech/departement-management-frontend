@@ -42,7 +42,7 @@ export const createModule = async (moduleData) => {
 
     return await response.json();
   } catch (error) {
-    console.error('Create module error:', error);
+    console.error('Erreur lors de la création du module:', error);
     throw error;
   }
 };

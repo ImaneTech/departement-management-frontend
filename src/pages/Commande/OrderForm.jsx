@@ -101,7 +101,7 @@ export default function OrderForm() {
           onOk={() => setPopup({ ...popup, open: false })}
         />
       )}
-      <div className="w-full max-w-3xl bg-white rounded-lg shadow-md p-4 mt-16">
+      <div className="w-full max-w-4xl bg-white rounded-lg shadow-md p-4 mt-10">
         <div className="flex items-center gap-3 mb-4">
           <button
             className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300"

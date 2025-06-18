@@ -41,7 +41,6 @@ export default function MultiUpload() {
             </ul>
           </div>
         );
-      // Add cases for 'module' and 'enseignant'
       default:
         return null;
     }
@@ -69,8 +68,6 @@ export default function MultiUpload() {
       setToast({ open: true, type: 'error', message: "Veuillez sélectionner un fichier" });
       return;
     }
-
-    // Validate file extension
     const fileExtension = file.name.split('.').pop().toLowerCase();
     if (!['xlsx', 'xls'].includes(fileExtension)) {
       setToast({ open: true, type: 'error', message: "Format de fichier non supporté. Utilisez .xlsx ou .xls" });
@@ -100,7 +97,6 @@ export default function MultiUpload() {
       }
 
       let errorMessage;
-      // Handle specific error cases
       if (data.includes("Failed to upload filiere")) {
         errorMessage = "Échec de l'importation. Veuillez vérifier que :\n" +
           "1. Le fichier Excel respecte le format attendu\n" +
