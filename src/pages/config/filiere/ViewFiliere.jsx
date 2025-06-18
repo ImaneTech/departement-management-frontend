@@ -69,7 +69,7 @@ const ViewFiliere = () => {
         <div className="flex justify-between items-center mb-8">
           <h2 className="text-2xl font-semibold text-blue-700 flex items-center gap-2">
             <FaBook className="text-blue-600" />
-            Fiche Filière
+            Dètail du Filière
           </h2>
           <button
             onClick={() => navigate("/filiere")}
@@ -89,7 +89,7 @@ const ViewFiliere = () => {
           <InfoCard icon={<FaCalendarAlt />} label="Date de création" value={filiere.dateCreation && new Date(filiere.dateCreation).toLocaleDateString()} />
           <InfoCard icon={<FaCheckCircle />} label="État" value={filiere.etat ? "Active" : "Inactive"} />
           <InfoCard icon={<FaListAlt />} label="Nombre de semestres" value={filiere.nombreSemestre} />
-          <InfoCard icon={<FaInfoCircle />} label="Description" value={filiere.description} />
+          {/* <InfoCard icon={<FaInfoCircle />} label="Description" value={filiere.description} /> */}
         </div>
       </div>
     </div>

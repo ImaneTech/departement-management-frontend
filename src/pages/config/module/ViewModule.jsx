@@ -75,7 +75,7 @@ const ViewModule = () => {
         <div className="flex justify-between items-center mb-8">
           <h2 className="text-2xl font-semibold text-blue-700 flex items-center gap-2">
             <FaBook className="text-blue-600" />
-            Fiche Module
+           Dètail du  Module
           </h2>
           <div className="flex gap-3">
             {/* <button
@@ -93,17 +93,19 @@ const ViewModule = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <InfoCard icon={<FaBook />} label="Intitulé" value={module.intitule} />
-          <InfoCard icon={<FaClock />} label="Semestre" value={module.semestre} />
-          <InfoCard icon={<FaChalkboardTeacher />} label="Heures Cours" value={module.heuresCours} />
-          <InfoCard icon={<FaUserClock />} label="Heures TD" value={module.heuresTD} />
-          <InfoCard icon={<FaLaptopCode />} label="Heures TP" value={module.heuresTP} />
-          <InfoCard icon={<FaClock />} label="Heures Totales" value={module.heuresTotales} />
-          {module.avecSortie && (
-            <InfoCard icon={<FaRunning />} label="Heures Sortie" value={module.NbrheurSortie} />
-          )}
-        </div>
+       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+  <InfoCard icon={<FaBook />} label="Intitulé" value={module.intitule} />
+  <InfoCard icon={<FaBook />} label="Filière" value={module.filiere?.nom} />
+  <InfoCard icon={<FaClock />} label="Semestre" value={module.semestre} />
+  <InfoCard icon={<FaChalkboardTeacher />} label="Heures Cours" value={module.heuresCours} />
+  <InfoCard icon={<FaUserClock />} label="Heures TD" value={module.heuresTD} />
+  <InfoCard icon={<FaLaptopCode />} label="Heures TP" value={module.heuresTP} />
+  <InfoCard icon={<FaClock />} label="Heures Totales" value={module.heuresTotales} />
+  {module.avecSortie && (
+    <InfoCard icon={<FaRunning />} label="Heures Sortie" value={module.NbrheurSortie} />
+  )}
+</div>
+
       </div>
     </div>
   );

@@ -65,7 +65,7 @@ const ViewEnseignant = () => {
         <div className="flex justify-between items-center mb-8">
           <h2 className="text-2xl font-semibold text-blue-700 flex items-center gap-2">
             <FaUserCircle className="text-blue-600" />
-            Fiche Enseignant
+           Dètail d'Enseignant
           </h2>
           <button
             onClick={() => navigate("/enseignant")}
