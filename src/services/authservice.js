@@ -78,7 +78,7 @@ export const authService = {
 
       return { success: true, message: data.message || 'Email vérifié avec succès', ...data };
     } catch (error) {
-      console.error('Verify code error:', error);
+      console.error('Erreur de vérification du code:', error);
       throw error;
     }
   },
@@ -93,7 +93,7 @@ export const authService = {
 
       if (!response.ok) {
         const error = await response.text();
-        throw new Error(error || 'Login failed');
+        throw new Error(error || 'Échec de la connexion');
       }
 
       const data = await response.json();
@@ -104,7 +104,7 @@ export const authService = {
 
       return data;
     } catch (error) {
-      console.error('Login error:', error);
+      console.error('Erreur de connexion:', error);
       throw error;
     }
   },
@@ -135,12 +135,12 @@ export const authService = {
 
       if (!response.ok) {
         const error = await response.text();
-        throw new Error(error || 'Failed to send reset instructions');
+        throw new Error(error || 'Échec de l\'envoi des instructions de réinitialisation');
       }
 
       return await response.json();
     } catch (error) {
-      console.error('Forgot password error:', error);
+      console.error('Erreur de mot de passe oublié:', error);
       throw error;
     }
   }

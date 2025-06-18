@@ -3,7 +3,7 @@ const API_URL = process.env.REACT_APP_API_URL;
 const handleResponse = async (response) => {
   if (!response.ok) {
     const error = await response.text();
-    throw new Error(error || `HTTP error! status: ${response.status}`);
+    throw new Error(error || `Erreur HTTP ! statut : ${response.status}`);
   }
   return response.json();
 };
@@ -21,8 +21,8 @@ const fetchWithRetry = async (url, options = {}, retries = 3) => {
     return await handleResponse(response);
   } catch (error) {
     if (retries > 0 && error.message.includes('Failed to fetch')) {
-      console.log(`Retrying... ${retries} attempts left`);
-      await new Promise(resolve => setTimeout(resolve, 1000)); // Wait 1 second before retry
+      console.log(`Nouvelle tentative... ${retries} tentatives restantes`);
+      await new Promise(resolve => setTimeout(resolve, 1000)); // Attendre 1 seconde avant de réessayer
       return fetchWithRetry(url, options, retries - 1);
     }
     throw error;

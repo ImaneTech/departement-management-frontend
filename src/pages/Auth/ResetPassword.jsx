@@ -84,7 +84,17 @@ function ResetPassword() {
         } else if (response.status === 401) {
           errorMessage += 'Vous n\'êtes pas autorisé à effectuer cette action.';
         } else {
-          errorMessage += data.message || 'Veuillez réessayer.';
+          // Traduction des messages d'erreur courants du serveur
+          const serverMessage = data.message || 'Veuillez réessayer.';
+          const translatedMessage = serverMessage
+            .replace('Invalid token', 'Token invalide')
+            .replace('Token expired', 'Token expiré')
+            .replace('Password reset failed', 'Échec de la réinitialisation du mot de passe')
+            .replace('Invalid password format', 'Format de mot de passe invalide')
+            .replace('User not found', 'Utilisateur non trouvé')
+            .replace('Server error', 'Erreur serveur')
+            .replace('Network error', 'Erreur réseau');
+          errorMessage += translatedMessage;
         }
         setToast({ open: true, type: 'error', message: errorMessage });
       }
