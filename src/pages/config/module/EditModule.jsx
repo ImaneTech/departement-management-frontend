@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { FaSave, FaTimes, FaArrowLeft, FaEdit } from "react-icons/fa";
 
 import { getModuleById, updateModule } from "../../../services/moduleService";
-import { FaSave, FaTimes } from "react-icons/fa";
-
 import Toast from '../../../components/Toast';
 import PopupMessage from '../../../components/PopupMessage';
 
@@ -18,7 +17,7 @@ const EditModule = () => {
     heuresCours: "",
     heuresTD: "",
     heuresTP: "",
-    Nbr_heur_SORTIE: "",
+    NbrheurSortie: "",
     semestre: "",
     sortie: "",
     avecSortie: false
@@ -35,7 +34,7 @@ const EditModule = () => {
         setFormData({
           ...data,
           sortie: data.avecSortie ? 'avec' : 'sans',
-          Nbr_heur_SORTIE: data.Nbr_heur_SORTIE || ''
+          NbrheurSortie: data.NbrheurSortie || ''
         });
       } catch (err) {
         setError(err.message);
@@ -57,7 +56,7 @@ const EditModule = () => {
       setFormData((prev) => ({
         ...prev,
         sortie: value,
-        Nbr_heur_SORTIE: value === 'avec' ? prev.Nbr_heur_SORTIE : '',
+        NbrheurSortie: value === 'avec' ? prev.NbrheurSortie : '',
       }));
     } else {
       setFormData((prev) => ({ ...prev, [name]: value }));
@@ -74,7 +73,7 @@ const EditModule = () => {
       heuresCours: parseInt(formData.heuresCours) || 0,
       heuresTD: parseInt(formData.heuresTD) || 0,
       heuresTP: parseInt(formData.heuresTP) || 0,
-      Nbr_heur_SORTIE: formData.sortie === 'avec' ? parseInt(formData.Nbr_heur_SORTIE) || 0 : 0,
+      NbrheurSortie: formData.sortie === 'avec' ? parseInt(formData.NbrheurSortie) || 0 : 0,
       semestre: formData.semestre,
       avecSortie: formData.sortie === 'avec'
     };
@@ -119,125 +118,137 @@ const EditModule = () => {
           />
         )}
         <div className="flex-1 p-10">
-          <h2 className="text-2xl font-bold mb-6 text-gray-700">Modifier Module</h2>
-          {error && <div className="mb-4 p-3 bg-red-200 text-red-800 rounded">{error}</div>}
-
-          <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-6">
-            {/* Copy all form fields from AddModule but use formData instead of module */}
-            <div className="flex flex-col">
-              <label className="mb-1 text-gray-600">Intitulé du module *</label>
-              <input
-                type="text"
-                name="intitule"
-                value={formData.intitule}
-                onChange={handleChange}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
-                required
-              />
-            </div>
-
-            <div className="flex flex-col">
-              <label className="mb-1 text-gray-600">Heures Totales *</label>
-              <input
-                type="number"
-                name="heuresTotales"
-                value={formData.heuresTotales}
-                onChange={handleChange}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
-                required
-              />
-            </div>
-
-            <div className="flex flex-col">
-              <label className="mb-1 text-gray-600">Heures de Cours *</label>
-              <input
-                type="number"
-                name="heuresCours"
-                value={formData.heuresCours}
-                onChange={handleChange}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
-                required
-              />
-            </div>
-
-            <div className="flex flex-col">
-              <label className="mb-1 text-gray-600">Heures de TD *</label>
-              <input
-                type="number"
-                name="heuresTD"
-                value={formData.heuresTD}
-                onChange={handleChange}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
-                required
-              />
-            </div>
-
-            <div className="flex flex-col">
-              <label className="mb-1 text-gray-600">Heures de TP *</label>
-              <input
-                type="number"
-                name="heuresTP"
-                value={formData.heuresTP}
-                onChange={handleChange}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
-                required
-              />
-            </div>
-
-            <div className="flex flex-col">
-              <label className="mb-1 text-gray-600">Semestre *</label>
-              <input
-                type="text"
-                name="semestre"
-                value={formData.semestre}
-                onChange={handleChange}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
-                required
-              />
-            </div>
-
-            <div className="flex flex-col">
-              <label className="mb-1 text-gray-600">Type de sortie</label>
-              <select
-                name="sortie"
-                value={formData.sortie}
-                onChange={handleChange}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
+          <div className="w-full bg-white shadow-md p-8 border border-blue-100">
+            <div className="flex items-center gap-4 mb-8">
+              <button
+                onClick={() => navigate("/module")}
+                className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300"
               >
-                <option value="sans">Sans sortie</option>
-                <option value="avec">Avec sortie</option>
-              </select>
+                <FaArrowLeft className="w-5 h-5 text-gray-600" />
+              </button>
+              <h2 className="text-2xl font-bold text-gray-700">
+                Modifier Module
+              </h2>
             </div>
+            {error && <div className="mb-4 p-3 bg-red-200 text-red-800 rounded">{error}</div>}
 
-            {formData.sortie === 'avec' && (
+            <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-6">
+              {/* Copy all form fields from AddModule but use formData instead of module */}
               <div className="flex flex-col">
-                <label className="mb-1 text-gray-600">Nombre d'heures de sortie</label>
+                <label className="mb-1 text-gray-600">Intitulé du module *</label>
                 <input
-                  type="number"
-                  name="Nbr_heur_SORTIE"
-                  value={formData.Nbr_heur_SORTIE}
+                  type="text"
+                  name="intitule"
+                  value={formData.intitule}
                   onChange={handleChange}
                   className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
+                  required
                 />
               </div>
-            )}
 
-            <div className="col-span-2 flex justify-end space-x-4 pt-4">
-              <button
-                type="button"
-                onClick={() => navigate('/module')}
-                className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-              >
-                Annuler
-              </button>
-              <button
-                type="submit"
-                className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors font-medium"
-              >
-                Enregistrer les modifications
-              </button>
-            </div>
-          </form>
+              <div className="flex flex-col">
+                <label className="mb-1 text-gray-600">Heures Totales *</label>
+                <input
+                  type="number"
+                  name="heuresTotales"
+                  value={formData.heuresTotales}
+                  onChange={handleChange}
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
+                  required
+                />
+              </div>
+
+              <div className="flex flex-col">
+                <label className="mb-1 text-gray-600">Heures de Cours *</label>
+                <input
+                  type="number"
+                  name="heuresCours"
+                  value={formData.heuresCours}
+                  onChange={handleChange}
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
+                  required
+                />
+              </div>
+
+              <div className="flex flex-col">
+                <label className="mb-1 text-gray-600">Heures de TD *</label>
+                <input
+                  type="number"
+                  name="heuresTD"
+                  value={formData.heuresTD}
+                  onChange={handleChange}
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
+                  required
+                />
+              </div>
+
+              <div className="flex flex-col">
+                <label className="mb-1 text-gray-600">Heures de TP *</label>
+                <input
+                  type="number"
+                  name="heuresTP"
+                  value={formData.heuresTP}
+                  onChange={handleChange}
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
+                  required
+                />
+              </div>
+
+              <div className="flex flex-col">
+                <label className="mb-1 text-gray-600">Semestre *</label>
+                <input
+                  type="text"
+                  name="semestre"
+                  value={formData.semestre}
+                  onChange={handleChange}
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
+                  required
+                />
+              </div>
+
+              <div className="flex flex-col">
+                <label className="mb-1 text-gray-600">Type de sortie</label>
+                <select
+                  name="sortie"
+                  value={formData.sortie}
+                  onChange={handleChange}
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
+                >
+                  <option value="sans">Sans sortie</option>
+                  <option value="avec">Avec sortie</option>
+                </select>
+              </div>
+
+              {formData.sortie === 'avec' && (
+                <div className="flex flex-col">
+                  <label className="mb-1 text-gray-600">Nombre d'heures de sortie</label>
+                  <input
+                    type="number"
+                    name="NbrheurSortie"
+                    value={formData.NbrheurSortie}
+                    onChange={handleChange}
+                    className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-300 focus:outline-none"
+                  />
+                </div>
+              )}
+
+              <div className="col-span-2 flex justify-end space-x-4 pt-4">
+                <button
+                  type="button"
+                  onClick={() => navigate('/module')}
+                  className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="submit"
+                  className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                >
+                  Enregistrer les modifications
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
 

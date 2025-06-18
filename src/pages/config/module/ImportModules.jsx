@@ -63,10 +63,10 @@ const formattedData = jsonData.map((row) => ({
   heuresCours: parseInt(row.NbrHeuresCours) || 0,
   heuresTD: parseInt(row.NbrHeuresTD) || 0,
   heuresTP: parseInt(row.NbrHeuresTP) || 0,
-  avecSortie: row.avecSortie === 'true' || row.avecSortie === true,
+  avecSortie: row.avecSortie === 'Oui' || row.avecSortie === 'oui' || row.avecSortie === true,
   nbrHeurSortie: parseInt(row.NbrHeuresSortie) || 0,
   filiere: {
-    nom: row.filiere || ""  // Add filière data
+    nom: row.filiere || "" 
   }
 }));
 
@@ -132,9 +132,9 @@ const formattedData = jsonData.map((row) => ({
       NbrHeuresCours: "20",
       NbrHeuresTD: "20",
       NbrHeuresTP: "20",
-      avecSortie: true,
+      avecSortie: "Oui",
       NbrHeuresSortie: "20",
-      filiere: "Nom de la filière"  // Add filière to template
+      filiere: "Nom de la filière"
     }
   ];
 

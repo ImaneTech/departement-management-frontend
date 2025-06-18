@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
-import { PlusCircle, Search, Calendar, Filter, ArrowLeft } from "lucide-react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { PlusCircle, Search, Calendar, Filter, ArrowLeft, FileText, FileType } from "lucide-react";
 import Toast from "../../components/Toast";
 import PopupMessage from "../../components/PopupMessage";
 import DetailReunion from "./listeDetailReunion";
@@ -20,8 +20,13 @@ const ReunionsPage = () => {
   const [toastType, setToastType] = useState("success");
   const [selectedReunionId, setSelectedReunionId] = useState(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const [showPopup, setShowPopup] = useState(false);
+  const [popupMessage, setPopupMessage] = useState("");
+  const [popupType, setPopupType] = useState("warning");
+  const [selectedMeetingId, setSelectedMeetingId] = useState(null);
 
   const token = localStorage.getItem("access_token");
+  const location = useLocation();
 
   useEffect(() => {
     localStorage.setItem("activeTab", activeTab);
@@ -63,6 +68,33 @@ const ReunionsPage = () => {
     fetchMeetings();
   }, [fetchMeetings]);
 
+  useEffect(() => {
+    if (location.state && location.state.pvCreated) {
+      const { reunionId } = location.state;
+      console.log("PV Created for reunion:", reunionId);
+      
+      setMeetings(prevMeetings => {
+        const updatedMeetings = prevMeetings.map(meeting => {
+          if (meeting.id === reunionId) {
+            console.log("Updating meeting:", meeting.id);
+            return { ...meeting, pvAvailable: true };
+          }
+          return meeting;
+        });
+        console.log("Updated meetings:", updatedMeetings);
+        return updatedMeetings;
+      });
+
+      // Clear the state
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state]);
+
+  // Add a useEffect to log meetings changes
+  useEffect(() => {
+    console.log("Meetings updated:", meetings);
+  }, [meetings]);
+
   const handleStatusChange = async (id, newStatus) => {
     try {
       const response = await fetch(`${API_URL}/reunions/${id}`, {
@@ -71,26 +103,66 @@ const ReunionsPage = () => {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ etat: newStatus })
+        body: JSON.stringify({
+          etat: newStatus,
+          id: id
+        })
       });
 
       if (response.ok) {
+        const updatedMeeting = await response.json();
         setMeetings(meetings.map(meeting => 
           meeting.id === id ? { ...meeting, etat: newStatus } : meeting
         ));
-        setToastMessage("Statut mis à jour avec succès");
+        setToastMessage("Le statut de la réunion a été mis à jour avec succès.");
         setToastType("success");
         setShowToast(true);
       } else {
-        setToastMessage("Erreur lors de la mise à jour du statut de la réunion.");
+        const errorData = await response.json().catch(() => null);
+        setToastMessage(errorData?.message || "Une erreur est survenue lors de la mise à jour du statut. Veuillez réessayer.");
         setToastType("error");
         setShowToast(true);
       }
     } catch (error) {
-      setToastMessage("Erreur lors de la mise à jour du statut de la réunion.");
+      console.error('Erreur lors du changement de statut:', error);
+      setToastMessage("Une erreur de connexion est survenue. Veuillez vérifier votre connexion et réessayer.");
       setToastType("error");
       setShowToast(true);
     }
+  };
+
+  const handleDeleteClick = (id) => {
+    setSelectedMeetingId(id);
+    setPopupMessage("Êtes-vous sûr de vouloir supprimer cette réunion ? Cette action est irréversible.");
+    setPopupType("warning");
+    setShowPopup(true);
+  };
+
+  const confirmDelete = async () => {
+    try {
+      const response = await fetch(`${API_URL}/reunions/${selectedMeetingId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (response.ok) {
+        setMeetings(meetings.filter(meeting => meeting.id !== selectedMeetingId));
+        setToastMessage("La réunion a été supprimée avec succès.");
+        setToastType("success");
+        setShowToast(true);
+      } else {
+        setToastMessage("Une erreur est survenue lors de la suppression de la réunion. Veuillez réessayer.");
+        setToastType("error");
+        setShowToast(true);
+      }
+    } catch (error) {
+      setToastMessage("Une erreur de connexion est survenue. Veuillez vérifier votre connexion et réessayer.");
+      setToastType("error");
+      setShowToast(true);
+    }
+    setShowPopup(false);
   };
 
   const handleViewDetail = (id) => {
@@ -147,6 +219,14 @@ const ReunionsPage = () => {
           type={toastType}
           message={toastMessage}
           onClose={() => setShowToast(false)}
+        />
+      )}
+      {showPopup && (
+        <PopupMessage
+          type={popupType}
+          message={popupMessage}
+          onClose={() => setShowPopup(false)}
+          onOk={confirmDelete}
         />
       )}
       {isDetailOpen && (
@@ -320,26 +400,14 @@ const ReunionsPage = () => {
                                   onClick={() => handleViewPV(meeting.id, 'pdf')}
                                   className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200 flex items-center gap-1"
                                 >
-                                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                                    <polyline points="14 2 14 8 20 8"></polyline>
-                                    <line x1="16" y1="13" x2="8" y2="13"></line>
-                                    <line x1="16" y1="17" x2="8" y2="17"></line>
-                                    <polyline points="10 9 9 9 8 9"></polyline>
-                                  </svg>
+                                  <FileText className="w-4 h-4" />
                                   PDF
                                 </button>
                                 <button
                                   onClick={() => handleViewPV(meeting.id, 'docx')}
                                   className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200 flex items-center gap-1"
                                 >
-                                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                                    <polyline points="14 2 14 8 20 8"></polyline>
-                                    <line x1="16" y1="13" x2="8" y2="13"></line>
-                                    <line x1="16" y1="17" x2="8" y2="17"></line>
-                                    <polyline points="10 9 9 9 8 9"></polyline>
-                                  </svg>
+                                  <FileType className="w-4 h-4" />
                                   Word
                                 </button>
                               </div>

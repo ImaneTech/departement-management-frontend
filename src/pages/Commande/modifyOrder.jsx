@@ -142,7 +142,7 @@ export default function OrderForm() {
           onClose={() => setToast({ ...toast, open: false })}
         />
       )}
-      <div className="w-full max-w-3xl bg-white rounded-lg shadow-md p-4 mt-7">
+      <div className="w-full max-w-4xl bg-white rounded-lg shadow-md p-4 mt-6">
         <div className="flex items-center gap-3 mb-4">
           <button
             onClick={() => navigate("/orders")}

@@ -19,9 +19,9 @@ const EditProfilePage = () => {
 
         {/* Form Sections */}
         <form className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Personal Information */}
+          {/* Informations Personnelles */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">Personal Information</h3>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Informations Personnelles</h3>
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
@@ -50,9 +50,9 @@ const EditProfilePage = () => {
             </div>
           </div>
 
-          {/* Department Information */}
+          {/* Informations du Département */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">Department Information</h3>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Informations du Département</h3>
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Position</label>
@@ -87,7 +87,7 @@ const EditProfilePage = () => {
               type="submit"
               className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md"
             >
-              Save Changes
+              Enregistrer les modifications
             </button>
           </div>
         </form>

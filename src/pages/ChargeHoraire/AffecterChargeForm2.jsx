@@ -1,5 +1,3 @@
-
-
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from "lucide-react";
@@ -145,7 +143,7 @@ const moduleOptions = modules
     const isCoordinateur = selectedEnseignant === selectedCoordinateur;
 
     if (groupesSelectionnes.length === 0 && !isCoordinateur) {
-      setToast({ open: true, type: 'error', message: 'Veuillez sélectionner au moins un groupe ou définir lnseignant comme coordinateur.' });
+      setToast({ open: true, type: 'error', message: 'Veuillez sélectionner au moins un groupe ou définir l\'enseignant comme coordinateur.' });
       return;
     }
     

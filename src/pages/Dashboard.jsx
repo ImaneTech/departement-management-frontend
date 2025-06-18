@@ -61,7 +61,7 @@ export default function Dashboard() {
         const token = localStorage.getItem("access_token");
 
         if (!token) {
-          throw new Error("No token found");
+          throw new Error("Aucun token trouvé");
         }
 
         const response = await fetch(`${API_URL}/me`, {
@@ -75,7 +75,7 @@ export default function Dashboard() {
 
 
         if (!response.ok) {
-          throw new Error(`Failed to fetch user: ${response.status} ${response.statusText}`);
+          throw new Error(`Erreur lors de la récupération de l'utilisateur: ${response.status} ${response.statusText}`);
         }
 
         const data = await response.json();
@@ -126,13 +126,13 @@ setDepartmentImage(deptId ? departmentImages[deptId] : defaultImg);
     const loadMeetingsCount = async () => {
       try {
         const data = await fetchDashboardCounts();
-        setMeetingsCount(data.meetingsCount || 0);
+        setMeetingsCount(data);
       } catch (err) {
         console.error('Erreur lors du chargement du nombre de réunions:', err);
         setMeetingsCount(0);
       }
     };
-
+  
     loadMeetingsCount();
   }, []);
 

@@ -66,7 +66,7 @@ export default function OrderDetails() {
   const comments = Array.isArray(order.comments) ? order.comments : [];
 
   return (
-    <div className="w-[95%] max-w-3xl mx-auto pt-4 px-6 pb-6 bg-white rounded-lg shadow-md border border-gray-200 mt-16">
+    <div className="w-[98%] max-w-4xl mx-auto pt-4 px-6 pb-6 bg-white rounded-lg shadow-md border border-gray-200 mt-10">
       {toast.open && (
         <Toast
           type={toast.type}
