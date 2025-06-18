@@ -85,12 +85,9 @@ const ReunionsPage = () => {
         return updatedMeetings;
       });
 
-      // Clear the state
       window.history.replaceState({}, document.title);
     }
   }, [location.state]);
-
-  // Add a useEffect to log meetings changes
   useEffect(() => {
     console.log("Meetings updated:", meetings);
   }, [meetings]);

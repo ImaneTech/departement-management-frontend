@@ -21,7 +21,7 @@ export const fetchUpcomingMeetings = async () => {
     }
 
     const data = await response.json();
-    console.log('Réponse du serveur (fetch):', data); // Pour le débogage
+    console.log('Réponse du serveur (fetch):', data);
     return data;
   } catch (error) {
     console.error('Erreur lors de la récupération des réunions:', error);

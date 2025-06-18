@@ -128,17 +128,8 @@ export const fetchFilieres = async () => {
   if (!response.ok) throw new Error('Failed to fetch filières');
   return response.json();
 };
-/*
-export const fetchModules = async (token) => {
-  const response = await fetch(`${API_URL}/modules`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  if (!response.ok) throw new Error('Failed to fetch modules');
 
-  return response.json();
-};*/
-//************************* */
-// Dans chargeService.js
+
 export const fetchModules = async (token) => {
   const response = await fetch(`${API_URL}/modules`, {
     headers: {
@@ -149,7 +140,7 @@ export const fetchModules = async (token) => {
   if (!response.ok) throw new Error('Erreur lors du chargement des modules');
   return await response.json();
 };
-//**************************** */
+
 export const fetchEnseignants = async (token) => {
   const response = await fetch(`${API_URL}/enseignant`, {
     headers: { Authorization: `Bearer ${token}` },

@@ -11,8 +11,6 @@ export default function PasswordSetup({ initialData, onNext }) {
     confirmPassword: '',
   });
   const [toast, setToast] = useState({ open: false, type: 'error', message: '' });
-
-  // Populate form with initialData when component mounts or updates
   useEffect(() => {
     if (initialData) {
       setFormData({

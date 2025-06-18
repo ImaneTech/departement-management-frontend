@@ -90,15 +90,6 @@ const EditModule = () => {
       setLoading(false);
     }
   };
-
-  // if (loading) {
-  //   return (
-  //     <div className="min-h-screen flex items-center justify-center">
-  //       <div className="text-xl">Chargement...</div>
-  //     </div>
-  //   );
-  // }
-
   return (
     <div className="min-h-screen flex">
 
@@ -133,7 +124,6 @@ const EditModule = () => {
             {error && <div className="mb-4 p-3 bg-red-200 text-red-800 rounded">{error}</div>}
 
             <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-6">
-              {/* Copy all form fields from AddModule but use formData instead of module */}
               <div className="flex flex-col">
                 <label className="mb-1 text-gray-600">Intitulé du module *</label>
                 <input

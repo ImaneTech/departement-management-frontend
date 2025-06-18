@@ -99,8 +99,6 @@ export default function OrderForm() {
         comment: orderData.comment || ""
       };
 
-      console.log("Payload envoyé:", payload);
-
       if (id) {
         const response = await updateOrder(id, payload);
         console.log("Réponse de mise à jour:", response);

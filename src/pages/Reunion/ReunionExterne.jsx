@@ -141,7 +141,7 @@ const ReunionExterne = () => {
   };
 
   const handleUploadPVSuccess = () => {
-    fetchMeetings(); // Recharger la liste des réunions après l'upload
+    fetchMeetings();
   };
 
   const handleViewPV = async (meetingId) => {

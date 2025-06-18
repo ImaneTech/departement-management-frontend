@@ -45,8 +45,6 @@ const ImportEnseignants = () => {
 
           const formattedData = jsonData.map(row => {
             let tel = row.telephone ? String(row.telephone) : '';
-            
-            // Si le téléphone ne commence pas par '0' et n'est pas vide, on ajoute un '0' devant
             if (tel && !tel.startsWith('0')) {
               tel = '0' + tel;
             }

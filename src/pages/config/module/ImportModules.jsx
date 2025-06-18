@@ -58,16 +58,16 @@ const ImportModules = () => {
 
 const formattedData = jsonData.map((row) => ({
   intitule: row.intitule || "", 
+   filiere: {
+    nom: row.filiere || "" 
+  },
   semestre: row.semestre || "",
   heuresTotales: parseInt(row.NbrHeuresTotal) || 0,
   heuresCours: parseInt(row.NbrHeuresCours) || 0,
   heuresTD: parseInt(row.NbrHeuresTD) || 0,
   heuresTP: parseInt(row.NbrHeuresTP) || 0,
   avecSortie: row.avecSortie === 'Oui' || row.avecSortie === 'oui' || row.avecSortie === true,
-  nbrHeurSortie: parseInt(row.NbrHeuresSortie) || 0,
-  filiere: {
-    nom: row.filiere || "" 
-  }
+  nbrHeurSortie: parseInt(row.NbrHeuresSortie) || 0
 }));
 
 
@@ -101,40 +101,19 @@ const formattedData = jsonData.map((row) => ({
     }
   };
 
-  // const downloadTemplate = () => {
-  //   const template = [
-  //     {
-  //       intitule: "Exemple de module",
-  //       semestre: "1",
-  //       NbrHeuresTotal:"60",
-  //       NbrHeuresCours:"20",
-  //       NbrHeuresTD:"20",
-  //       NbrHeuresTP:"20",
-  //       avecSortie:true,
-  //       NbrHeuresSortie:"20"
-      
-  //     }
-  //   ];
-
-  //   const ws = XLSX.utils.json_to_sheet(template);
-  //   const wb = XLSX.utils.book_new();
-  //   XLSX.utils.book_append_sheet(wb, ws, "Template");
-  //   XLSX.writeFile(wb, "template_import_modules.xlsx");
-  // };
-
-
   const downloadTemplate = () => {
   const template = [
     {
       intitule: "Exemple de module",
+       filiere: "Nom de la filière",
       semestre: "1",
       NbrHeuresTotal: "60",
       NbrHeuresCours: "20",
       NbrHeuresTD: "20",
       NbrHeuresTP: "20",
       avecSortie: "Oui",
-      NbrHeuresSortie: "20",
-      filiere: "Nom de la filière"
+      NbrHeuresSortie: "20"
+     
     }
   ];
 

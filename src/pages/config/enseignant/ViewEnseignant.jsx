@@ -90,8 +90,6 @@ const ViewEnseignant = () => {
     </div>
   );
 };
-
-// Sous-composant pour éviter la répétition
 const InfoCard = ({ icon, label, value }) => (
   <div className="bg-blue-50 p-4 rounded-md border border-blue-100 flex items-start gap-4">
     <div className="text-blue-600 mt-1 text-lg">

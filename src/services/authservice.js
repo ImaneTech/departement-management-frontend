@@ -2,7 +2,6 @@
 const API_URL = process.env.REACT_APP_API_URL;
 console.log("API_URL is", API_URL);
 
-// Helper function for common headers
 const getHeaders = (includeAuth = true) => {
   const headers = {
     'Content-Type': 'application/json',
@@ -10,7 +9,7 @@ const getHeaders = (includeAuth = true) => {
   };
 
   if (includeAuth) {
-    const token = localStorage.getItem('access_token'); // Use 'access_token' consistently
+    const token = localStorage.getItem('access_token');
     if (token) {
       headers['Authorization'] = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
     }
@@ -34,7 +33,7 @@ export const authService = {
         method: 'POST',
         headers: getHeaders(false),
         body: JSON.stringify(fullData),
-        credentials: 'include' // keep if your API needs cookies
+        credentials: 'include'
       });
 
       if (!response.ok) {
@@ -55,7 +54,6 @@ export const authService = {
       method: "POST"
     });
 
-    // Lire la réponse en texte brut d'abord
     const text = await response.text();
 
     // Si la réponse est vide, gérer le cas
@@ -104,7 +102,6 @@ export const authService = {
       const data = await response.json();
 
       if (data.access_token) {
-        // Store token without 'Bearer' prefix, add it only in headers
         localStorage.setItem('access_token', data.access_token);
       }
 
@@ -128,7 +125,7 @@ export const authService = {
   },
 
   logout() {
-    localStorage.removeItem('access_token'); // Remove 'access_token' on logout
+    localStorage.removeItem('access_token');
   },
 
   async forgotPassword(email) {

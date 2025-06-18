@@ -177,7 +177,7 @@ setDepartmentImage(deptId ? departmentImages[deptId] : defaultImg);
 
   return (
     <div className="min-h-screen p-4 bg-gray-50">
-      {/* Department Image and Welcome Section at the very top */}
+      {/* Department Image and Welcome Section*/}
       <div className="relative rounded-2xl overflow-hidden shadow-lg w-full max-w-6xl mx-auto h-64 mb-6">
         <img
           src={departmentImage}
@@ -196,7 +196,7 @@ setDepartmentImage(deptId ? departmentImages[deptId] : defaultImg);
         </div>
       </div>
 
-      {/* Stat Cards below the image */}
+      {/* Stat Cards*/}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-6xl mx-auto mb-6">
         <StatCard
           title="Commandes en cours"
@@ -224,7 +224,6 @@ setDepartmentImage(deptId ? departmentImages[deptId] : defaultImg);
         />
       </div>
 
-      {/* Two-column layout for Recent Activity and Quick Status/Upcoming Events */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-6xl mx-auto">
       {/* Activité Récente */}
       <div className="bg-white p-6 rounded-2xl shadow-lg h-full">
@@ -340,9 +339,7 @@ function ActivityItem({ description, time }) {
     return <ClipboardList className="w-5 h-5 text-gray-500" />;
   };
 
-  // Fonction pour formater la date
   const formatDate = (dateString) => {
-    // Vérification de sécurité pour dateString
     if (!dateString) {
       return "Date inconnue";
     }
@@ -397,7 +394,7 @@ function StatusItem({ label, value, color }) {
   );
 }
 
-// Nouveau composant pour les réunions
+
 function MeetingItem({ title, date, time, location }) {
   return (
     <li className="flex items-start space-x-3 py-2 border-b border-gray-200 last:border-b-0 min-h-[60px]">

@@ -181,10 +181,10 @@ export const fetchOrdersCount = async () => {
         }
 
         const data = await response.json();
-        return data; // Le backend doit retourner un nombre
+        return data; 
     } catch (error) {
         console.error('Erreur lors de la récupération du nombre de commandes:', error);
-        return 0; // Retourne 0 en cas d'erreur
+        return 0;
     }
 };
 

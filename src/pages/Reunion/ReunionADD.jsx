@@ -49,16 +49,12 @@ const FormulaireReunion = () => {
         setToastMessage("La réunion a été créée avec succès !");
         setToastType("success");
         setShowToast(true);
-        // Réinitialisation des champs
         setDate("");
         setIntitule("");
         setLieu("");
         setType("");
         setHeure("");
-        // Attendre 1 seconde avant de naviguer pour que l'utilisateur voie le message de succès
-        setTimeout(() => {
           navigate('/reunions/externes');
-        }, 1000);
       } else {
         setToastMessage("Une erreur est survenue lors de la création de la réunion. Veuillez réessayer.");
         setToastType("error");

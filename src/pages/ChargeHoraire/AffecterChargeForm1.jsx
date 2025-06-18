@@ -43,8 +43,6 @@ const GenererGroupesPage1New = () => {
   const [popup, setPopup] = useState({ open: false, type: 'success', message: '' });
 
   const filiereOptions = filieres.map(f => ({ value: f.id, label: f.nom }));
-
-  // Generate semester options dynamically based on selectedProgramme
   const semesterOptions = selectedProgramme
     ? programmeToSemesters[selectedProgramme.value].map((sem) => ({
         value: sem,
@@ -63,8 +61,6 @@ const GenererGroupesPage1New = () => {
     };
     fetchData();
   }, []);
-
-  // Reset semester when programme changes
   useEffect(() => {
     setSelectedSemester(null);
   }, [selectedProgramme]);
@@ -86,7 +82,6 @@ const GenererGroupesPage1New = () => {
       groupes.push(`Groupe-Sortie${i}`);
     }
 
-    // Find the full filiere object
     const selectedFiliereObject = filieres.find(f => f.id === selectedFiliere.value);
 
     const nbTD = groupes.filter((g) => g.startsWith('Groupe-TD')).length;
@@ -94,7 +89,7 @@ const GenererGroupesPage1New = () => {
 
     const payload = {
   generatedGroupes: groupes,
-  selectedFiliere: selectedFiliereObject, // Ceci contient l'objet filière complet
+  selectedFiliere: selectedFiliereObject,
   selectedSession: selectedSession.value,
   selectedProgramme: selectedProgramme.value,
   selectedSemester: selectedSemester.value,
@@ -105,7 +100,7 @@ const GenererGroupesPage1New = () => {
 navigate('/affectation/modules', {
   state: payload,
 });
-    // Optional: show a popup for success before navigating
+//show a popup for success
     setPopup({ open: true, type: 'success', message: 'Informations enregistrées. Passez à l\'étape suivante.' });
     setTimeout(() => {
       setPopup({ ...popup, open: false });
