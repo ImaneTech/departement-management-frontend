@@ -83,7 +83,7 @@ export default function Register() {
           setToast({ open: true, type: 'error', message: "L'utilisateur existe déjà avec cet email." });
         } else {
           throw new Error(
-            response.message || "Registration failed with unknown error"
+            response.message || "Échec de l'inscription avec une erreur inconnue"
           );
         }
       } catch (error) {

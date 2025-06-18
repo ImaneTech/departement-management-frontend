@@ -4,7 +4,7 @@ export const fetchUpcomingMeetings = async () => {
   try {
     const token = localStorage.getItem('access_token');
     if (!token) {
-      throw new Error('No token found');
+      throw new Error('Aucun token trouvé');
     }
 
     const response = await fetch(`${API_URL}/reunions/upcoming`, {
@@ -34,7 +34,7 @@ export const fetchDashboardCounts = async () => {
     const token = localStorage.getItem('access_token');
 
     if (!token) {
-      throw new Error('No token found in localStorage. User might not be logged in.');
+      throw new Error('Aucun token trouvé dans le localStorage. L\'utilisateur n\'est peut-être pas connecté.');
     }
 
     const response = await fetch(`${API_URL}/reunions/etat/a_venir`, {
@@ -47,9 +47,8 @@ export const fetchDashboardCounts = async () => {
     });
 
     if (!response.ok) {
-  
-      const errorData = await response.json().catch(() => ({ message: 'No error message provided by server.' }));
-      throw new Error(`Failed to fetch dashboard counts: ${response.status} ${response.statusText} - ${errorData.message}`);
+      const errorData = await response.json().catch(() => ({ message: 'Aucun message d\'erreur fourni par le serveur.' }));
+      throw new Error(`Erreur lors de la récupération des compteurs du tableau de bord: ${response.status} ${response.statusText} - ${errorData.message}`);
     }
 
     const data = await response.json();
@@ -57,6 +56,6 @@ export const fetchDashboardCounts = async () => {
     return data;
   } catch (error) {
     console.error('Erreur lors de la récupération des données du tableau de bord:', error);
-
+    throw error;
   }
 };

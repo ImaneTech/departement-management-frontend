@@ -1,4 +1,3 @@
-
 const API_URL = process.env.REACT_APP_API_URL;
 console.log("API_URL is", API_URL);
 
@@ -49,42 +48,40 @@ export const authService = {
   },
 
   async verifyCode(email, code) {
-  try {
-    const response = await fetch(`${API_URL}/verify-code?email=${email}&code=${code}`, {
-      method: "POST"
-    });
-
-    const text = await response.text();
-
-    // Si la réponse est vide, gérer le cas
-    if (!text) {
-      throw new Error("Empty response from server");
-    }
-
-    // Tenter de parser le texte en JSON
-    let data;
     try {
-      data = JSON.parse(text);
-    } catch {
-      throw new Error("Response is not valid JSON");
-    }
+      const response = await fetch(`${API_URL}/verify-code?email=${email}&code=${code}`, {
+        method: "POST"
+      });
 
-    // Si la réponse n'est pas OK, gérer l'erreur
-    if (!response.ok) {
-      if (data.message?.includes('already verified')) {
-        return { success: true, message: data.message, alreadyVerified: true };
+      const text = await response.text();
+
+      // Si la réponse est vide, gérer le cas
+      if (!text) {
+        throw new Error("Réponse vide du serveur");
       }
-      throw new Error(data.message || 'Verification failed');
+
+      // Tenter de parser le texte en JSON
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error("La réponse n'est pas un JSON valide");
+      }
+
+      // Si la réponse n'est pas OK, gérer l'erreur
+      if (!response.ok) {
+        if (data.message?.includes('already verified')) {
+          return { success: true, message: data.message, alreadyVerified: true };
+        }
+        throw new Error(data.message || 'Échec de la vérification');
+      }
+
+      return { success: true, message: data.message || 'Email vérifié avec succès', ...data };
+    } catch (error) {
+      console.error('Verify code error:', error);
+      throw error;
     }
-
-    return { success: true, message: data.message || 'Email verified successfully', ...data };
-
-  } catch (error) {
-    console.error('Verify code error:', error);
-    throw error;
-  }
-}
-,
+  },
 
   async loginUser(credentials) {
     try {
@@ -149,9 +146,6 @@ export const authService = {
   }
 };
 
-
-
-
 export const fetchCurrentUser = async () => {
   const response = await fetch(`${API_URL}/me`, {
     method: 'GET',
@@ -165,9 +159,5 @@ export const fetchCurrentUser = async () => {
 
   return response.json();
 };
-
-
-
-
 
 export default authService;

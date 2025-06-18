@@ -125,10 +125,9 @@ export const fetchFilieres = async () => {
       Authorization: `Bearer ${localStorage.getItem('access_token')}`,
     },
 });
-  if (!response.ok) throw new Error('Failed to fetch filières');
+  if (!response.ok) throw new Error('Erreur lors de la récupération des filières');
   return response.json();
 };
-
 
 export const fetchModules = async (token) => {
   const response = await fetch(`${API_URL}/modules`, {
@@ -145,7 +144,7 @@ export const fetchEnseignants = async (token) => {
   const response = await fetch(`${API_URL}/enseignant`, {
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (!response.ok) throw new Error('Failed to fetch enseignants');
+  if (!response.ok) throw new Error('Erreur lors de la récupération des enseignants');
   return response.json();
 };
 
@@ -175,13 +174,13 @@ export const checkModuleAffectation = async (token, { moduleId, session, filiere
     });
     
     if (!response.ok) {
-      throw new Error('Failed to check module affectation');
+      throw new Error('Erreur lors de la vérification de l\'affectation du module');
     }
     
     const data = await response.json();
     return data.isAffected;
   } catch (error) {
-    console.error('Error checking module affectation:', error);
+    console.error('Erreur lors de la vérification de l\'affectation du module:', error);
     throw error;
   }
 };
