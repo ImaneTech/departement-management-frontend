@@ -5,12 +5,12 @@ import defaultImg from "../assets/default.jpg";
 import electriqueImg from  "../assets/couv-electronique.jpg";
 import  mathsImg from "../assets/maths.jpg";
 import langueImg from "../assets/couverture-langue.jpg";
-import chimieImg from "../assets/chemistry.png";
+import chimieImg from "../assets/couverture-chimie.jpg";
 import informatiqueImg from "../assets/informatique.jpg";
 import mecaniqueImg from "../assets/mecanique.png";
 import physiqueImg from "../assets/physique.png";
 import terreImg from "../assets/terre.jpg";
-import vieImg from "../assets/chimestry.jpg"; 
+import vieImg from "../assets/cou-vie.jpg"; 
 import { fetchRecentActivities } from "../services/activityService";
 import { fetchUpcomingMeetings, fetchDashboardCounts } from "../services/meetingService";
 import { fetchOrdersCount } from "../services/Orderservice";
@@ -25,9 +25,9 @@ const departmentImages = {
   3:mathsImg, // department with id=3
   4:langueImg, // department with id=4
   5:mecaniqueImg, // department with id=5
-  6:vieImg, // department with id=6
-  7:terreImg, // department with id=7
-  8: electriqueImg,  // department with id=8
+  6:chimieImg, // department with id=6
+  7:vieImg, // department with id=7
+  8:electriqueImg,  // department with id=8
   9:terreImg, // department with id=9
 
 };
@@ -81,7 +81,6 @@ export default function Dashboard() {
         const data = await response.json();
         setUser(data);
 
-        // Set department image if available
        const deptId = data.departmentId;
 setDepartmentImage(deptId ? departmentImages[deptId] : defaultImg);
 
