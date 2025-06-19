@@ -139,10 +139,22 @@ const ReunionExterne = () => {
     setSelectedMeetingForUpload(meeting);
     setIsUploadModalOpen(true);
   };
-
-  const handleUploadPVSuccess = () => {
-    fetchMeetings();
-  };
+const handleUploadPVSuccess = () => {
+  if (selectedMeetingForUpload) {
+    setMeetings((prevMeetings) =>
+      prevMeetings.map((meeting) =>
+        meeting.id === selectedMeetingForUpload.id
+          ? { ...meeting, pvAvailable: true }
+          : meeting
+      )
+    );
+  }
+  setIsUploadModalOpen(false);
+  setSelectedMeetingForUpload(null);
+  setToastMessage("PV téléversé avec succès.");
+  setToastType("success");
+  setShowToast(true);
+};
 
   const handleViewPV = async (meetingId) => {
     try {
