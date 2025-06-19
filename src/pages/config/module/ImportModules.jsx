@@ -27,85 +27,98 @@ const ImportModules = () => {
       }
     }
   };
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  if (!file) {
+    setToast({ open: true, type: 'error', message: "Veuillez sélectionner un fichier" });
+    return;
+  }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!file) {
-      setToast({ open: true, type: 'error', message: "Veuillez sélectionner un fichier" });
-      return;
-    }
+  setLoading(true);
+  try {
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+        const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+        const jsonData = XLSX.utils.sheet_to_json(worksheet);
 
-    setLoading(true);
-    try {
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        try {
-          const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: "array" });
-          const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-          const jsonData = XLSX.utils.sheet_to_json(worksheet);
-
-// const formattedData = jsonData.map((row) => ({
-//   intitule: row.intitule|| "", 
-//   semestre: row.semestre || "",
-//   heuresTotales: parseInt(row.NbrHeuresTotal) || 0,
-//   heuresCours: parseInt(row.NbrHeuresCours) || 0,
-//   heuresTD: parseInt(row.NbrHeuresTD) || 0,
-//   heuresTP: parseInt(row.NbrHeuresTP) || 0,
-//   avecSortie: row.avecSortie === 'true' || row.avecSortie === true,
-//   nbrHeurSortie: parseInt(row.NbrHeuresSortie) || 0,
-// }));
-
-const formattedData = jsonData.map((row) => ({
-  intitule: row.intitule || "", 
-   filiere: {
-    nom: row.filiere || "" 
-  },
-  semestre: row.semestre || "",
-  heuresTotales: parseInt(row.NbrHeuresTotal) || 0,
-  heuresCours: parseInt(row.NbrHeuresCours) || 0,
-  heuresTD: parseInt(row.NbrHeuresTD) || 0,
-  heuresTP: parseInt(row.NbrHeuresTP) || 0,
-  avecSortie: row.avecSortie === 'Oui' || row.avecSortie === 'oui' || row.avecSortie === true,
-  nbrHeurSortie: parseInt(row.NbrHeuresSortie) || 0
-}));
-
-
-          const response = await fetch(`${API_URL}/modules/import`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${localStorage.getItem('access_token')}`
-            },
-   
-            body: JSON.stringify(formattedData)
-          });
-
-          if (!response.ok) {
-            throw new Error('Erreur lors de l\'importation des modules');
+        // Transform data to match backend expectations
+        const formattedData = jsonData.map((row) => ({
+          intitule: row.intitule || "",
+          semestre: row.semestre || "",
+          heuresTotales: parseInt(row.NbrHeuresTotal) || 0,
+          heuresCours: parseInt(row.NbrHeuresCours) || 0,
+          heuresTD: parseInt(row.NbrHeuresTD) || 0,
+          heuresTP: parseInt(row.NbrHeuresTP) || 0,
+          avecSortie: row.avecSortie === 'Oui' || row.avecSortie === 'oui' || row.avecSortie === true,
+          nbrHeurSortie: parseInt(row.NbrHeuresSortie) || 0,
+          filiere: {
+            nom: row.filiere || "" // Make sure this matches exactly what backend expects
           }
+        }));
 
-          setPopup({ open: true, type: 'success', message: 'Modules importés avec succès' });
-          setTimeout(() => {
-            navigate("/module");
-          }, 2000);
-        } catch (err) {
-          setToast({ open: true, type: 'error', message: "Erreur lors de la lecture du fichier" });
+        // Filter out invalid data
+        const validData = formattedData.filter(module => 
+          module.intitule && module.filiere.nom
+        );
+
+        if (validData.length !== formattedData.length) {
+          setToast({ 
+            open: true, 
+            type: 'warning', 
+            message: `${formattedData.length - validData.length} modules ignorés car incomplets` 
+          });
         }
-      };
-      reader.readAsArrayBuffer(file);
-    } catch (err) {
-      setToast({ open: true, type: 'error', message: "Erreur lors de l'importation des modules" });
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  const downloadTemplate = () => {
+        const response = await fetch(`${API_URL}/modules/import`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+          },
+          body: JSON.stringify(validData)
+        });
+
+        const responseData = await response.json(); // Always parse the response
+        
+        if (!response.ok) {
+          throw new Error(responseData.message || 'Erreur lors de l\'importation');
+        }
+
+        setPopup({ 
+          open: true, 
+          type: 'success', 
+          message: `${validData.length} modules importés avec succès` 
+        });
+        
+        setTimeout(() => navigate("/module"), 2000);
+      } catch (err) {
+        setToast({ 
+          open: true, 
+          type: 'error', 
+          message: err.message || "Erreur lors de la lecture du fichier" 
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  } catch (err) {
+    setToast({ 
+      open: true, 
+      type: 'error', 
+      message: err.message || "Erreur lors de l'importation" 
+    });
+    setLoading(false);
+  }
+};
+const downloadTemplate = () => {
   const template = [
     {
       intitule: "Exemple de module",
-       filiere: "Nom de la filière",
+      filiere: "Nom de la filière (ex: Informatique)", // Make sure this matches an existing filière
       semestre: "1",
       NbrHeuresTotal: "60",
       NbrHeuresCours: "20",
@@ -113,7 +126,6 @@ const formattedData = jsonData.map((row) => ({
       NbrHeuresTP: "20",
       avecSortie: "Oui",
       NbrHeuresSortie: "20"
-     
     }
   ];
 

@@ -13,7 +13,6 @@ import {
   FaCalendarAlt,
   FaCheckCircle,
   FaListAlt,
-  FaInfoCircle,
 } from "react-icons/fa";
 
 const ViewFiliere = () => {
@@ -75,7 +74,7 @@ const ViewFiliere = () => {
           </button>
           <h2 className="text-2xl font-semibold text-blue-700 flex items-center gap-2">
             <FaBook className="text-blue-600" />
-            Dètail du Filière
+            Détail de la Filière
           </h2>
         </div>
 
@@ -88,21 +87,21 @@ const ViewFiliere = () => {
           <InfoCard icon={<FaCalendarAlt />} label="Date de création" value={filiere.dateCreation && new Date(filiere.dateCreation).toLocaleDateString()} />
           <InfoCard icon={<FaCheckCircle />} label="État" value={filiere.etat ? "Active" : "Inactive"} />
           <InfoCard icon={<FaListAlt />} label="Nombre de semestres" value={filiere.nombreSemestre} />
-          {/* <InfoCard icon={<FaInfoCircle />} label="Description" value={filiere.description} /> */}
         </div>
       </div>
     </div>
   );
 };
 
+// ✅ InfoCard modifié : fond bleu clair + données sur une ligne
 const InfoCard = ({ icon, label, value }) => (
-  <div className="bg-blue-50 p-4 rounded-md border border-blue-100 flex items-start gap-4">
-    <div className="text-blue-600 mt-1 text-lg">{icon}</div>
-    <div>
-      <dt className="text-sm font-medium text-blue-500">{label}</dt>
-      <dd className="mt-1 text-base text-gray-800 font-medium">
-        {value || <span className="italic text-gray-400">Non renseigné</span>}
-      </dd>
+  <div className="bg-blue-50 p-4 rounded-md border border-blue-100 flex items-center gap-3 shadow-sm">
+    <div className="text-blue-600 text-xl">
+      {icon}
+    </div>
+    <div className="text-gray-800 text-base font-medium">
+      <span className="text-blue-600 font-semibold">{label} :</span>{" "}
+      {value || <span className="italic text-gray-400">Non renseigné</span>}
     </div>
   </div>
 );

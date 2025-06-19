@@ -5,7 +5,6 @@ import Toast from "../../../components/Toast";
 import {
   FaArrowLeft,
   FaUser,
-  FaUserCircle,
   FaEnvelope,
   FaPhone,
   FaBirthdayCake,
@@ -63,11 +62,7 @@ const ViewEnseignant = () => {
       )}
 
       <div className="max-w-4xl mx-auto bg-white shadow-md rounded-xl p-8 border border-blue-100">
-        <div className="flex justify-between items-center mb-8">
-          <h2 className="text-2xl font-semibold text-blue-700 flex items-center gap-2">
-            <FaUserCircle className="text-blue-600" />
-            Fiche Enseignant
-          </h2>
+        <div className="flex items-center gap-4 mb-8">
           <button
             onClick={() => navigate("/enseignant")}
             className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 hover:bg-gray-300"
@@ -76,7 +71,7 @@ const ViewEnseignant = () => {
           </button>
           <h2 className="text-2xl font-semibold text-blue-700 flex items-center gap-2">
             <FaUserTie className="text-blue-600" />
-            Fiche Enseignant
+            Détail d'un Enseignant
           </h2>
         </div>
 
@@ -94,14 +89,16 @@ const ViewEnseignant = () => {
     </div>
   );
 };
+
+// ✅ InfoCard modifié : bleu clair + info sur une ligne
 const InfoCard = ({ icon, label, value }) => (
-  <div className="bg-blue-50 p-4 rounded-md border border-blue-100 flex items-start gap-4">
-    <div className="text-blue-600 mt-1 text-lg">
+  <div className="bg-blue-50 p-4 rounded-md border border-blue-100 flex items-center gap-3 shadow-sm">
+    <div className="text-blue-600 text-xl">
       {icon}
     </div>
-    <div>
-      <dt className="text-sm font-medium text-blue-500">{label}</dt>
-      <dd className="mt-1 text-base text-gray-800 font-medium">{value}</dd>
+    <div className="text-gray-800 text-base font-medium">
+      <span className="text-blue-600 font-semibold">{label} :</span>{" "}
+      {value || <span className="italic text-gray-400">Non renseigné</span>}
     </div>
   </div>
 );

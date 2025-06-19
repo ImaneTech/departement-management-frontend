@@ -11,7 +11,6 @@ import {
   FaLaptopCode,
   FaRunning,
   FaArrowLeft,
-  FaEdit
 } from "react-icons/fa";
 
 const ViewModule = () => {
@@ -81,38 +80,36 @@ const ViewModule = () => {
           </button>
           <h2 className="text-2xl font-semibold text-blue-700 flex items-center gap-2">
             <FaBook className="text-blue-600" />
-           Dètail du  Module
+            Détail du Module
           </h2>
         </div>
 
-       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-  <InfoCard icon={<FaBook />} label="Intitulé" value={module.intitule} />
-  <InfoCard icon={<FaBook />} label="Filière" value={module.filiere?.nom} />
-  <InfoCard icon={<FaClock />} label="Semestre" value={module.semestre} />
-  <InfoCard icon={<FaChalkboardTeacher />} label="Heures Cours" value={module.heuresCours} />
-  <InfoCard icon={<FaUserClock />} label="Heures TD" value={module.heuresTD} />
-  <InfoCard icon={<FaLaptopCode />} label="Heures TP" value={module.heuresTP} />
-  <InfoCard icon={<FaClock />} label="Heures Totales" value={module.heuresTotales} />
-  {module.avecSortie && (
-    <InfoCard icon={<FaRunning />} label="Heures Sortie" value={module.NbrheurSortie} />
-  )}
-</div>
-
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <InfoCard icon={<FaBook />} label="Intitulé" value={module.intitule} />
+          <InfoCard icon={<FaBook />} label="Filière" value={module.filiere?.nom} />
+          <InfoCard icon={<FaClock />} label="Semestre" value={module.semestre} />
+          <InfoCard icon={<FaChalkboardTeacher />} label="Heures Cours" value={module.heuresCours} />
+          <InfoCard icon={<FaUserClock />} label="Heures TD" value={module.heuresTD} />
+          <InfoCard icon={<FaLaptopCode />} label="Heures TP" value={module.heuresTP} />
+          <InfoCard icon={<FaClock />} label="Heures Totales" value={module.heuresTotales} />
+          {module.avecSortie && (
+            <InfoCard icon={<FaRunning />} label="Heures Sortie" value={module.NbrheurSortie} />
+          )}
+        </div>
       </div>
     </div>
   );
 };
 
+// ✅ Composant InfoCard avec fond bleu clair et ligne horizontale
 const InfoCard = ({ icon, label, value }) => (
-  <div className="bg-blue-50 p-4 rounded-md border border-blue-100 flex items-start gap-4">
-    <div className="text-blue-600 mt-1 text-lg">
+  <div className="bg-blue-50 p-4 rounded-md border border-blue-100 flex items-center gap-3 shadow-sm">
+    <div className="text-blue-600 text-xl">
       {icon}
     </div>
-    <div>
-      <dt className="text-sm font-medium text-blue-500">{label}</dt>
-      <dd className="mt-1 text-base text-gray-800 font-medium">
-        {value || <span className="italic text-gray-400">Non renseigné</span>}
-      </dd>
+    <div className="text-gray-800 text-base font-medium">
+      <span className="text-blue-600 font-semibold">{label} :</span>{" "}
+      {value || <span className="italic text-gray-400">Non renseigné</span>}
     </div>
   </div>
 );
